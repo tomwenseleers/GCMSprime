@@ -17,7 +17,7 @@ GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % [P25, P75] |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | GCMSprime | 29.03 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 [0.041, 0.197] |
-| MS-DIAL | 16.02 | — | 1,000 | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 | 13.94 [5.86, 26.39] |
+| MS-DIAL | 13.39 | — | 1,000 | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 [4.39, 23.22] |
 | mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 [1.46, 9.56] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 [5.62, 25.70] |
 | AMDIS | 28.99 | — | 1,000 | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 | 20.74 [14.34, 33.82] |
@@ -39,7 +39,7 @@ Each program was timed in isolation on the same 64 GB Windows laptop with eight 
 | Workflow | Native analysis (s/sample) | Input conversion or staging (s/sample) | Through result extraction (s/sample) |
 | --- | ---: | ---: | ---: |
 | GCMSprime | 29.03 | — | 29.51 |
-| MS-DIAL | 12.26 | 3.76 | 17.40 |
+| MS-DIAL | 9.86 | 3.53 | 15.02 |
 | mzmine GC-EI (Wavelet) | 4.24 | — | 4.42 |
 | eRah | 25.94 | — | 26.46 |
 | AMDIS | 25.75 | 3.24 | 29.57 |
@@ -53,6 +53,8 @@ The headline time adds native analysis and separately timed input conversion or 
 Individual chromatograms contain 479–517 true peaks. The L0glm library supplies spectra on m/z 41–298. The selected spectra have compound signal in 245 of the 550 recorded channels. A smoothly varying background fitted to the measured gcmsData2 window supplies the background on m/z 41–298. The additional channels carry low background. Counts have quasi-Poisson variance proportional to the mean, with dispersion 783.18 estimated from gcmsData2. Measured on the recorded scan grids, the median within-compound Spearman correlation between area and half-height width was 0.86 for EMGs and 0.94 for acids. The nominal compound centres follow a regular grid with one deliberately close pair. Concentration-dependent broadening and the subset present in each injection determine the actual overlap. The retention-index (RI) scale is synthetic and time-calibrated for each injection. Reference spectra, occurrence labels and true rank are used in scoring.
 
 GCMSprime calibrated the time-varying PSF on a separately generated 20-peak standard. It used a 16-thread budget with up to eight simultaneous sample initialisations, 32 pooled mass-channel groups and the final local rank search (`batch = list(workers = 8L, coupling = list(penalty_search = TRUE))`). The search compares changes to the original-ion GIC. It receives neither the expected number of compounds nor their spectra. The other programs used their local GC–EI workflows. The settings and software versions accompany the results.
+
+MS-DIAL 5.5.261105 used the console’s default minimum peak height of 1,000. The benchmark used nominal-mass mode for the unit-mass spectra and ran on 16 threads. MS-DIAL exported 1,199 aligned features in mzTab. Occurrence scoring used the 9,896 sample-level spectra from its deconvolution files. [MS-DIAL method file](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/msdial-simulated-16.txt) · [Default settings verified by @htsugawa](https://github.com/tomwenseleers/GCMSprime/pull/3)
 
 The mzmine authors supplied the full-range GC–EI settings. mzmine 4.11.0 read the original CDFs directly. Mass detection used an intensity threshold of 1. The chromatogram builder required four consecutive scans, a minimum intensity and peak height of 1, and a scan-to-scan tolerance of 0.4 Da. The Wavelet resolver required a signal-to-noise ratio of 2, a minimum height of 1 and at least five scans. It estimated noise by the standard deviation and baseline by the mean at the two peak edges. GC–EI deconvolution grouped at least six ions within 0.03 min at a minimum shape similarity of 0.65. The run covered the full 50 minutes and recovered 2,990 of the 3,200 occurrences after minute 30. [Executable batch](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/extdata/mzmine-gcei.mzbatch)
 
@@ -69,7 +71,7 @@ Here the shared rank counts distinct compounds across injections. At a detection
 | Workflow | Area adjusted R² | Median absolute area error, % [P25, P75] | Median spectral cosine | Mean ion-support F1 | Median profile cosine |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | GCMSprime | 0.999982 | 0.095 [0.041, 0.197] | 0.9999995 | 0.995 | 0.999994 |
-| MS-DIAL | 0.700129 | 13.94 [5.86, 26.39] | 0.9925397 | 0.901 | 0.996864 |
+| MS-DIAL | 0.870776 | 11.87 [4.39, 23.22] | 0.9951595 | 0.913 | 0.996933 |
 | mzmine GC-EI (Wavelet) | 0.961764 | 3.59 [1.46, 9.56] | 0.9985995 | 0.875 | — |
 | eRah | 0.853212 | 12.03 [5.62, 25.70] | 0.9957392 | 0.794 | 0.001678 |
 | AMDIS | 0.499773 | 20.74 [14.34, 33.82] | 0.9972175 | 0.894 | 0.970942 |
@@ -104,16 +106,16 @@ For each acid and workflow, the first line gives the number of correctly identif
 
 | Acid ID | GCMSprime | MS-DIAL | mzmine Wavelet | eRah | AMDIS | xcms+CAMERA | MSHub |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 250 | 8/8<br>0.151 [0.099, 0.242] | 7/8<br>36.50 [24.78, 52.00] | 7/8<br>14.84 [4.66, 28.39] | 5/8<br>56.46 [55.30, 73.08] | 8/8<br>67.14 [52.06, 82.67] | 3/8<br>53.76 [48.81, 57.93] | 8/8<br>99.09 [80.28, 100.00] |
-| 311 | 8/8<br>0.085 [0.027, 0.141] | 7/8<br>12.16 [10.62, 20.99] | 7/8<br>20.97 [6.63, 30.08] | 7/8<br>48.18 [44.66, 51.21] | 8/8<br>61.94 [57.53, 91.21] | 6/8<br>46.59 [45.93, 47.62] | 4/8<br>25.17 [10.82, 53.20] |
-| 372 | 8/8<br>0.176 [0.066, 0.255] | 8/8<br>23.53 [5.92, 43.39] | 8/8<br>17.97 [7.40, 26.64] | 6/8<br>52.75 [45.69, 56.43] | 8/8<br>49.24 [42.57, 53.68] | 1/8<br>48.33 [48.33, 48.33] | 8/8<br>50.98 [39.76, 77.53] |
-| 433 | 8/8<br>0.185 [0.071, 0.270] | 7/8<br>16.85 [10.16, 72.61] | 7/8<br>36.19 [8.36, 49.91] | 8/8<br>52.84 [38.72, 69.54] | 8/8<br>63.95 [26.48, 79.87] | 2/8<br>60.04 [59.16, 60.92] | 8/8<br>41.66 [34.02, 84.23] |
-| 494 | 8/8<br>0.211 [0.122, 0.303] | 7/8<br>31.99 [24.55, 34.03] | 4/8<br>7.32 [3.01, 23.36] | 7/8<br>46.95 [43.03, 52.18] | 8/8<br>64.35 [45.47, 76.66] | 3/8<br>54.04 [51.81, 54.61] | 0/8<br>— |
-| 556 | 8/8<br>0.102 [0.082, 0.141] | 7/8<br>12.86 [10.31, 23.68] | 8/8<br>8.28 [6.31, 9.95] | 8/8<br>28.19 [23.15, 36.62] | 8/8<br>60.58 [50.29, 66.03] | 5/8<br>52.92 [48.85, 55.31] | 8/8<br>42.31 [37.14, 50.66] |
-| 617 | 8/8<br>0.082 [0.015, 0.205] | 8/8<br>22.38 [16.97, 32.19] | 5/8<br>14.05 [6.15, 23.90] | 8/8<br>61.54 [44.05, 88.62] | 8/8<br>56.40 [44.66, 62.70] | 2/8<br>51.23 [50.91, 51.56] | 6/8<br>54.46 [30.64, 61.33] |
-| 678 | 8/8<br>0.106 [0.047, 0.202] | 8/8<br>49.25 [13.80, 83.47] | 7/8<br>18.82 [8.66, 50.76] | 8/8<br>49.37 [47.50, 56.97] | 8/8<br>65.70 [48.06, 72.36] | 7/8<br>56.99 [55.39, 61.78] | 0/8<br>— |
-| 739 | 8/8<br>0.141 [0.095, 0.261] | 7/8<br>42.56 [30.68, 54.52] | 6/8<br>10.46 [4.94, 22.34] | 7/8<br>40.08 [33.87, 48.35] | 8/8<br>50.03 [40.48, 71.23] | 2/8<br>51.67 [47.52, 55.83] | 8/8<br>52.83 [41.88, 87.69] |
-| 800 | 8/8<br>0.190 [0.101, 0.309] | 7/8<br>30.51 [22.21, 36.39] | 7/8<br>12.02 [4.64, 15.39] | 6/8<br>46.06 [28.58, 63.04] | 8/8<br>60.69 [40.28, 73.48] | 0/8<br>— | 0/8<br>— |
+| 250 | 8/8<br>0.151 [0.099, 0.242] | 8/8<br>34.20 [23.94, 55.37] | 7/8<br>14.84 [4.66, 28.39] | 5/8<br>56.46 [55.30, 73.08] | 8/8<br>67.14 [52.06, 82.67] | 3/8<br>53.76 [48.81, 57.93] | 8/8<br>99.09 [80.28, 100.00] |
+| 311 | 8/8<br>0.085 [0.027, 0.141] | 8/8<br>12.98 [7.08, 31.77] | 7/8<br>20.97 [6.63, 30.08] | 7/8<br>48.18 [44.66, 51.21] | 8/8<br>61.94 [57.53, 91.21] | 6/8<br>46.59 [45.93, 47.62] | 4/8<br>25.17 [10.82, 53.20] |
+| 372 | 8/8<br>0.176 [0.066, 0.255] | 8/8<br>27.93 [5.89, 38.14] | 8/8<br>17.97 [7.40, 26.64] | 6/8<br>52.75 [45.69, 56.43] | 8/8<br>49.24 [42.57, 53.68] | 1/8<br>48.33 [48.33, 48.33] | 8/8<br>50.98 [39.76, 77.53] |
+| 433 | 8/8<br>0.185 [0.071, 0.270] | 8/8<br>37.43 [16.80, 48.60] | 7/8<br>36.19 [8.36, 49.91] | 8/8<br>52.84 [38.72, 69.54] | 8/8<br>63.95 [26.48, 79.87] | 2/8<br>60.04 [59.16, 60.92] | 8/8<br>41.66 [34.02, 84.23] |
+| 494 | 8/8<br>0.211 [0.122, 0.303] | 7/8<br>21.51 [17.40, 24.30] | 4/8<br>7.32 [3.01, 23.36] | 7/8<br>46.95 [43.03, 52.18] | 8/8<br>64.35 [45.47, 76.66] | 3/8<br>54.04 [51.81, 54.61] | 0/8<br>— |
+| 556 | 8/8<br>0.102 [0.082, 0.141] | 8/8<br>14.42 [5.67, 21.23] | 8/8<br>8.28 [6.31, 9.95] | 8/8<br>28.19 [23.15, 36.62] | 8/8<br>60.58 [50.29, 66.03] | 5/8<br>52.92 [48.85, 55.31] | 8/8<br>42.31 [37.14, 50.66] |
+| 617 | 8/8<br>0.082 [0.015, 0.205] | 7/8<br>9.51 [7.60, 16.94] | 5/8<br>14.05 [6.15, 23.90] | 8/8<br>61.54 [44.05, 88.62] | 8/8<br>56.40 [44.66, 62.70] | 2/8<br>51.23 [50.91, 51.56] | 6/8<br>54.46 [30.64, 61.33] |
+| 678 | 8/8<br>0.106 [0.047, 0.202] | 8/8<br>48.00 [16.22, 67.86] | 7/8<br>18.82 [8.66, 50.76] | 8/8<br>49.37 [47.50, 56.97] | 8/8<br>65.70 [48.06, 72.36] | 7/8<br>56.99 [55.39, 61.78] | 0/8<br>— |
+| 739 | 8/8<br>0.141 [0.095, 0.261] | 7/8<br>39.61 [24.62, 54.71] | 6/8<br>10.46 [4.94, 22.34] | 7/8<br>40.08 [33.87, 48.35] | 8/8<br>50.03 [40.48, 71.23] | 2/8<br>51.67 [47.52, 55.83] | 8/8<br>52.83 [41.88, 87.69] |
+| 800 | 8/8<br>0.190 [0.101, 0.309] | 8/8<br>33.77 [29.11, 35.55] | 7/8<br>12.02 [4.64, 15.39] | 6/8<br>46.06 [28.58, 63.04] | 8/8<br>60.69 [40.28, 73.48] | 0/8<br>— | 0/8<br>— |
 
 <span id="optimality-gap-to-ground-truth-initialised-solution"></span>
 
@@ -150,11 +152,11 @@ plotBenchmark16(file.path(directory, "results"), file.path(directory, "figures")
 
 In the seven workflows tested, GCMSprime obtained the highest sensitivity, the fewest false-positive calls and the most accurate peak areas. Across its 8,000 true positives, GCMSprime’s median absolute area error was **0.095% [0.041%, 0.197%]**. AMDIS recovered 7,878 peaks with an error of 20.74% [14.34%, 33.82%] and called 9,122 extra peaks. Among the other six programs, mzmine GC-EI with the Wavelet resolver had the lowest median area error, 3.59% [1.46%, 9.56%], across its 7,570 true positives (adjusted R² = 0.961764).
 
-GNPS/MSHub estimated **1,414 components**, a **41.4% overestimate**. Of those, 342 had no correctly matched occurrence. At the level of individual samples it made **12,184 false-positive calls** and missed 821 true occurrences. mzmine returned 1,626 aligned groups, 62.6% above the true rank. Thirty-two true compounds matched more than one group, and six groups matched different compounds across injections. The five per-sample workflows detected or grouped peaks within individual injections. Their sensitivity ranged from **89.7% to 98.5%**, and each made between **832 and 11,685 false-positive calls**. The published settings and reciprocal-match rule apply to all counts below. [Benchmark design and scoring](#simulation-and-scoring) · [Factor assignments](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv)
+GNPS/MSHub estimated **1,414 components**, a **41.4% overestimate**. Of those, 342 had no correctly matched occurrence. At the level of individual samples it made **12,184 false-positive calls** and missed 821 true occurrences. mzmine returned 1,626 aligned groups, 62.6% above the true rank. Thirty-two true compounds matched more than one group, and six groups matched different compounds across injections. The five per-sample workflows detected or grouped peaks within individual injections. Their sensitivity ranged from **89.7% to 98.5%**, and each made between **832 and 9,122 false-positive calls**. The published settings and reciprocal-match rule apply to all counts below. [Benchmark design and scoring](#simulation-and-scoring) · [Factor assignments](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv)
 
 | Workflow | Which choices affect peak recovery? | Result on the 16 chromatograms | Median absolute area error, % [P25, P75] |
 | :-- | :-- | :-- | ---: |
-| **MS-DIAL** | Model peaks are detected within each chromatogram before alignment. Smoothing, peak-detection thresholds and the deconvolution window affect which weak or overlapping components yield spectra. [MS-DIAL GC–MS tutorial](https://github.com/systemsomicslab/mtbinfo.github.io/blob/master/MS-DIAL/tutorial.md) | 96.6% sensitivity and 11,685 false-positive calls. | 13.94 [5.86, 26.39] |
+| **MS-DIAL** | Model peaks are detected within each chromatogram before alignment. Smoothing, peak-detection thresholds and the deconvolution window affect which weak or overlapping components yield spectra. [MS-DIAL GC–MS tutorial](https://github.com/systemsomicslab/mtbinfo.github.io/blob/master/MS-DIAL/tutorial.md) | 96.6% sensitivity and 2,168 false-positive calls. | 11.87 [4.39, 23.22] |
 | **mzmine GC-EI (Wavelet)** | Wavelet resolves ion peaks within each injection. The GC aligner groups deconvolved peaks across injections by spectrum and retention time. [GC–EI alignment](https://mzmine.github.io/mzmine_documentation/latest/module_docs/align_gcei/align_gc_ei.html) | 7,570 correctly matched occurrences, 832 extra calls and 430 missed peaks. | 3.59 [1.46, 9.56] |
 | **eRah** | Filters and resolves each sample before aligning compounds. Minimum peak width and detection thresholds influence which local spectra survive deconvolution. [eRah manual](https://cran.r-project.org/web/packages/erah/vignettes/erah-manual.html) | Missed 828 true occurrences and made 5,615 false-positive calls. | 12.03 [5.62, 25.70] |
 | **AMDIS** | Representative ion traces supply the model peak shapes. Component width, resolution, sensitivity and shape settings affect splitting in crowded intervals. [NIST user guide](https://chemdata.nist.gov/mass-spc/amdis/docs/amdis.pdf) | Closest to GCMSprime on sensitivity (98.5%), with 122 missed occurrences and 9,122 false-positive calls. | 20.74 [14.34, 33.82] |

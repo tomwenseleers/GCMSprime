@@ -161,7 +161,7 @@ GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % [P25, P75] |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | GCMSprime | 29.03 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 [0.041, 0.197] |
-| MS-DIAL | 16.02 | — | 1,000 | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 | 13.94 [5.86, 26.39] |
+| MS-DIAL | 13.39 | — | 1,000 | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 [4.39, 23.22] |
 | mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 [1.46, 9.56] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 [5.62, 25.70] |
 | AMDIS | 28.99 | — | 1,000 | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 | 20.74 [14.34, 33.82] |
@@ -206,7 +206,7 @@ On the 16 chromatograms the blind fit showed smooth, monotonic descent in the or
 
 In the seven workflows tested, GCMSprime obtained the highest sensitivity, the fewest false-positive calls and the most accurate peak areas. Across its 8,000 true positives, GCMSprime’s median absolute area error was **0.095% [0.041%, 0.197%]**. AMDIS recovered 7,878 peaks with an error of 20.74% [14.34%, 33.82%] and called 9,122 extra peaks. Among the other six programs, mzmine GC-EI with the Wavelet resolver had the lowest median area error, 3.59% [1.46%, 9.56%], across its 7,570 true positives (adjusted R² = 0.961764).
 
-GNPS/MSHub estimated **1,414 components** (41.4% above the true rank), missed 821 occurrences and made **12,184 false-positive peak calls**. mzmine returned 1,626 aligned groups, 62.6% above the true rank. Thirty-two true compounds matched more than one group, and six groups matched different compounds across injections. The five workflows that deconvolved or grouped peaks per sample achieved **89.7–98.5% sensitivity** and made **832–11,685 false-positive calls** each. Even AMDIS, the closest on sensitivity, missed 122 peaks and made 9,122 false-positive calls. Peak widths, detection thresholds and ion-grouping settings are among the choices that affect these results. [Benchmark counts, scoring and settings](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#comparison-with-other-software)
+GNPS/MSHub estimated **1,414 components** (41.4% above the true rank), missed 821 occurrences and made **12,184 false-positive peak calls**. mzmine returned 1,626 aligned groups, 62.6% above the true rank. Thirty-two true compounds matched more than one group, and six groups matched different compounds across injections. The five workflows that deconvolved or grouped peaks per sample achieved **89.7–98.5% sensitivity** and made **832–9,122 false-positive calls** each. Even AMDIS, the closest on sensitivity, missed 122 peaks and made 9,122 false-positive calls. Peak widths, detection thresholds and ion-grouping settings are among the choices that affect these results. [Benchmark counts, scoring and settings](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#comparison-with-other-software)
 
 ### Matrix and tensor factorisation approaches
 

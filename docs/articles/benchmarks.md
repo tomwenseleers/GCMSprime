@@ -28,7 +28,7 @@ column denotes an unreported estimate.
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
 |----|---:|---:|---:|---:|---:|---:|---:|---:|
 | GCMSprime | 29.03 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 \[0.041, 0.197\] |
-| MS-DIAL | 16.02 | — | 1,000 | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 | 13.94 \[5.86, 26.39\] |
+| MS-DIAL | 13.39 | — | 1,000 | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 \[4.39, 23.22\] |
 | mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 \[1.46, 9.56\] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
 | AMDIS | 28.99 | — | 1,000 | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 | 20.74 \[14.34, 33.82\] |
@@ -67,7 +67,7 @@ workflows](../reference/figures/simulated-16-performance.png)](https://tomwensel
 | Workflow | Native analysis (s/sample) | Input conversion or staging (s/sample) | Through result extraction (s/sample) |
 |----|---:|---:|---:|
 | GCMSprime | 29.03 | — | 29.51 |
-| MS-DIAL | 12.26 | 3.76 | 17.40 |
+| MS-DIAL | 9.86 | 3.53 | 15.02 |
 | mzmine GC-EI (Wavelet) | 4.24 | — | 4.42 |
 | eRah | 25.94 | — | 26.46 |
 | AMDIS | 25.75 | 3.24 | 29.57 |
@@ -106,6 +106,15 @@ The search compares changes to the original-ion GIC. It receives neither
 the expected number of compounds nor their spectra. The other programs
 used their local GC–EI workflows. The settings and software versions
 accompany the results.
+
+MS-DIAL 5.5.261105 used the console’s default minimum peak height of
+1,000. The benchmark used nominal-mass mode for the unit-mass spectra
+and ran on 16 threads. MS-DIAL exported 1,199 aligned features in mzTab.
+Occurrence scoring used the 9,896 sample-level spectra from its
+deconvolution files. [MS-DIAL method
+file](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/msdial-simulated-16.txt)
+· [Default settings verified by
+@htsugawa](https://github.com/tomwenseleers/GCMSprime/pull/3)
 
 The mzmine authors supplied the full-range GC–EI settings. mzmine 4.11.0
 read the original CDFs directly. Mass detection used an intensity
@@ -160,7 +169,7 @@ stacked scan-by-ion matrix is at most 550, its number of ion columns.
 | Workflow | Area adjusted R² | Median absolute area error, % \[P25, P75\] | Median spectral cosine | Mean ion-support F1 | Median profile cosine |
 |----|---:|---:|---:|---:|---:|
 | GCMSprime | 0.999982 | 0.095 \[0.041, 0.197\] | 0.9999995 | 0.995 | 0.999994 |
-| MS-DIAL | 0.700129 | 13.94 \[5.86, 26.39\] | 0.9925397 | 0.901 | 0.996864 |
+| MS-DIAL | 0.870776 | 11.87 \[4.39, 23.22\] | 0.9951595 | 0.913 | 0.996933 |
 | mzmine GC-EI (Wavelet) | 0.961764 | 3.59 \[1.46, 9.56\] | 0.9985995 | 0.875 | — |
 | eRah | 0.853212 | 12.03 \[5.62, 25.70\] | 0.9957392 | 0.794 | 0.001678 |
 | AMDIS | 0.499773 | 20.74 \[14.34, 33.82\] | 0.9972175 | 0.894 | 0.970942 |
@@ -311,14 +320,14 @@ the true rank. Thirty-two true compounds matched more than one group,
 and six groups matched different compounds across injections. The five
 per-sample workflows detected or grouped peaks within individual
 injections. Their sensitivity ranged from **89.7% to 98.5%**, and each
-made between **832 and 11,685 false-positive calls**. The published
+made between **832 and 9,122 false-positive calls**. The published
 settings and reciprocal-match rule apply to all counts below. [Benchmark
 design and scoring](#simulation-and-scoring) · [Factor
 assignments](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv)
 
 | Workflow | Which choices affect peak recovery? | Result on the 16 chromatograms | Median absolute area error, % \[P25, P75\] |
 |:---|:---|:---|---:|
-| **MS-DIAL** | Model peaks are detected within each chromatogram before alignment. Smoothing, peak-detection thresholds and the deconvolution window affect which weak or overlapping components yield spectra. [MS-DIAL GC–MS tutorial](https://github.com/systemsomicslab/mtbinfo.github.io/blob/master/MS-DIAL/tutorial.md) | 96.6% sensitivity and 11,685 false-positive calls. | 13.94 \[5.86, 26.39\] |
+| **MS-DIAL** | Model peaks are detected within each chromatogram before alignment. Smoothing, peak-detection thresholds and the deconvolution window affect which weak or overlapping components yield spectra. [MS-DIAL GC–MS tutorial](https://github.com/systemsomicslab/mtbinfo.github.io/blob/master/MS-DIAL/tutorial.md) | 96.6% sensitivity and 2,168 false-positive calls. | 11.87 \[4.39, 23.22\] |
 | **mzmine GC-EI (Wavelet)** | Wavelet resolves ion peaks within each injection. The GC aligner groups deconvolved peaks across injections by spectrum and retention time. [GC–EI alignment](https://mzmine.github.io/mzmine_documentation/latest/module_docs/align_gcei/align_gc_ei.html) | 7,570 correctly matched occurrences, 832 extra calls and 430 missed peaks. | 3.59 \[1.46, 9.56\] |
 | **eRah** | Filters and resolves each sample before aligning compounds. Minimum peak width and detection thresholds influence which local spectra survive deconvolution. [eRah manual](https://cran.r-project.org/web/packages/erah/vignettes/erah-manual.html) | Missed 828 true occurrences and made 5,615 false-positive calls. | 12.03 \[5.62, 25.70\] |
 | **AMDIS** | Representative ion traces supply the model peak shapes. Component width, resolution, sensitivity and shape settings affect splitting in crowded intervals. [NIST user guide](https://chemdata.nist.gov/mass-spc/amdis/docs/amdis.pdf) | Closest to GCMSprime on sensitivity (98.5%), with 122 missed occurrences and 9,122 false-positive calls. | 20.74 \[14.34, 33.82\] |

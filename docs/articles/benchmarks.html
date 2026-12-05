@@ -150,14 +150,14 @@ column denotes an unreported estimate.</p>
 </tr>
 <tr class="even">
 <td>MS-DIAL</td>
-<td align="right">16.02</td>
+<td align="right">13.39</td>
 <td align="right">—</td>
 <td align="right">1,000</td>
 <td align="right">7,728 (96.6%)</td>
-<td align="right">11,685</td>
+<td align="right">2,168</td>
 <td align="right">272</td>
-<td align="right">73 / 80</td>
-<td align="right">13.94 [5.86, 26.39]</td>
+<td align="right">77 / 80</td>
+<td align="right">11.87 [4.39, 23.22]</td>
 </tr>
 <tr class="odd">
 <td>mzmine GC-EI (Wavelet)</td>
@@ -262,9 +262,9 @@ descriptive timing for these files and this machine.</p>
 </tr>
 <tr class="even">
 <td>MS-DIAL</td>
-<td align="right">12.26</td>
-<td align="right">3.76</td>
-<td align="right">17.40</td>
+<td align="right">9.86</td>
+<td align="right">3.53</td>
+<td align="right">15.02</td>
 </tr>
 <tr class="odd">
 <td>mzmine GC-EI (Wavelet)</td>
@@ -330,6 +330,13 @@ The search compares changes to the original-ion GIC. It receives neither
 the expected number of compounds nor their spectra. The other programs
 used their local GC–EI workflows. The settings and software versions
 accompany the results.</p>
+<p>MS-DIAL 5.5.261105 used the console’s default minimum peak height of
+1,000. The benchmark used nominal-mass mode for the unit-mass spectra
+and ran on 16 threads. MS-DIAL exported 1,199 aligned features in mzTab.
+Occurrence scoring used the 9,896 sample-level spectra from its
+deconvolution files. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/msdial-simulated-16.txt" class="external-link">MS-DIAL
+method file</a> · <a href="https://github.com/tomwenseleers/GCMSprime/pull/3" class="external-link">Default
+settings verified by <span class="citation">@htsugawa</span></a></p>
 <p>The mzmine authors supplied the full-range GC–EI settings. mzmine
 4.11.0 read the original CDFs directly. Mass detection used an intensity
 threshold of 1. The chromatogram builder required four consecutive
@@ -404,11 +411,11 @@ columns.</p>
 </tr>
 <tr class="even">
 <td>MS-DIAL</td>
-<td align="right">0.700129</td>
-<td align="right">13.94 [5.86, 26.39]</td>
-<td align="right">0.9925397</td>
-<td align="right">0.901</td>
-<td align="right">0.996864</td>
+<td align="right">0.870776</td>
+<td align="right">11.87 [4.39, 23.22]</td>
+<td align="right">0.9951595</td>
+<td align="right">0.913</td>
+<td align="right">0.996933</td>
 </tr>
 <tr class="odd">
 <td>mzmine GC-EI (Wavelet)</td>
@@ -524,7 +531,7 @@ and mean matched profile cosine where available.</p>
 <tr class="odd">
 <td>250</td>
 <td align="right">8/8<br>0.151 [0.099, 0.242]</td>
-<td align="right">7/8<br>36.50 [24.78, 52.00]</td>
+<td align="right">8/8<br>34.20 [23.94, 55.37]</td>
 <td align="right">7/8<br>14.84 [4.66, 28.39]</td>
 <td align="right">5/8<br>56.46 [55.30, 73.08]</td>
 <td align="right">8/8<br>67.14 [52.06, 82.67]</td>
@@ -534,7 +541,7 @@ and mean matched profile cosine where available.</p>
 <tr class="even">
 <td>311</td>
 <td align="right">8/8<br>0.085 [0.027, 0.141]</td>
-<td align="right">7/8<br>12.16 [10.62, 20.99]</td>
+<td align="right">8/8<br>12.98 [7.08, 31.77]</td>
 <td align="right">7/8<br>20.97 [6.63, 30.08]</td>
 <td align="right">7/8<br>48.18 [44.66, 51.21]</td>
 <td align="right">8/8<br>61.94 [57.53, 91.21]</td>
@@ -544,7 +551,7 @@ and mean matched profile cosine where available.</p>
 <tr class="odd">
 <td>372</td>
 <td align="right">8/8<br>0.176 [0.066, 0.255]</td>
-<td align="right">8/8<br>23.53 [5.92, 43.39]</td>
+<td align="right">8/8<br>27.93 [5.89, 38.14]</td>
 <td align="right">8/8<br>17.97 [7.40, 26.64]</td>
 <td align="right">6/8<br>52.75 [45.69, 56.43]</td>
 <td align="right">8/8<br>49.24 [42.57, 53.68]</td>
@@ -554,7 +561,7 @@ and mean matched profile cosine where available.</p>
 <tr class="even">
 <td>433</td>
 <td align="right">8/8<br>0.185 [0.071, 0.270]</td>
-<td align="right">7/8<br>16.85 [10.16, 72.61]</td>
+<td align="right">8/8<br>37.43 [16.80, 48.60]</td>
 <td align="right">7/8<br>36.19 [8.36, 49.91]</td>
 <td align="right">8/8<br>52.84 [38.72, 69.54]</td>
 <td align="right">8/8<br>63.95 [26.48, 79.87]</td>
@@ -564,7 +571,7 @@ and mean matched profile cosine where available.</p>
 <tr class="odd">
 <td>494</td>
 <td align="right">8/8<br>0.211 [0.122, 0.303]</td>
-<td align="right">7/8<br>31.99 [24.55, 34.03]</td>
+<td align="right">7/8<br>21.51 [17.40, 24.30]</td>
 <td align="right">4/8<br>7.32 [3.01, 23.36]</td>
 <td align="right">7/8<br>46.95 [43.03, 52.18]</td>
 <td align="right">8/8<br>64.35 [45.47, 76.66]</td>
@@ -574,7 +581,7 @@ and mean matched profile cosine where available.</p>
 <tr class="even">
 <td>556</td>
 <td align="right">8/8<br>0.102 [0.082, 0.141]</td>
-<td align="right">7/8<br>12.86 [10.31, 23.68]</td>
+<td align="right">8/8<br>14.42 [5.67, 21.23]</td>
 <td align="right">8/8<br>8.28 [6.31, 9.95]</td>
 <td align="right">8/8<br>28.19 [23.15, 36.62]</td>
 <td align="right">8/8<br>60.58 [50.29, 66.03]</td>
@@ -584,7 +591,7 @@ and mean matched profile cosine where available.</p>
 <tr class="odd">
 <td>617</td>
 <td align="right">8/8<br>0.082 [0.015, 0.205]</td>
-<td align="right">8/8<br>22.38 [16.97, 32.19]</td>
+<td align="right">7/8<br>9.51 [7.60, 16.94]</td>
 <td align="right">5/8<br>14.05 [6.15, 23.90]</td>
 <td align="right">8/8<br>61.54 [44.05, 88.62]</td>
 <td align="right">8/8<br>56.40 [44.66, 62.70]</td>
@@ -594,7 +601,7 @@ and mean matched profile cosine where available.</p>
 <tr class="even">
 <td>678</td>
 <td align="right">8/8<br>0.106 [0.047, 0.202]</td>
-<td align="right">8/8<br>49.25 [13.80, 83.47]</td>
+<td align="right">8/8<br>48.00 [16.22, 67.86]</td>
 <td align="right">7/8<br>18.82 [8.66, 50.76]</td>
 <td align="right">8/8<br>49.37 [47.50, 56.97]</td>
 <td align="right">8/8<br>65.70 [48.06, 72.36]</td>
@@ -604,7 +611,7 @@ and mean matched profile cosine where available.</p>
 <tr class="odd">
 <td>739</td>
 <td align="right">8/8<br>0.141 [0.095, 0.261]</td>
-<td align="right">7/8<br>42.56 [30.68, 54.52]</td>
+<td align="right">7/8<br>39.61 [24.62, 54.71]</td>
 <td align="right">6/8<br>10.46 [4.94, 22.34]</td>
 <td align="right">7/8<br>40.08 [33.87, 48.35]</td>
 <td align="right">8/8<br>50.03 [40.48, 71.23]</td>
@@ -614,7 +621,7 @@ and mean matched profile cosine where available.</p>
 <tr class="even">
 <td>800</td>
 <td align="right">8/8<br>0.190 [0.101, 0.309]</td>
-<td align="right">7/8<br>30.51 [22.21, 36.39]</td>
+<td align="right">8/8<br>33.77 [29.11, 35.55]</td>
 <td align="right">7/8<br>12.02 [4.64, 15.39]</td>
 <td align="right">6/8<br>46.06 [28.58, 63.04]</td>
 <td align="right">8/8<br>60.69 [40.28, 73.48]</td>
@@ -696,7 +703,7 @@ rank. Thirty-two true compounds matched more than one group, and six
 groups matched different compounds across injections. The five
 per-sample workflows detected or grouped peaks within individual
 injections. Their sensitivity ranged from <strong>89.7% to
-98.5%</strong>, and each made between <strong>832 and 11,685
+98.5%</strong>, and each made between <strong>832 and 9,122
 false-positive calls</strong>. The published settings and
 reciprocal-match rule apply to all counts below. <a href="#simulation-and-scoring">Benchmark design and scoring</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv" class="external-link">Factor
 assignments</a></p>
@@ -722,8 +729,8 @@ deconvolution window affect which weak or overlapping components yield
 spectra. <a href="https://github.com/systemsomicslab/mtbinfo.github.io/blob/master/MS-DIAL/tutorial.md" class="external-link">MS-DIAL
 GC–MS tutorial</a>
 </td>
-<td align="left">96.6% sensitivity and 11,685 false-positive calls.</td>
-<td align="right">13.94 [5.86, 26.39]</td>
+<td align="left">96.6% sensitivity and 2,168 false-positive calls.</td>
+<td align="right">11.87 [4.39, 23.22]</td>
 </tr>
 <tr class="even">
 <td align="left"><strong>mzmine GC-EI (Wavelet)</strong></td>
