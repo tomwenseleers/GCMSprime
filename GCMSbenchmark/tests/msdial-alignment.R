@@ -1,0 +1,25 @@
+library(GCMSbenchmark)
+internal <- asNamespace("GCMSbenchmark")
+out <- tempfile()
+dir.create(file.path(out, "export"), recursive = TRUE)
+peaks <- internal$peak_table(c("a","b","a","b"), c(0,0,1,1), rep(1,4))
+fit <- internal$records(peaks)
+mz <- file.path(out, "export/batch.mzTab")
+ids <- file.path(out, "export/batch.mdpeakid.tsv")
+writeLines(paste("SML", 0:2, "record", sep = "\t"), mz)
+rank_only <- internal$msdial_alignment(fit, out, "", "", 10)
+stopifnot(rank_only$shared == 3L, is.null(rank_only$alignment_ids), all(is.na(rank_only$peaks$group)))
+header <- "alignment_master_id\ta\tb"
+writeLines(c(header, "2\t-1\t-2", "0\t0\t1", "1\t-2\t0"), ids)
+mapped <- internal$msdial_alignment(fit, out, "", "", 10)
+stopifnot(identical(mapped$alignment_ids, as.character(0:2)), mapped$shared == 3L,
+          identical(mapped$peaks$group, c("0","1",NA_character_,"0")))
+for (bad in c("1\t0\t0", "1\t9\t0", "8\t1\t0")) {
+  writeLines(c(header, "2\t-1\t-2", "0\t0\t1", bad), ids)
+  stopifnot(inherits(try(internal$msdial_alignment(fit, out, "", "", 10), silent = TRUE), "try-error"))
+}
+writeLines(c(header, "2\t-1\t-2", "0\t-2\t-2", "1\t-2\t-1"), ids)
+stopifnot(all(is.na(internal$msdial_alignment(fit, out, "", "", 10)$peaks$group)))
+writeLines(character(), mz)
+empty <- internal$msdial_alignment(fit, out, "", "", 10)
+stopifnot(empty$shared == 0L, identical(empty$alignment_ids, character()))

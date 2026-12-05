@@ -175,7 +175,8 @@ bench_msdial <- function(files,out,ncores,control,timeout,dots) {
       readLines(log,warn=FALSE),ignore.case=TRUE))))
   files_tsv <- file.path(out,"msdial.tsv")
   powershell <- if (is.null(control$powershell) && nzchar(Sys.which("pwsh"))) "pwsh" else "powershell.exe"
-  run_logged(executable(control$powershell,powershell),
+  powershell <- executable(control$powershell,powershell)
+  run_logged(powershell,
     c("-NoProfile","-ExecutionPolicy","Bypass","-File",adapter_asset("export-msdial.ps1"),
       dirname(exe),files_tsv,unname(find_dcl())),out,file.path(out,"export.log"),timeout)
   a <- utils::read.delim(files_tsv,check.names=FALSE,na.strings="",quote="",comment.char="")
@@ -183,10 +184,7 @@ bench_msdial <- function(files,out,ncores,control,timeout,dots) {
   ans <- records(peaks,lapply(a$spectrum,numeric_pairs,pattern=","),
     lapply(a$profile,numeric_pairs,pattern=","),"MS-DIAL model-ion area",
     "MS-DIAL model-ion profile")
-  if (length(files)>1L) {
-    t <- list.files(output,"\\.mzTab$",full.names=TRUE,ignore.case=TRUE)
-    if (length(t)==1L) ans$shared <- sum(startsWith(readLines(t,warn=FALSE),"SML\t"))
-  }
+  if (length(files)>1L) ans <- msdial_alignment(ans,out,exe,powershell,timeout)
   ans$analysis <- run$seconds
   ans$preparation <- prep$seconds
   ans

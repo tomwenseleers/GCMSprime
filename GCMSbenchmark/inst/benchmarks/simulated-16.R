@@ -213,18 +213,18 @@ scoreFullBenchmark <- function(directory, method, output_dir = file.path(directo
   put(z, "benchmark")
   put(fit$matches, "matches")
   put(fit$identifications, "identifications")
-  if (is.finite(z$estimated_rank)) {
+  if (is.finite(z$estimated_rank) && (method != "MS-DIAL" || !is.null(record$alignment_ids))) {
     assignments <- benchmarkFactorMatches(record, fit$matches)
     put(assignments, "factor-matches")
-    if (method == "mzmine" && length(files) > 1L) {
-      levels <- sort(unique(record$peaks$group))
+    if (method %in% c("mzmine", "MS-DIAL") && length(files) > 1L) {
+      levels <- if (method == "MS-DIAL") record$alignment_ids else sort(unique(record$peaks$group))
       members <- factor(record$peaks$group, levels = levels)
       truth_ids <- split(assignments$truth_id, factor(assignments$factor_id, levels = levels))
       distinct <- lapply(truth_ids, function(x) sort(unique(x)))
-      put(data.frame(method, factor_id = levels, occurrences = as.integer(table(members)),
+      put(data.frame(method = rep(method, length(levels)), factor_id = levels, occurrences = as.integer(table(members)),
         correct_occurrences = lengths(truth_ids), distinct_true_compounds = lengths(distinct),
         truth_ids = vapply(distinct, paste, collapse = ";", FUN.VALUE = character(1))),
-        "mzmine-alignment")
+        if (method == "MS-DIAL") "msdial-alignment" else "mzmine-alignment")
     }
   }
   peaks <- do.call(rbind, lapply(names(truth), function(id) {
@@ -314,14 +314,25 @@ collectFullBenchmark <- function(directory, methods, output_dir) {
                 "truth-peaks", "profile-targets", "profile-quality", "acid-by-compound")) {
     paths <- file.path(scores, methods, paste0(key, ".csv"))
     if (key == "benchmark") stopifnot(all(file.exists(paths)))
-    d <- do.call(rbind, lapply(paths[file.exists(paths)], utils::read.csv, check.names = FALSE))
+    read_score <- function(path) {
+      d <- utils::read.csv(path, check.names = FALSE)
+      if (key == "benchmark" && !"distinct_truth_compounds_aligned" %in% names(d)) {
+        assignments <- file.path(dirname(path), "factor-matches.csv")
+        d$distinct_truth_compounds_aligned <- if (file.exists(assignments))
+          length(unique(utils::read.csv(assignments)$truth_id)) else NA_integer_
+      }
+      d
+    }
+    d <- do.call(rbind, lapply(paths[file.exists(paths)], read_score))
     utils::write.csv(d, file.path(output_dir, paste0(key, ".csv")), row.names = FALSE)
     if (key == "identifications")
       utils::write.csv(d[d$reciprocal, ], file.path(output_dir, "spectral-hits.csv"), row.names = FALSE)
   }
-  alignment <- file.path(scores, "mzmine", "mzmine-alignment.csv")
-  if ("mzmine" %in% methods && file.exists(alignment))
-    stopifnot(file.copy(alignment, output_dir, overwrite = TRUE))
+  for (method in intersect(c("mzmine", "MS-DIAL"), methods)) {
+    name <- if (method == "MS-DIAL") "msdial-alignment.csv" else "mzmine-alignment.csv"
+    alignment <- file.path(scores, method, name)
+    if (file.exists(alignment)) stopifnot(file.copy(alignment, output_dir, overwrite = TRUE))
+  }
   curves <- do.call(rbind, lapply(file.path(scores, methods, "profiles.rds"), readRDS))
   saveRDS(curves, file.path(output_dir, "profiles.rds"))
   manifest <- c("inputs.csv", "settings.rds", "reference-library.rds")

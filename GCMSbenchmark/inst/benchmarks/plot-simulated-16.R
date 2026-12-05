@@ -91,10 +91,16 @@ plotBenchmark16 <- function(results, output_dir = results) {
       }
       graphics::mtext(panel_title, 3, 3.45, font = 2)
       if ("true_rank" %in% names(fit_row) && is.finite(fit_row$true_rank) &&
-          is.finite(fit_row$distinct_truth_compounds_matched))
-        graphics::mtext(sprintf("%s / %s true compounds detected",
+          is.finite(fit_row$distinct_truth_compounds_matched)) {
+        detected <- sprintf("%s / %s true compounds detected",
           format(fit_row$distinct_truth_compounds_matched, big.mark = ","),
-          format(fit_row$true_rank, big.mark = ",")), 3, 2.12, cex = .8)
+          format(fit_row$true_rank, big.mark = ","))
+        aligned <- fit_row$distinct_truth_compounds_aligned
+        if (m %in% c("MS-DIAL","mzmine","mzmine-local-minimum") && length(aligned) &&
+            is.finite(aligned) && aligned < fit_row$distinct_truth_compounds_matched)
+          detected <- sprintf("%s (%s aligned)", detected, format(aligned, big.mark = ","))
+        graphics::mtext(detected, 3, 2.12, cex = .8)
+      }
       digits <- if (isTRUE(z$adjusted_R2 > 0.9995)) 6L else 3L
       graphics::mtext(bquote("Adjusted"~R^2==.(fmt(z$adjusted_R2, digits))~~
         .(sprintf("(%d / %d peaks)", length(x), nrow(truth)))), 3, 0.4, cex = 0.8)
@@ -107,10 +113,11 @@ plotBenchmark16 <- function(results, output_dir = results) {
         "black", area_band_colour, reference_colour),
       pch = c(16, NA, 15, NA), lty = c(NA, 1, NA, 2), lwd = c(NA, 2.3, NA, 1.65),
       pt.cex = c(1.30, 1, 1.45, 1))
-    mzmine_rank <- summary$method %in% c("mzmine", "mzmine-local-minimum") &
-      is.finite(summary$estimated_rank)
-    if (any(mzmine_rank))
-      graphics::text(.5, .17, "mzmine rank counts aligned feature groups", cex = .95)
+    aligners <- summary$method[is.finite(summary$estimated_rank) &
+      summary$method %in% c("MS-DIAL", "mzmine", "mzmine-local-minimum")]
+    if (length(aligners))
+      graphics::text(.5, .17, paste("Rank counts aligned groups for",
+        paste(unique(sub("^mzmine.*", "mzmine", aligners)), collapse = " and ")), cex = .9)
     graphics::mtext(expression(log[10]*"(true peak area, integrated counts)"),
       1, outer = TRUE, line = 0.55, cex = 1.2)
     graphics::mtext(expression(log[10]*"(estimated peak area, integrated counts)"),

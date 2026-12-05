@@ -172,7 +172,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 </h3>
 <p>We simulated <strong>16 full chromatograms</strong> of <strong>10,000 scans × 550 ion channels</strong> (m/z 30–579), about 50 minutes per injection. Each of the <strong>1,000 compounds</strong> occurred in eight randomly chosen samples, giving <strong>8,000 peaks</strong> in total. Of these compounds, 990 had exponentially modified Gaussian (EMG) peaks and ten had shark-fin acid peaks. Both broadened with increasing concentration. The simulation included overdispersed counts, a smooth background, up to 2.93 seconds of retention drift and about 2% variation in scan spacing.</p>
 <p><strong>GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives</strong>, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took <strong>29.03 seconds per sample</strong> for the 88 million ion measurements and peaked at <strong>6.77 GiB</strong> of sampled process-tree working memory.</p>
-<p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For mzmine, the estimated rank is the number of aligned feature groups in its quantification table before library matching. A dash in the rank column denotes an unreported estimate.</p>
+<p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For MS-DIAL and mzmine, estimated rank counts all feature groups reported by the respective aligner before library matching. A dash in the rank column denotes an unreported estimate.</p>
 <table class="table">
 <colgroup>
 <col width="8%">
@@ -211,8 +211,8 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <tr>
 <td>MS-DIAL</td>
 <td align="right">13.39</td>
-<td align="right">—</td>
-<td align="right">1,000</td>
+<td align="right">1,199 (aligned groups)</td>
+<td align="right">1,000 (989 aligned)</td>
 <td align="right">7,728 (96.6%)</td>
 <td align="right">2,168</td>
 <td align="right">272</td>
@@ -276,7 +276,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 </tr>
 </tbody>
 </table>
-<p>A compound counts as recovered if it matched correctly in at least one sample. With the full-range Wavelet settings supplied by the mzmine authors and GC alignment across the 16 injections, mzmine recovered all 1,000 compounds in 1,626 aligned groups. Of these groups, 1,029 contained a correctly matched peak and 597 had none.</p>
+<p>A compound counts as recovered if it matched correctly in at least one sample. MS-DIAL detected all 1,000 compounds in the individual injections. Of its 1,199 aligned groups, 809 contained a correctly matched peak and together represented 989 distinct compounds. The other 390 groups had no correct match. With the full-range Wavelet settings supplied by its authors, mzmine recovered all 1,000 compounds in 1,626 aligned groups, of which 1,029 contained a correctly matched peak and 597 had none.</p>
 <p>For each correctly matched peak we calculated the absolute difference between estimated and true area as a percentage of its true area. Brackets give the 25th and 75th percentiles across those peaks.</p>
 <p>Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was <strong>0.095% [0.041%, 0.197%]</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999982</strong>.</p>
 <p><a href="reference/figures/simulated-16-performance.png"><img src="reference/figures/simulated-16-performance.png" alt="Time per sample, sensitivity and precision for all seven workflows"></a></p>
@@ -302,7 +302,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <h2 id="comparison-with-other-software">Comparison with other software<a class="anchor" aria-label="anchor" href="#comparison-with-other-software"></a>
 </h2>
 <p>In the seven workflows tested, GCMSprime obtained the highest sensitivity, the fewest false-positive calls and the most accurate peak areas. Across its 8,000 true positives, GCMSprime’s median absolute area error was <strong>0.095% [0.041%, 0.197%]</strong>. AMDIS recovered 7,878 peaks with an error of 20.74% [14.34%, 33.82%] and called 9,122 extra peaks. Among the other six programs, mzmine GC-EI with the Wavelet resolver had the lowest median area error, 3.59% [1.46%, 9.56%], across its 7,570 true positives (adjusted R² = 0.961764).</p>
-<p>GNPS/MSHub estimated <strong>1,414 components</strong> (41.4% above the true rank), missed 821 occurrences and made <strong>12,184 false-positive peak calls</strong>. mzmine returned 1,626 aligned groups, 62.6% above the true rank. Thirty-two true compounds matched more than one group, and six groups matched different compounds across injections. The five workflows that deconvolved or grouped peaks per sample achieved <strong>89.7–98.5% sensitivity</strong> and made <strong>832–9,122 false-positive calls</strong> each. Even AMDIS, the closest on sensitivity, missed 122 peaks and made 9,122 false-positive calls. Peak widths, detection thresholds and ion-grouping settings are among the choices that affect these results. <a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#comparison-with-other-software">Benchmark counts, scoring and settings</a></p>
+<p>GNPS/MSHub estimated <strong>1,414 components</strong> (41.4% above the true rank), missed 821 occurrences and made <strong>12,184 false-positive peak calls</strong>. MS-DIAL returned 1,199 aligned groups, 19.9% above the true rank. mzmine returned 1,626, or 62.6% above the true rank. In mzmine, 32 true compounds matched more than one group, and six groups matched different compounds across injections. The five workflows that deconvolved or grouped peaks per sample achieved <strong>89.7–98.5% sensitivity</strong> and made <strong>832–9,122 false-positive calls</strong> each. Even AMDIS, the closest on sensitivity, missed 122 peaks and made 9,122 false-positive calls. Peak widths, detection thresholds and ion-grouping settings are among the choices that affect these results. <a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#comparison-with-other-software">Benchmark counts, scoring and settings</a></p>
 <div class="section level3">
 <h3 id="matrix-and-tensor-factorisation-approaches">Matrix and tensor factorisation approaches<a class="anchor" aria-label="anchor" href="#matrix-and-tensor-factorisation-approaches"></a>
 </h3>

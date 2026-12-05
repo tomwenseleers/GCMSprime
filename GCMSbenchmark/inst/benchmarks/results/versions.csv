@@ -11,3 +11,4 @@
 "CAMERA","1.64.0"
 "MSHub","standalone 59fe5d5d7ad5"
 "GCMSbenchmark (full-range mzmine batch and alignment)","0.1.9"
+"GCMSbenchmark (MS-DIAL alignment scoring)","0.1.10"

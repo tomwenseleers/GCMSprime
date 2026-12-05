@@ -110,8 +110,8 @@ ion measurements and peaked at <strong>6.77 GiB</strong> of sampled
 process-tree working memory.</p>
 <p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
 factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For
-mzmine, the estimated rank is the number of aligned feature groups in
-its quantification table before library matching. A dash in the rank
+MS-DIAL and mzmine, estimated rank counts all feature groups reported by
+the respective aligner before library matching. A dash in the rank
 column denotes an unreported estimate.</p>
 <table class="table">
 <colgroup>
@@ -151,8 +151,8 @@ column denotes an unreported estimate.</p>
 <tr class="even">
 <td>MS-DIAL</td>
 <td align="right">13.39</td>
-<td align="right">—</td>
-<td align="right">1,000</td>
+<td align="right">1,199 (aligned groups)</td>
+<td align="right">1,000 (989 aligned)</td>
 <td align="right">7,728 (96.6%)</td>
 <td align="right">2,168</td>
 <td align="right">272</td>
@@ -217,10 +217,13 @@ column denotes an unreported estimate.</p>
 </tbody>
 </table>
 <p>A compound counts as recovered if it matched correctly in at least
-one sample. With the full-range Wavelet settings supplied by the mzmine
-authors and GC alignment across the 16 injections, mzmine recovered all
-1,000 compounds in 1,626 aligned groups. Of these groups, 1,029
-contained a correctly matched peak and 597 had none.</p>
+one sample. MS-DIAL detected all 1,000 compounds in the individual
+injections. Of its 1,199 aligned groups, 809 contained a correctly
+matched peak and together represented 989 distinct compounds. The other
+390 groups had no correct match. With the full-range Wavelet settings
+supplied by its authors, mzmine recovered all 1,000 compounds in 1,626
+aligned groups, of which 1,029 contained a correctly matched peak and
+597 had none.</p>
 <p>For each correctly matched peak we calculated the absolute difference
 between estimated and true area as a percentage of its true area.
 Brackets give the 25th and 75th percentiles across those peaks.</p>
@@ -337,6 +340,20 @@ Occurrence scoring used the 9,896 sample-level spectra from its
 deconvolution files. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/msdial-simulated-16.txt" class="external-link">MS-DIAL
 method file</a> · <a href="https://github.com/tomwenseleers/GCMSprime/pull/3" class="external-link">Default
 settings verified by <span class="citation">@htsugawa</span></a></p>
+<p>We traced each observed member of the 1,199 MS-DIAL groups back to
+its deconvoluted spectrum by sample and native peak ID. Gap-filled
+intensities contributed no spectral matches. Of the 7,728 correctly
+identified sample peaks, 6,698 belonged to an aligned group. The other
+1,030 accounted for all detections of 11 compounds.</p>
+<p>Among the 809 groups with a correct match, the matched spectra
+pointed to a single compound in 521 groups and to multiple compounds in
+288. Conversely, 151 compounds appeared in more than one group. There
+were 453 unambiguous one-to-one correspondences, counting groups whose
+matched spectra all pointed to a compound found in no other group.
+Allowing a choice among ambiguous matches, at most 798 groups could be
+paired with different true compounds. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/msdial-alignment.csv" class="external-link">MS-DIAL
+group-by-group results</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv" class="external-link">Matched
+sample peaks and group IDs</a></p>
 <p>The mzmine authors supplied the full-range GC–EI settings. mzmine
 4.11.0 read the original CDFs directly. Mass detection used an intensity
 threshold of 1. The chromatogram builder required four consecutive
@@ -698,14 +715,15 @@ its 7,570 true positives (adjusted R² = 0.961764).</p>
 <strong>41.4% overestimate</strong>. Of those, 342 had no correctly
 matched occurrence. At the level of individual samples it made
 <strong>12,184 false-positive calls</strong> and missed 821 true
-occurrences. mzmine returned 1,626 aligned groups, 62.6% above the true
-rank. Thirty-two true compounds matched more than one group, and six
-groups matched different compounds across injections. The five
-per-sample workflows detected or grouped peaks within individual
-injections. Their sensitivity ranged from <strong>89.7% to
-98.5%</strong>, and each made between <strong>832 and 9,122
-false-positive calls</strong>. The published settings and
-reciprocal-match rule apply to all counts below. <a href="#simulation-and-scoring">Benchmark design and scoring</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv" class="external-link">Factor
+occurrences. MS-DIAL returned 1,199 aligned groups, 19.9% above the true
+rank. mzmine returned 1,626, or 62.6% above the true rank. In mzmine, 32
+true compounds matched more than one group, and six groups matched
+different compounds across injections. The five per-sample workflows
+detected or grouped peaks within individual injections. Their
+sensitivity ranged from <strong>89.7% to 98.5%</strong>, and each made
+between <strong>832 and 9,122 false-positive calls</strong>. The
+published settings and reciprocal-match rule apply to all counts below.
+<a href="#simulation-and-scoring">Benchmark design and scoring</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv" class="external-link">Factor
 assignments</a></p>
 <table class="table">
 <colgroup>

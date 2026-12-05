@@ -72,7 +72,8 @@ GCMSbenchmark <- function(cdf_file, output_dir, method="GCMSprime", truth=NULL,
 }
 
 print.GCMSbenchmark <- function(x, ...) {
-  keep <- intersect(c("method","status","analysis_s","components","shared","true_rank","estimated_rank","distinct_truth_compounds_matched","rank_exact","TP","FP",
+  keep <- intersect(c("method","status","analysis_s","components","shared","true_rank","estimated_rank",
+    "distinct_truth_compounds_matched","distinct_truth_compounds_aligned","rank_exact","TP","FP",
     "FN","F1","spectral_cosine","profile_cosine"),names(x$summary))
   print(x$summary[,keep,drop=FALSE],row.names=FALSE,...)
   invisible(x)

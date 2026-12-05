@@ -101,18 +101,21 @@ TP, FP, FN and the number of matched pairs.
 
 For simulations, \code{true_rank} counts distinct compound IDs with positive
 true area in at least one sample. Use consistent compound IDs across samples.
-\code{estimated_rank} counts fitted GCMSprime or MSHub factors. For mzmine
-it counts the native GC alignment groups, or peaks for a single sample.
-The default batch reads the full CDFs, applies Wavelet deconvolution, then
-aligns across injections. Individual peak lists retain mzmine's aligned
-row IDs. Each sample is scored with its own spectrum, retention time and
-peak area. These estimates are independent of reference matching.
+\code{estimated_rank} counts fitted GCMSprime or MSHub factors. For a batch
+analysed with MS-DIAL or mzmine it counts all native aligned feature groups
+before reference matching. For MS-DIAL the count comes from the mzTab
+small-molecule rows. The native alignment peak IDs link these rows to the
+observed sample spectra. Gap-filled cells have no observed source peak.
+For a single mzmine sample the peak count supplies the rank. Each sample is
+scored with its own spectrum, retention time and peak area.
 \code{rank_exact} is true when the estimated and true counts agree.
 Other workflows can report alignment counts in \code{shared}. A missing
 rank is reported as \code{NA}. \code{distinct_truth_compounds_matched} counts
 reference compounds with a correct match in at least one sample, giving one
-credit per compound across the entire batch. TP and FP count individual
-sample peaks.
+credit per compound across the entire batch. \code{distinct_truth_compounds_aligned}
+counts the subset represented by a correctly matched sample peak with a known
+group assignment. It is \code{NA} when membership or simulation truth is
+unavailable. TP and FP count individual sample peaks.
 
 \code{spectral_F1} is the arithmetic mean of within-spectrum ion-support F1
 across correctly matched true occurrences. An ion is present when its positive
