@@ -36,6 +36,11 @@ README lists the other settings and software requirements. For
 \code{"xcms+CAMERA"}, \code{detection$fwhm} sets the xcms filter width in
 seconds, \code{fwhm_grouping} sets CAMERA's retention-time grouping
 arguments, and \code{grouping = FALSE} uses FWHM grouping alone.
+With two or more samples, supply \code{alignment = list(bw = 2.6,
+mzwid = 0.5, minfrac = 0, minsamp = 1)} to group corresponding ions with
+xcms before forming CAMERA pseudospectra. The bandwidth is in seconds.
+Each sample spectrum uses its own observed ions. Omitting \code{alignment}
+groups ions separately in each sample.
 For an NMF adapter, set \code{time_range} in minutes, \code{rank} to an integer,
 \code{"parallel"} or \code{"parallel_cor"}, and optionally \code{start},
 \code{unimodal} or an explicit ordered nominal \code{mass} grid.
@@ -106,6 +111,8 @@ analysed with MS-DIAL or mzmine it counts all native aligned feature groups
 before reference matching. For MS-DIAL the count comes from the mzTab
 small-molecule rows. The native alignment peak IDs link these rows to the
 observed sample spectra. Gap-filled cells have no observed source peak.
+For multisample CAMERA, the rank column counts native pseudospectrum IDs
+before the minimum ion count is applied to individual sample calls.
 For a single mzmine sample the peak count supplies the rank. Each sample is
 scored with its own spectrum, retention time and peak area.
 \code{rank_exact} is true when the estimated and true counts agree.

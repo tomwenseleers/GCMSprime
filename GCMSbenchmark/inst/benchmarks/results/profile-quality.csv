@@ -9,3 +9,5 @@
 "Acid","AMDIS",8,8,0.707666776202242
 "Regular","xcms+CAMERA",8,8,0.962119499660708
 "Acid","xcms+CAMERA",8,6,0.651942291416516
+Regular,xcms+CAMERA-multisample,8,8,0.962119499660708
+Acid,xcms+CAMERA-multisample,8,2,0

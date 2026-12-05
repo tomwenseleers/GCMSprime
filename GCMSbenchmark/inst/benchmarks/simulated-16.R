@@ -115,7 +115,8 @@ prepareFullBenchmark <- function(directory, background_file = system.file(
 fitFullBenchmark <- function(directory, method, control = list(), ncores = 16L) {
   methods <- c(GCMSprime = "gcmsprime", `MS-DIAL` = "msdial", mzmine = "mzmine",
     `mzmine-local-minimum` = "mzmine",
-    eRah = "erah", AMDIS = "amdis", `xcms+CAMERA` = "xcms_camera", MSHub = "mshub")
+    eRah = "erah", AMDIS = "amdis", `xcms+CAMERA` = "xcms_camera",
+    `xcms+CAMERA-multisample` = "xcms_camera", MSHub = "mshub")
   if (is.null(control)) control <- list()
   stopifnot(length(method) == 1L, method %in% names(methods), is.list(control),
             length(ncores) == 1L, is.finite(ncores), ncores >= 1L)
@@ -148,7 +149,8 @@ fitFullBenchmark <- function(directory, method, control = list(), ncores = 16L) 
     result$analysis <- elapsed + calibration_s
     result$calibration <- calibration_s
   } else {
-    defaults <- switch(method,
+    backend <- if (method=="xcms+CAMERA-multisample") "xcms+CAMERA" else method
+    defaults <- switch(backend,
       "mzmine-local-minimum" = list(batch = system.file("extdata", "mzmine-gcei-local-minimum.mzbatch",
         package = "GCMSbenchmark", mustWork = TRUE)),
       "MS-DIAL" = list(method_file = system.file("benchmarks", "msdial-simulated-16.txt",
@@ -158,7 +160,9 @@ fitFullBenchmark <- function(directory, method, control = list(), ncores = 16L) 
       "xcms+CAMERA" = list(detection = list(fwhm = 2.6, snthresh = 1.5),
                   fwhm_grouping = list(perfwhm = .8), grouping = FALSE, min_ions = 4L), list())
     engine <- utils::getFromNamespace(paste0("bench_", methods[[method]]), "GCMSbenchmark")
-    cores <- switch(method, eRah = min(8L, ncores), "xcms+CAMERA" = min(4L, ncores), ncores)
+    if (method=="xcms+CAMERA-multisample")
+      defaults$alignment <- list(bw=defaults$detection$fwhm,mzwid=.5,minfrac=0,minsamp=1L)
+    cores <- switch(backend, eRah = min(8L, ncores), "xcms+CAMERA" = min(4L, ncores), ncores)
     result <- engine(files, out, cores, utils::modifyList(defaults, control), 14400, list())
   }
   result$total <- proc.time()[["elapsed"]] - start
@@ -180,6 +184,36 @@ benchmarkFactorMatches <- function(record, matches) {
     estimate_id = matches$estimate_id[used], factor_id = peak$group[used], truth_id = matches$truth_id[used])
 }
 
+# Count distinct neighbours in the bipartite graph of verified group/compound pairs.
+benchmarkGroupRecovery <- function(method, rank, factor_ids, calls, matched, truth_counts) {
+  factor_ids <- as.character(factor_ids)
+  assigned <- as.character(matched$factor_id)
+  compound <- as.character(matched$truth_id)
+  observed <- as.character(calls[!is.na(calls) & nzchar(calls)])
+  stopifnot(!anyNA(factor_ids), !anyDuplicated(factor_ids), length(factor_ids) <= rank,
+            all(observed %in% factor_ids), all(assigned %in% factor_ids),
+            all(compound %in% names(truth_counts)),
+            !anyDuplicated(matched[c("sample", "truth_id")]),
+            !anyDuplicated(matched[c("sample", "estimate_id")]))
+  hits <- split(compound, factor(assigned, levels = factor_ids))
+  ids <- lapply(hits, function(x) sort(unique(x)))
+  neighbours <- table(unlist(ids, use.names = FALSE))
+  degree <- lengths(ids)
+  single <- which(degree == 1L)
+  identity <- unlist(ids[single], use.names = FALSE)
+  isolated <- unname(neighbours[identity]) == 1L
+  complete <- lengths(hits)[single] == unname(truth_counts[identity])
+  n_calls <- tabulate(match(observed, factor_ids), nbins = length(factor_ids))
+  groups <- data.frame(method = rep(method, length(factor_ids)), factor_id = factor_ids,
+    occurrences = n_calls, correct_occurrences = lengths(hits), distinct_true_compounds = degree,
+    truth_ids = vapply(ids, paste, collapse = ";", FUN.VALUE = character(1)), row.names = NULL)
+  summary <- data.frame(method = method, groups = rank, groups_with_calls = sum(n_calls > 0),
+    linked_tp = nrow(matched), represented = length(neighbours), supported = sum(degree > 0L),
+    one_to_one = sum(isolated), complete_one_to_one = sum(isolated & complete),
+    mixed = sum(degree > 1L), split = sum(neighbours > 1L), unsupported = rank - sum(degree > 0L))
+  list(summary = summary, groups = groups)
+}
+
 # Score saved fits independently of their timing. Curves retain total-ion counts per scan.
 scoreFullBenchmark <- function(directory, method, output_dir = file.path(directory, "scores")) {
   input <- file.path(directory, "input")
@@ -189,7 +223,7 @@ scoreFullBenchmark <- function(directory, method, output_dir = file.path(directo
   settings <- readRDS(file.path(directory, "settings.rds"))
   run <- file.path(directory, "runs", method)
   record <- readRDS(file.path(run, "raw.rds"))
-  engine <- if (method == "mzmine-local-minimum") "mzmine" else method
+  engine <- switch(method, "mzmine-local-minimum"="mzmine", "xcms+CAMERA-multisample"="xcms+CAMERA", method)
   record <- utils::getFromNamespace("tic_units", "GCMSbenchmark")(record, engine, files)
   fit <- structure(list(methods = setNames(list(record), method), files = files),
                    class = "GCMSbenchmark")
@@ -216,15 +250,16 @@ scoreFullBenchmark <- function(directory, method, output_dir = file.path(directo
   if (is.finite(z$estimated_rank) && (method != "MS-DIAL" || !is.null(record$alignment_ids))) {
     assignments <- benchmarkFactorMatches(record, fit$matches)
     put(assignments, "factor-matches")
-    if (method %in% c("mzmine", "MS-DIAL") && length(files) > 1L) {
-      levels <- if (method == "MS-DIAL") record$alignment_ids else sort(unique(record$peaks$group))
-      members <- factor(record$peaks$group, levels = levels)
-      truth_ids <- split(assignments$truth_id, factor(assignments$factor_id, levels = levels))
-      distinct <- lapply(truth_ids, function(x) sort(unique(x)))
-      put(data.frame(method = rep(method, length(levels)), factor_id = levels, occurrences = as.integer(table(members)),
-        correct_occurrences = lengths(truth_ids), distinct_true_compounds = lengths(distinct),
-        truth_ids = vapply(distinct, paste, collapse = ";", FUN.VALUE = character(1))),
-        if (method == "MS-DIAL") "msdial-alignment" else "mzmine-alignment")
+    if (length(files) > 1L) {
+      ids <- record$alignment_ids
+      if (is.null(ids)) ids <- sort(unique(stats::na.omit(record$peaks$group)))
+      counts <- table(unlist(lapply(truth, function(x) x$id[x$area > 0]), use.names = FALSE))
+      audit <- benchmarkGroupRecovery(method, z$estimated_rank, ids, record$peaks$group, assignments, counts)
+      put(audit$summary, "group-recovery")
+      put(audit$groups, "group-membership")
+      audit_file <- switch(engine, mzmine="mzmine-alignment", "MS-DIAL"="msdial-alignment",
+        "xcms+CAMERA"="xcms-camera-multisample-alignment")
+      if (!is.null(audit_file)) put(audit$groups, audit_file)
     }
   }
   peaks <- do.call(rbind, lapply(names(truth), function(id) {
@@ -310,10 +345,12 @@ scoreFullBenchmark <- function(directory, method, output_dir = file.path(directo
 collectFullBenchmark <- function(directory, methods, output_dir) {
   scores <- file.path(directory, "scores")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
-  for (key in c("benchmark", "matches", "identifications", "factor-matches", "by-sample", "sensitivity-by-area",
+  for (key in c("benchmark", "matches", "identifications", "factor-matches", "group-recovery", "group-membership",
+                "by-sample", "sensitivity-by-area",
                 "truth-peaks", "profile-targets", "profile-quality", "acid-by-compound")) {
     paths <- file.path(scores, methods, paste0(key, ".csv"))
     if (key == "benchmark") stopifnot(all(file.exists(paths)))
+    if (!any(file.exists(paths))) next
     read_score <- function(path) {
       d <- utils::read.csv(path, check.names = FALSE)
       if (key == "benchmark" && !"distinct_truth_compounds_aligned" %in% names(d)) {
@@ -328,8 +365,10 @@ collectFullBenchmark <- function(directory, methods, output_dir) {
     if (key == "identifications")
       utils::write.csv(d[d$reciprocal, ], file.path(output_dir, "spectral-hits.csv"), row.names = FALSE)
   }
-  for (method in intersect(c("mzmine", "MS-DIAL"), methods)) {
-    name <- if (method == "MS-DIAL") "msdial-alignment.csv" else "mzmine-alignment.csv"
+  audit_files <- c(mzmine="mzmine-alignment.csv", "MS-DIAL"="msdial-alignment.csv",
+    "xcms+CAMERA-multisample"="xcms-camera-multisample-alignment.csv")
+  for (method in intersect(names(audit_files), methods)) {
+    name <- audit_files[[method]]
     alignment <- file.path(scores, method, name)
     if (file.exists(alignment)) stopifnot(file.copy(alignment, output_dir, overwrite = TRUE))
   }

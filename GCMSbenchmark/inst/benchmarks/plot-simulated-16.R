@@ -10,6 +10,11 @@ plotBenchmark16 <- function(results, output_dir = results) {
   if (has_wavelet && has_local)
     summary <- summary[summary$method != "mzmine-local-minimum", , drop = FALSE]
   summary <- summary[summary$status == "ok", , drop = FALSE]
+  camera <- intersect(c("xcms+CAMERA", "xcms+CAMERA-multisample"), summary$method)
+  if (length(camera) == 2L) {
+    best <- camera[which.max(summary$F1[match(camera, summary$method)])]
+    summary <- summary[summary$method != setdiff(camera, best), , drop = FALSE]
+  }
   methods <- summary$method
   # Older benchmark exports also retain the matched compound IDs.
   if (!"distinct_truth_compounds_matched" %in% names(summary))
@@ -21,6 +26,10 @@ plotBenchmark16 <- function(results, output_dir = results) {
 
   labels <- c(GCMSprime = "GCMSprime", "MS-DIAL" = "MS-DIAL", mzmine = "mzmine (Wavelet)",
     eRah = "eRah", AMDIS = "AMDIS", "xcms+CAMERA" = "xcms + CAMERA", MSHub = "MSHub")
+  if ("xcms+CAMERA-multisample" %in% methods) {
+    names(labels)[names(labels) == "xcms+CAMERA"] <- "xcms+CAMERA-multisample"
+    labels["xcms+CAMERA-multisample"] <- "xcms + CAMERA (multisample)"
+  }
   if (has_local) {
     if (has_wavelet) {
       labels["mzmine"] <- "mzmine (Wavelet)"
@@ -225,6 +234,7 @@ benchmark16ProfilePlots <- function(results,methods,labels,draw) {
   quality<-utils::read.csv(file.path(results,"profile-quality.csv"))
   labels<-c("Ground truth"="Ground truth",labels)
   available<-c("Ground truth",methods)
+  x<-x[x$method %in% available,,drop=FALSE]
   colours<-grDevices::colorRampPalette(c("#144bb8","#189ad5","#f5c343","#d82b28"))(16)
   for(kind in unique(x$kind)) {
     z<-x[x$kind==kind,,drop=FALSE]

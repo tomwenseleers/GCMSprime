@@ -193,7 +193,7 @@ column denotes an unreported estimate.</p>
 <td align="right">20.74 [14.34, 33.82]</td>
 </tr>
 <tr class="even">
-<td>xcms + CAMERA</td>
+<td>xcms + CAMERA (per sample)</td>
 <td align="right">4.22</td>
 <td align="right">—</td>
 <td align="right">998</td>
@@ -204,6 +204,17 @@ column denotes an unreported estimate.</p>
 <td align="right">29.70 [23.15, 38.41]</td>
 </tr>
 <tr class="odd">
+<td>xcms + CAMERA (multisample)</td>
+<td align="right">9.78</td>
+<td align="right">4,167 (1,904 with calls)</td>
+<td align="right">698</td>
+<td align="right">4,682 (58.5%)</td>
+<td align="right">11,401</td>
+<td align="right">3,318</td>
+<td align="right">18 / 80</td>
+<td align="right">50.87 [40.10, 61.17]</td>
+</tr>
+<tr class="even">
 <td>MSHub</td>
 <td align="right">15.05</td>
 <td align="right">1,414</td>
@@ -216,20 +227,104 @@ column denotes an unreported estimate.</p>
 </tr>
 </tbody>
 </table>
-<p>A compound counts as recovered if it matched correctly in at least
-one sample. MS-DIAL detected all 1,000 compounds in the individual
-injections. Of its 1,199 aligned groups, 809 contained a correctly
-matched peak and together represented 989 distinct compounds. The other
-390 groups had no correct match. With the full-range Wavelet settings
-supplied by its authors, mzmine recovered all 1,000 compounds in 1,626
-aligned groups, of which 1,029 contained a correctly matched peak and
-597 had none.</p>
-<p>For each correctly matched peak we calculated the absolute difference
-between estimated and true area as a percentage of its true area.
-Brackets give the 25th and 75th percentiles across those peaks.</p>
-<p>Of MSHub’s 1,414 deconvolved components, 1,072 contributed at least
-one correctly matched occurrence. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv" class="external-link">Occurrence-to-factor
-assignments</a></p>
+<p>A compound counts as recovered if it matched in at least one
+injection. Area errors are absolute percentage errors among correctly
+matched peaks. Brackets give their 25th and 75th percentiles.</p>
+<div class="section level3">
+<h3 id="cross-sample-compound-grouping">Cross-sample compound grouping<a class="anchor" aria-label="anchor" href="#cross-sample-compound-grouping"></a>
+</h3>
+<p>We linked each native group to every true compound with a correct
+reciprocal match in at least one injection (spectral cosine ≥0.70 within
+±30 RI). A <strong>one-to-one</strong> pair means that all verified
+members of the group matched one compound and that compound appeared in
+no other group. The next column requires all eight true occurrences as
+well. A <strong>split</strong> counts one compound found in two or more
+groups. A <strong>mixed group</strong> contains verified peaks from two
+or more compounds. Unmatched peaks provide no evidence about group
+identity.</p>
+<table class="table">
+<colgroup>
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Workflow</th>
+<th align="right">Native groups</th>
+<th align="right">True compounds in groups</th>
+<th align="right">One-to-one</th>
+<th align="right">One-to-one, all 8 peaks</th>
+<th align="right">Split compounds</th>
+<th align="right">Mixed groups</th>
+<th align="right">Groups with no correct match</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">GCMSprime</td>
+<td align="right">1,000</td>
+<td align="right">1,000</td>
+<td align="right">1,000</td>
+<td align="right">1,000</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">MS-DIAL</td>
+<td align="right">1,199</td>
+<td align="right">989</td>
+<td align="right">453</td>
+<td align="right">335</td>
+<td align="right">151</td>
+<td align="right">288</td>
+<td align="right">390</td>
+</tr>
+<tr class="odd">
+<td align="left">mzmine GC-EI (Wavelet)</td>
+<td align="right">1,626</td>
+<td align="right">1,000</td>
+<td align="right">961</td>
+<td align="right">715</td>
+<td align="right">32</td>
+<td align="right">6</td>
+<td align="right">597</td>
+</tr>
+<tr class="even">
+<td align="left">GNPS/MSHub</td>
+<td align="right">1,414</td>
+<td align="right">928</td>
+<td align="right">788</td>
+<td align="right">659</td>
+<td align="right">140</td>
+<td align="right">0</td>
+<td align="right">342</td>
+</tr>
+<tr class="odd">
+<td align="left">xcms + CAMERA (multisample)</td>
+<td align="right">4,167</td>
+<td align="right">698</td>
+<td align="right">564</td>
+<td align="right">393</td>
+<td align="right">59</td>
+<td align="right">56</td>
+<td align="right">3,453</td>
+</tr>
+</tbody>
+</table>
+<p>MS-DIAL detected all 1,000 true compounds in individual injections,
+with 989 represented among the aligned groups. The per-sample CAMERA run
+returned 8,151 pseudospectra without cross-sample IDs. In multisample
+mode, CAMERA formed 4,167 native pseudospectra. Of those, 1,904 had at
+least four detected ions in one or more samples, and 714 had a correct
+compound match. The plots use the per-sample CAMERA result, which had
+the higher occurrence F1 (0.899 versus 0.389). <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv" class="external-link">Group
+summary</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv" class="external-link">Individual
+groups and verified compounds</a></p>
 <p>Each program was timed in isolation on the same 64 GB Windows laptop
 with eight physical cores and 16 logical processors. Seconds per sample
 means wall time divided by 16 for the whole batch. The comparison
@@ -240,6 +335,7 @@ Simulation, common-format result extraction and accuracy scoring are
 outside the timed comparison. One run per configuration gives a
 descriptive timing for these files and this machine.</p>
 <p><a href="../reference/figures/simulated-16-performance.png"><img src="../reference/figures/simulated-16-performance.png" alt="Time per sample, sensitivity and precision for all seven workflows"></a></p>
+</div>
 <div class="section level3">
 <h3 id="timing-boundaries">Timing boundaries<a class="anchor" aria-label="anchor" href="#timing-boundaries"></a>
 </h3>
@@ -288,12 +384,18 @@ descriptive timing for these files and this machine.</p>
 <td align="right">29.57</td>
 </tr>
 <tr class="even">
-<td>xcms + CAMERA</td>
+<td>xcms + CAMERA (per sample)</td>
 <td align="right">4.22</td>
 <td align="right">—</td>
 <td align="right">4.99</td>
 </tr>
 <tr class="odd">
+<td>xcms + CAMERA (multisample)</td>
+<td align="right">9.78</td>
+<td align="right">—</td>
+<td align="right">10.30</td>
+</tr>
+<tr class="even">
 <td>MSHub</td>
 <td align="right">14.99</td>
 <td align="right">0.06</td>
@@ -377,11 +479,20 @@ membership and recovery</a></p>
 <p>eRah used a minimum peak width of 2 seconds. The xcms matched filter
 used a 2.6-second FWHM and a signal-to-noise threshold of 1.5. CAMERA
 grouped peaks by FWHM with <code>perfwhm = 0.8</code> and required four
-ions. AMDIS used <code>PEAKWIDTH = 16</code>, <code>SENSIT = 60</code>,
-<code>RESOLUTION = 0</code> and <code>PEAKSHAPE = 0</code>. MSHub used
-its standalone deconvolution workflow. The original CDFs were generated
-with logconNMF and GCMSprime 0.1.0.9012. The disk-backed fit used
-GCMSprime 0.1.0.9015 and logconNMF 0.1.0.9016 on those same files.</p>
+ions. Both CAMERA runs used xcms 4.6.4 and CAMERA 1.64.0 with four
+workers. In the joint run, xcms first grouped corresponding ions across
+the 16 injections using density grouping on measured retention times
+(bandwidth 2.6 s, mass window 0.5 Da, minimum one sample). CAMERA
+grouped the resulting 37,135 ion features into pseudospectra using the
+most abundant representative of each ion feature. We rebuilt each
+sample’s spectrum and area from its detected ion peaks, without gap
+filling or correlation regrouping. <a href="https://rdrr.io/bioc/CAMERA/man/groupFWHM-methods.html" class="external-link">CAMERA
+multisample grouping</a> AMDIS used <code>PEAKWIDTH = 16</code>,
+<code>SENSIT = 60</code>, <code>RESOLUTION = 0</code> and
+<code>PEAKSHAPE = 0</code>. MSHub used its standalone deconvolution
+workflow. The original CDFs were generated with logconNMF and GCMSprime
+0.1.0.9012. The disk-backed fit used GCMSprime 0.1.0.9015 and logconNMF
+0.1.0.9016 on those same files.</p>
 <p>Each recovered spectrum competes against all 1,000 references,
 including compounds absent from that sample. A true positive requires a
 reciprocal best match with spectral cosine ≥0.70, within ±30 simulated
@@ -459,7 +570,7 @@ columns.</p>
 <td align="right">0.970942</td>
 </tr>
 <tr class="even">
-<td>xcms + CAMERA</td>
+<td>xcms + CAMERA (per sample)</td>
 <td align="right">0.951953</td>
 <td align="right">29.70 [23.15, 38.41]</td>
 <td align="right">0.9807221</td>
@@ -467,6 +578,14 @@ columns.</p>
 <td align="right">0.971638</td>
 </tr>
 <tr class="odd">
+<td>xcms + CAMERA (multisample)</td>
+<td align="right">0.762373</td>
+<td align="right">50.87 [40.10, 61.17]</td>
+<td align="right">0.8771302</td>
+<td align="right">0.400</td>
+<td align="right">0.969511</td>
+</tr>
+<tr class="even">
 <td>MSHub</td>
 <td align="right">0.305059</td>
 <td align="right">15.42 [5.96, 35.47]</td>
@@ -525,14 +644,15 @@ per-compound table also gives the median estimated-to-true area ratio
 and mean matched profile cosine where available.</p>
 <table class="table">
 <colgroup>
-<col width="9%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
+<col width="8%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
 </colgroup>
 <thead><tr class="header">
 <th>Acid ID</th>
@@ -541,7 +661,8 @@ and mean matched profile cosine where available.</p>
 <th align="right">mzmine Wavelet</th>
 <th align="right">eRah</th>
 <th align="right">AMDIS</th>
-<th align="right">xcms+CAMERA</th>
+<th align="right">CAMERA per sample</th>
+<th align="right">CAMERA multisample</th>
 <th align="right">MSHub</th>
 </tr></thead>
 <tbody>
@@ -553,6 +674,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">5/8<br>56.46 [55.30, 73.08]</td>
 <td align="right">8/8<br>67.14 [52.06, 82.67]</td>
 <td align="right">3/8<br>53.76 [48.81, 57.93]</td>
+<td align="right">7/8<br>75.82 [70.78, 77.62]</td>
 <td align="right">8/8<br>99.09 [80.28, 100.00]</td>
 </tr>
 <tr class="even">
@@ -563,6 +685,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">7/8<br>48.18 [44.66, 51.21]</td>
 <td align="right">8/8<br>61.94 [57.53, 91.21]</td>
 <td align="right">6/8<br>46.59 [45.93, 47.62]</td>
+<td align="right">2/8<br>46.26 [24.56, 67.95]</td>
 <td align="right">4/8<br>25.17 [10.82, 53.20]</td>
 </tr>
 <tr class="odd">
@@ -573,6 +696,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">6/8<br>52.75 [45.69, 56.43]</td>
 <td align="right">8/8<br>49.24 [42.57, 53.68]</td>
 <td align="right">1/8<br>48.33 [48.33, 48.33]</td>
+<td align="right">0/8<br>—</td>
 <td align="right">8/8<br>50.98 [39.76, 77.53]</td>
 </tr>
 <tr class="even">
@@ -583,6 +707,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">8/8<br>52.84 [38.72, 69.54]</td>
 <td align="right">8/8<br>63.95 [26.48, 79.87]</td>
 <td align="right">2/8<br>60.04 [59.16, 60.92]</td>
+<td align="right">0/8<br>—</td>
 <td align="right">8/8<br>41.66 [34.02, 84.23]</td>
 </tr>
 <tr class="odd">
@@ -594,6 +719,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">8/8<br>64.35 [45.47, 76.66]</td>
 <td align="right">3/8<br>54.04 [51.81, 54.61]</td>
 <td align="right">0/8<br>—</td>
+<td align="right">0/8<br>—</td>
 </tr>
 <tr class="even">
 <td>556</td>
@@ -603,6 +729,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">8/8<br>28.19 [23.15, 36.62]</td>
 <td align="right">8/8<br>60.58 [50.29, 66.03]</td>
 <td align="right">5/8<br>52.92 [48.85, 55.31]</td>
+<td align="right">3/8<br>75.47 [74.61, 83.88]</td>
 <td align="right">8/8<br>42.31 [37.14, 50.66]</td>
 </tr>
 <tr class="odd">
@@ -613,6 +740,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">8/8<br>61.54 [44.05, 88.62]</td>
 <td align="right">8/8<br>56.40 [44.66, 62.70]</td>
 <td align="right">2/8<br>51.23 [50.91, 51.56]</td>
+<td align="right">0/8<br>—</td>
 <td align="right">6/8<br>54.46 [30.64, 61.33]</td>
 </tr>
 <tr class="even">
@@ -623,6 +751,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">8/8<br>49.37 [47.50, 56.97]</td>
 <td align="right">8/8<br>65.70 [48.06, 72.36]</td>
 <td align="right">7/8<br>56.99 [55.39, 61.78]</td>
+<td align="right">5/8<br>66.48 [60.92, 72.51]</td>
 <td align="right">0/8<br>—</td>
 </tr>
 <tr class="odd">
@@ -633,6 +762,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">7/8<br>40.08 [33.87, 48.35]</td>
 <td align="right">8/8<br>50.03 [40.48, 71.23]</td>
 <td align="right">2/8<br>51.67 [47.52, 55.83]</td>
+<td align="right">1/8<br>70.75 [70.75, 70.75]</td>
 <td align="right">8/8<br>52.83 [41.88, 87.69]</td>
 </tr>
 <tr class="even">
@@ -642,6 +772,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">7/8<br>12.02 [4.64, 15.39]</td>
 <td align="right">6/8<br>46.06 [28.58, 63.04]</td>
 <td align="right">8/8<br>60.69 [40.28, 73.48]</td>
+<td align="right">0/8<br>—</td>
 <td align="right">0/8<br>—</td>
 <td align="right">0/8<br>—</td>
 </tr>
@@ -681,7 +812,8 @@ setup and control list</a>.</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">bench</span>, <span class="st">"simulated-16.R"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">directory</span> <span class="op">&lt;-</span> <span class="st">"full-chromatograms"</span></span>
 <span><span class="fu">prepareFullBenchmark</span><span class="op">(</span><span class="va">directory</span><span class="op">)</span></span>
-<span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCMSprime"</span>, <span class="st">"MS-DIAL"</span>, <span class="st">"mzmine"</span>, <span class="st">"MSHub"</span>, <span class="st">"AMDIS"</span>, <span class="st">"xcms+CAMERA"</span>, <span class="st">"eRah"</span><span class="op">)</span></span>
+<span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCMSprime"</span>, <span class="st">"MS-DIAL"</span>, <span class="st">"mzmine"</span>, <span class="st">"MSHub"</span>, <span class="st">"AMDIS"</span>, <span class="st">"xcms+CAMERA"</span>, <span class="st">"eRah"</span>,</span>
+<span>             <span class="st">"xcms+CAMERA-multisample"</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">m</span> <span class="kw">in</span> <span class="va">methods</span><span class="op">)</span> <span class="fu">fitFullBenchmark</span><span class="op">(</span><span class="va">directory</span>, <span class="va">m</span>, <span class="va">control</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span>, ncores <span class="op">=</span> <span class="fl">16L</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">m</span> <span class="kw">in</span> <span class="va">methods</span><span class="op">)</span> <span class="fu">scoreFullBenchmark</span><span class="op">(</span><span class="va">directory</span>, <span class="va">m</span><span class="op">)</span></span>
 <span><span class="fu">collectFullBenchmark</span><span class="op">(</span><span class="va">directory</span>, <span class="va">methods</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">directory</span>, <span class="st">"results"</span><span class="op">)</span><span class="op">)</span></span>
@@ -719,11 +851,11 @@ occurrences. MS-DIAL returned 1,199 aligned groups, 19.9% above the true
 rank. mzmine returned 1,626, or 62.6% above the true rank. In mzmine, 32
 true compounds matched more than one group, and six groups matched
 different compounds across injections. The five per-sample workflows
-detected or grouped peaks within individual injections. Their
-sensitivity ranged from <strong>89.7% to 98.5%</strong>, and each made
-between <strong>832 and 9,122 false-positive calls</strong>. The
-published settings and reciprocal-match rule apply to all counts below.
-<a href="#simulation-and-scoring">Benchmark design and scoring</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv" class="external-link">Factor
+detected or grouped peaks within individual injections. Using the
+per-sample CAMERA result, their sensitivity ranged from <strong>89.7% to
+98.5%</strong>, and each made between <strong>832 and 9,122
+false-positive calls</strong>. The published settings and
+reciprocal-match rule apply to all counts below. <a href="#simulation-and-scoring">Benchmark design and scoring</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv" class="external-link">Factor
 assignments</a></p>
 <table class="table">
 <colgroup>
@@ -784,7 +916,7 @@ missed occurrences and 9,122 false-positive calls.</td>
 <td align="right">20.74 [14.34, 33.82]</td>
 </tr>
 <tr class="odd">
-<td align="left"><strong>xcms + CAMERA</strong></td>
+<td align="left"><strong>xcms + CAMERA (per sample)</strong></td>
 <td align="left">The matched filter detects individual ion peaks with a
 specified width and signal-to-noise cutoff. CAMERA then groups detected
 ions into pseudospectra. Peak detection errors can therefore propagate
@@ -795,6 +927,15 @@ calls.</td>
 <td align="right">29.70 [23.15, 38.41]</td>
 </tr>
 <tr class="even">
+<td align="left"><strong>xcms + CAMERA (multisample)</strong></td>
+<td align="left">Corresponding ion peaks are grouped across samples
+before CAMERA assembles pseudospectra. Only observed ions contribute to
+a sample call.</td>
+<td align="left">564 one-to-one assignments, 59 split compounds and 56
+mixed groups.</td>
+<td align="right">50.87 [40.10, 61.17]</td>
+</tr>
+<tr class="odd">
 <td align="left"><strong>GNPS/MSHub</strong></td>
 <td align="left">NMF separates compounds using aligned peak integrals
 across samples. Integration discards the scan-by-scan shapes that can
@@ -1391,6 +1532,17 @@ performance with each method’s data-only initialisation.</p>
 <div class="section level4">
 <h4 id="covering-a-full-chromatogram">Covering a full chromatogram<a class="anchor" aria-label="anchor" href="#covering-a-full-chromatogram"></a>
 </h4>
+<p>Ron Wehrens and colleagues’ R package <strong>alsace</strong> fits
+multiset MCR in overlapping windows and can align peaks across
+injections by clustering corrected retention times within each fitted
+spectral component. The analyst chooses the component count for the
+local fit. <strong>osd</strong> accepts one time-by-ion matrix. Its
+ICA-OSD, ICR and MCR methods take a component count, and direct OSD
+takes a supplied elution profile. We have no measured runtime or
+recovery figure for either package on the full 16-chromatogram batch. <a href="https://rdrr.io/bioc/alsace/f/inst/doc/alsace.pdf" class="external-link">alsace
+vignette</a> · <a href="https://rdrr.io/github/rwehrens/alsace/man/getPeakTable.html" class="external-link">alsace
+peak alignment</a> · <a href="https://cran.r-project.org/web/packages/osd/refman/osd.html" class="external-link">osd
+manual</a></p>
 <p>A 10,000-scan chromatogram takes <strong>133 windows</strong> of 150
 scans at a stride of 75, placing the last window flush with the
 chromatogram end. At the measured data-only, supplied-rank rates,
