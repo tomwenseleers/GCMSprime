@@ -242,9 +242,9 @@ background, up to 2.93 seconds of retention drift and about 2% variation
 in scan spacing.</p>
 <p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
 factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For
-MS-DIAL and mzmine, estimated rank counts all feature groups reported by
-the respective aligner before library matching. A dash in the rank
-column denotes an unreported estimate.</p>
+MS-DIAL, mzmine and the windowed alsace workflow, the rank column counts
+aligned peak groups before library matching. A dash in the rank column
+denotes an unreported estimate.</p>
 <table class="table">
 <colgroup>
 <col width="8%">
@@ -357,15 +357,35 @@ column denotes an unreported estimate.</p>
 <td align="right">50 / 80</td>
 <td align="right">15.42 [5.96, 35.47]</td>
 </tr>
+<tr class="odd">
+<td>alsace (windowed MCR-ALS)</td>
+<td align="right">207.74</td>
+<td align="right">2,339 (aligned groups)</td>
+<td align="right">953</td>
+<td align="right">7,456 (93.2%)</td>
+<td align="right">12,201</td>
+<td align="right">544</td>
+<td align="right">70 / 80</td>
+<td align="right">25.70 [17.81, 40.29]</td>
+</tr>
 </tbody>
 </table>
+<p>Ron Wehrens and colleagues’ <strong>alsace</strong> fits multiset
+multivariate curve resolution by alternating least squares (MCR-ALS),
+with nonnegative spectra shared across samples and nonnegative elution
+profiles fitted separately in each sample. Its <code>doALS()</code>
+switches off unimodality (<code>uniC = FALSE</code>), so a fitted
+profile can contain several peaks. For this benchmark we selected the
+ranks of 133 overlapping windows from the ion data, then aligned the
+called peaks across samples. <a href="https://github.com/bioc/alsace/blob/d0e09b283da2b4869d5d6e6801399676246bc5bc/R/doALS.R" class="external-link">alsace
+fitting code</a></p>
 <p>A compound counts as recovered if it matched in at least one
 injection. Area errors are absolute percentage errors among correctly
 matched peaks. Brackets give their 25th and 75th percentiles.</p>
 <div class="section level3">
 <h3 id="cross-sample-compound-grouping">Cross-sample compound grouping<a class="anchor" aria-label="anchor" href="#cross-sample-compound-grouping"></a>
 </h3>
-<p>We linked each native group to every true compound with a correct
+<p>We linked each reported group to every true compound with a correct
 reciprocal match in at least one injection (spectral cosine ≥0.70 within
 ±30 RI). A <strong>one-to-one</strong> pair means that all verified
 members of the group matched one compound and that compound appeared in
@@ -387,7 +407,7 @@ identity.</p>
 </colgroup>
 <thead><tr class="header">
 <th align="left">Workflow</th>
-<th align="right">Native groups</th>
+<th align="right">Reported groups</th>
 <th align="right">True compounds in groups</th>
 <th align="right">One-to-one</th>
 <th align="right">One-to-one, all 8 peaks</th>
@@ -446,18 +466,30 @@ identity.</p>
 <td align="right">56</td>
 <td align="right">3,453</td>
 </tr>
+<tr class="even">
+<td align="left">alsace (windowed MCR-ALS)</td>
+<td align="right">2,339</td>
+<td align="right">953</td>
+<td align="right">701</td>
+<td align="right">670</td>
+<td align="right">252</td>
+<td align="right">0</td>
+<td align="right">1,073</td>
+</tr>
 </tbody>
 </table>
-<p>MS-DIAL detected all 1,000 true compounds in individual injections,
-with 989 represented among the aligned groups. The per-sample CAMERA run
-returned 8,151 pseudospectra without cross-sample IDs. In multisample
-mode, CAMERA formed 4,167 native pseudospectra. Of those, 1,904 had at
-least four detected ions in one or more samples, and 714 had a correct
-compound match. The plots use the per-sample CAMERA result, which had
-the higher occurrence F1 (0.899 versus 0.389). <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv" class="external-link">Group
+<p>Of the 252 true compounds that alsace split across aligned groups,
+231 had verified matches in more than one window. MS-DIAL detected all
+1,000 true compounds in individual injections, with 989 represented
+among the aligned groups. The per-sample CAMERA run returned 8,151
+pseudospectra without cross-sample IDs. In multisample mode, CAMERA
+formed 4,167 native pseudospectra. Of those, 1,904 had at least four
+detected ions in one or more samples, and 714 had a correct compound
+match. The plots use the per-sample CAMERA result, which had the higher
+occurrence F1 (0.899 versus 0.389). <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv" class="external-link">Group
 summary</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv" class="external-link">Individual
 groups and verified compounds</a></p>
-<p>All seven workflows received the same CDFs. The time for each is one
+<p>All eight programs received the same CDFs. The time for each is one
 full run divided by 16, including required input conversion and native
 analysis. For GCMSprime this included PSF calibration and results
 export. Simulation and accuracy scoring ran separately.</p>
@@ -486,7 +518,7 @@ cosine includes all eight positive occurrences, with a missed peak
 scoring zero.</p>
 <p><a href="../reference/figures/simulated-16-regular-profiles.png"><img src="../reference/figures/simulated-16-regular-profiles.png" alt="Recovered and simulated profiles for the selected EMG compound"></a></p>
 <p><a href="../reference/figures/simulated-16-acid-profiles.png"><img src="../reference/figures/simulated-16-acid-profiles.png" alt="Recovered and simulated profiles for the selected shark-fin acid"></a></p>
-<p><a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html">Seven-workflow
+<p><a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html">Eight-program
 comparison and reproduction code</a>.</p>
 <p><span id="empirical-gic-gap"></span></p>
 <p><span id="optimality-gap-to-ground-truth-initialised-solution"></span></p>

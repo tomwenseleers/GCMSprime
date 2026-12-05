@@ -116,7 +116,7 @@ fitFullBenchmark <- function(directory, method, control = list(), ncores = 16L) 
   methods <- c(GCMSprime = "gcmsprime", `MS-DIAL` = "msdial", mzmine = "mzmine",
     `mzmine-local-minimum` = "mzmine",
     eRah = "erah", AMDIS = "amdis", `xcms+CAMERA` = "xcms_camera",
-    `xcms+CAMERA-multisample` = "xcms_camera", MSHub = "mshub")
+    `xcms+CAMERA-multisample` = "xcms_camera", MSHub = "mshub", alsace = "alsace")
   if (is.null(control)) control <- list()
   stopifnot(length(method) == 1L, method %in% names(methods), is.list(control),
             length(ncores) == 1L, is.finite(ncores), ncores >= 1L)
@@ -127,6 +127,12 @@ fitFullBenchmark <- function(directory, method, control = list(), ncores = 16L) 
   if (dir.exists(out) && length(list.files(out, all.files = TRUE, no.. = TRUE)))
     stop("A run directory already exists for ", method, ". Choose a fresh location for a new fit.")
   dir.create(out, recursive = TRUE, showWarnings = FALSE)
+  if (method == "alsace") {
+    recipe <- system.file("benchmarks", "alsace-windows.R", package = "GCMSbenchmark", mustWork = TRUE)
+    locals <- new.env(parent = environment())
+    sys.source(recipe, envir = locals)
+    return(invisible(locals$fitAlsaceWindows(files, out, min(8L, as.integer(ncores)), recipe)))
+  }
   raw_file <- file.path(out, "raw.rds")
   start <- proc.time()[["elapsed"]]
   set.seed(171117L)
@@ -223,6 +229,10 @@ scoreFullBenchmark <- function(directory, method, output_dir = file.path(directo
   settings <- readRDS(file.path(directory, "settings.rds"))
   run <- file.path(directory, "runs", method)
   record <- readRDS(file.path(run, "raw.rds"))
+  if (method == "alsace") {
+    timing <- read.csv(file.path(run, "timing.csv"))
+    record$analysis <- record$total <- timing$seconds[timing$stage == "total"]
+  }
   engine <- switch(method, "mzmine-local-minimum"="mzmine", "xcms+CAMERA-multisample"="xcms+CAMERA", method)
   record <- utils::getFromNamespace("tic_units", "GCMSbenchmark")(record, engine, files)
   fit <- structure(list(methods = setNames(list(record), method), files = files),
@@ -371,6 +381,10 @@ collectFullBenchmark <- function(directory, methods, output_dir) {
     name <- audit_files[[method]]
     alignment <- file.path(scores, method, name)
     if (file.exists(alignment)) stopifnot(file.copy(alignment, output_dir, overwrite = TRUE))
+  }
+  if ("alsace" %in% methods) {
+    ranks <- file.path(directory, "runs", "alsace", "window-ranks.csv")
+    stopifnot(file.copy(ranks, file.path(output_dir, "alsace-window-ranks.csv"), overwrite = TRUE))
   }
   curves <- do.call(rbind, lapply(file.path(scores, methods, "profiles.rds"), readRDS))
   saveRDS(curves, file.path(output_dir, "profiles.rds"))

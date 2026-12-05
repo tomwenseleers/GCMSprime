@@ -204,7 +204,7 @@ score_row <- function(method,fit,truth,pairs,n_samples,true_rank) {
   }
   if (ok && method %in% window_methods && fit$rank_source %in% c("parallel","parallel_cor"))
     estimated_rank <- fit$shared
-  if (ok && !is.null(fit$alignment_ids) && method %in% c("xcms+CAMERA","xcms+CAMERA-multisample"))
+  if (ok && !is.null(fit$alignment_ids) && method %in% c("xcms+CAMERA","xcms+CAMERA-multisample","alsace"))
     estimated_rank <- fit$shared
   scored <- ok && !is.na(ntruth)
   aligned_truth <- NA_integer_

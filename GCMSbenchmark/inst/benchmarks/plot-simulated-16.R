@@ -40,6 +40,9 @@ plotBenchmark16 <- function(results, output_dir = results) {
   }
   colour <- stats::setNames(scales::hue_pal(l = 48, c = 82)(length(labels)), names(labels))
   fill <- stats::setNames(scales::hue_pal(l = 88, c = 42)(length(labels)), names(labels))
+  labels["alsace"] <- "alsace"
+  colour["alsace"] <- "#3A536D"
+  fill["alsace"] <- "#B9CBD8"
   area_band_colour <- "#d9d9d9"
   reference_colour <- "black"
   fmt <- function(x, digits) ifelse(is.na(x), "–", formatC(x, format = "f", digits = digits))
@@ -53,7 +56,7 @@ plotBenchmark16 <- function(results, output_dir = results) {
     area_regression(matches[matches$method == m, , drop = FALSE])
   }), methods)
 
-  columns <- min(4L, length(methods) + 1L)
+  columns <- if (length(methods) == 8L) 3L else min(4L, length(methods) + 1L)
   rows <- ceiling((length(methods) + 1L) / columns)
   draw("simulated-16-area-predictions.png", 600L * columns, 735L * rows, {
     graphics::par(mfrow = c(rows, columns), pty = "s", xaxs = "i", yaxs = "i",
@@ -123,10 +126,10 @@ plotBenchmark16 <- function(results, output_dir = results) {
       pch = c(16, NA, 15, NA), lty = c(NA, 1, NA, 2), lwd = c(NA, 2.3, NA, 1.65),
       pt.cex = c(1.30, 1, 1.45, 1))
     aligners <- summary$method[is.finite(summary$estimated_rank) &
-      summary$method %in% c("MS-DIAL", "mzmine", "mzmine-local-minimum")]
+      summary$method %in% c("MS-DIAL", "mzmine", "mzmine-local-minimum", "alsace", "xcms+CAMERA-multisample")]
     if (length(aligners))
       graphics::text(.5, .17, paste("Rank counts aligned groups for",
-        paste(unique(sub("^mzmine.*", "mzmine", aligners)), collapse = " and ")), cex = .9)
+        paste(unique(sub("^mzmine.*", "mzmine", aligners)), collapse = ", "), sep = "\n"), cex = .9)
     graphics::mtext(expression(log[10]*"(true peak area, integrated counts)"),
       1, outer = TRUE, line = 0.55, cex = 1.2)
     graphics::mtext(expression(log[10]*"(estimated peak area, integrated counts)"),
@@ -245,8 +248,10 @@ benchmark16ProfilePlots <- function(results,methods,labels,draw) {
     known<-z[z$method=="Ground truth",,drop=FALSE]
     ymax<-1.06*max(z$intensity)
     filename<-paste0("simulated-16-",tolower(kind),"-profiles.png")
-    draw(filename,2400,1450,{
-      graphics::par(mfrow=c(ceiling(length(available)/4),4L))
+    columns <- if (length(available)==9L) 3L else min(4L,length(available))
+    rows <- ceiling(length(available)/columns)
+    draw(filename,600L*columns,725L*rows,{
+      graphics::par(mfrow=c(rows,columns))
       graphics::par(mar=c(3.6,4.3,3,.6),oma=c(2.8,0,2.6,0),mgp=c(2.5,.7,0),cex=.95)
       curves<-function(d,lty,lwd) {
         for(rank in seq_len(16)) {

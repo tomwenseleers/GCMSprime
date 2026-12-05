@@ -42,7 +42,7 @@ retention-index agreement and the reference source recorded alongside
 each score.
 
 See the [16-sample benchmark](#benchmarks-against-other-software) for
-peak-area and spectral recovery across seven workflows.
+peak-area and spectral recovery across eight programs.
 
 ## Installation
 
@@ -189,9 +189,9 @@ GiB** of sampled process-tree working memory.
 
 GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
 factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For
-MS-DIAL and mzmine, estimated rank counts all feature groups reported by
-the respective aligner before library matching. A dash in the rank
-column denotes an unreported estimate.
+MS-DIAL, mzmine and the windowed alsace workflow, the rank column counts
+aligned peak groups before library matching. A dash in the rank column
+denotes an unreported estimate.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
 |----|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -203,6 +203,16 @@ column denotes an unreported estimate.
 | xcms + CAMERA (per sample) | 4.22 | — | 998 | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 \[23.15, 38.41\] |
 | xcms + CAMERA (multisample) | 9.78 | 4,167 (1,904 with calls) | 698 | 4,682 (58.5%) | 11,401 | 3,318 | 18 / 80 | 50.87 \[40.10, 61.17\] |
 | MSHub | 15.05 | 1,414 | 928 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 | 15.42 \[5.96, 35.47\] |
+| alsace (windowed MCR-ALS) | 207.74 | 2,339 (aligned groups) | 953 | 7,456 (93.2%) | 12,201 | 544 | 70 / 80 | 25.70 \[17.81, 40.29\] |
+
+Ron Wehrens and colleagues’ **alsace** fits multiset multivariate curve
+resolution by alternating least squares (MCR-ALS), with nonnegative
+spectra shared across samples and nonnegative elution profiles fitted
+separately in each sample. Its `doALS()` switches off unimodality
+(`uniC = FALSE`), so a fitted profile can contain several peaks. For
+this benchmark we selected the ranks of 133 overlapping windows from the
+ion data, then aligned the called peaks across samples. [alsace fitting
+code](https://github.com/bioc/alsace/blob/d0e09b283da2b4869d5d6e6801399676246bc5bc/R/doALS.R)
 
 A compound counts as recovered if it matched in at least one injection.
 Area errors are absolute percentage errors among correctly matched
@@ -210,7 +220,7 @@ peaks. Brackets give their 25th and 75th percentiles.
 
 #### Cross-sample compound grouping
 
-We linked each native group to every true compound with a correct
+We linked each reported group to every true compound with a correct
 reciprocal match in at least one injection (spectral cosine ≥0.70 within
 ±30 RI). A **one-to-one** pair means that all verified members of the
 group matched one compound and that compound appeared in no other group.
@@ -219,21 +229,24 @@ counts one compound found in two or more groups. A **mixed group**
 contains verified peaks from two or more compounds. Unmatched peaks
 provide no evidence about group identity.
 
-| Workflow | Native groups | True compounds in groups | One-to-one | One-to-one, all 8 peaks | Split compounds | Mixed groups | Groups with no correct match |
+| Workflow | Reported groups | True compounds in groups | One-to-one | One-to-one, all 8 peaks | Split compounds | Mixed groups | Groups with no correct match |
 |:---|---:|---:|---:|---:|---:|---:|---:|
 | GCMSprime | 1,000 | 1,000 | 1,000 | 1,000 | 0 | 0 | 0 |
 | MS-DIAL | 1,199 | 989 | 453 | 335 | 151 | 288 | 390 |
 | mzmine GC-EI (Wavelet) | 1,626 | 1,000 | 961 | 715 | 32 | 6 | 597 |
 | GNPS/MSHub | 1,414 | 928 | 788 | 659 | 140 | 0 | 342 |
 | xcms + CAMERA (multisample) | 4,167 | 698 | 564 | 393 | 59 | 56 | 3,453 |
+| alsace (windowed MCR-ALS) | 2,339 | 953 | 701 | 670 | 252 | 0 | 1,073 |
 
-MS-DIAL detected all 1,000 true compounds in individual injections, with
-989 represented among the aligned groups. The per-sample CAMERA run
-returned 8,151 pseudospectra without cross-sample IDs. In multisample
-mode, CAMERA formed 4,167 native pseudospectra. Of those, 1,904 had at
-least four detected ions in one or more samples, and 714 had a correct
-compound match. The plots use the per-sample CAMERA result, which had
-the higher occurrence F1 (0.899 versus 0.389). [Group
+Of the 252 true compounds that alsace split across aligned groups, 231
+had verified matches in more than one window. MS-DIAL detected all 1,000
+true compounds in individual injections, with 989 represented among the
+aligned groups. The per-sample CAMERA run returned 8,151 pseudospectra
+without cross-sample IDs. In multisample mode, CAMERA formed 4,167
+native pseudospectra. Of those, 1,904 had at least four detected ions in
+one or more samples, and 714 had a correct compound match. The plots use
+the per-sample CAMERA result, which had the higher occurrence F1 (0.899
+versus 0.389). [Group
 summary](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv)
 · [Individual groups and verified
 compounds](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv)
@@ -242,17 +255,17 @@ Among GCMSprime’s 8,000 matched occurrences, the median absolute peak
 area error was **0.095% \[0.041%, 0.197%\]** and ordinary adjusted R² on
 the log₁₀ scale was **0.999982**.
 
-[![Time per sample, sensitivity and precision for all seven
-workflows](reference/figures/simulated-16-performance.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-performance.png)
+[![Time per sample, sensitivity and precision for all eight
+programs](reference/figures/simulated-16-performance.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-performance.png)
 
-[![Estimated versus true total-ion areas across all seven
-workflows](reference/figures/simulated-16-area-predictions.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-area-predictions.png)
+[![Estimated versus true total-ion areas across all eight
+programs](reference/figures/simulated-16-area-predictions.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-area-predictions.png)
 
 [![Reciprocal reference spectrum matches across the 16
 chromatograms](reference/figures/simulated-16-spectral-violin.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-spectral-violin.png)
 
-[![Ion-support recovery across the seven
-workflows](reference/figures/simulated-16-spectral-support.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-spectral-support.png)
+[![Ion-support recovery across the eight
+programs](reference/figures/simulated-16-spectral-support.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-spectral-support.png)
 
 To compare whole elution profiles, we chose the EMG compound and the
 acid with the largest total simulated area in their respective classes
@@ -291,14 +304,14 @@ values](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/ins
 
 ## Comparison with other software
 
-In the seven workflows tested, GCMSprime obtained the highest
+Of the eight programs tested, GCMSprime obtained the highest
 sensitivity, the fewest false-positive calls and the most accurate peak
 areas. Across its 8,000 true positives, GCMSprime’s median absolute area
 error was **0.095% \[0.041%, 0.197%\]**. AMDIS recovered 7,878 peaks
 with an error of 20.74% \[14.34%, 33.82%\] and called 9,122 extra peaks.
-Among the other six programs, mzmine GC-EI with the Wavelet resolver had
-the lowest median area error, 3.59% \[1.46%, 9.56%\], across its 7,570
-true positives (adjusted R² = 0.961764).
+Among the other seven programs, mzmine GC-EI with the Wavelet resolver
+had the lowest median area error, 3.59% \[1.46%, 9.56%\], across its
+7,570 true positives (adjusted R² = 0.961764).
 
 GNPS/MSHub estimated **1,414 components** (41.4% above the true rank),
 missed 821 occurrences and made **12,184 false-positive peak calls**.

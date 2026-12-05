@@ -1,6 +1,6 @@
 ---
 title: "Benchmarks against other software"
-description: "Peak-area accuracy, spectral ion support and elution-profile recovery across seven workflows on 16 RI-aware simulated GC–MS chromatograms."
+description: "Peak-area accuracy, spectral ion support and elution-profile recovery across eight programs on 16 RI-aware simulated GC–MS chromatograms."
 output: rmarkdown::html_document
 ---
 
@@ -12,7 +12,7 @@ We simulated **16 full chromatograms** of **10,000 scans × 550 ion channels** (
 
 **GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives**, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took **29.03 seconds per sample** for the 88 million ion measurements and peaked at **6.77 GiB** of sampled process-tree working memory.
 
-GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For MS-DIAL and mzmine, estimated rank counts all feature groups reported by the respective aligner before library matching. A dash in the rank column denotes an unreported estimate.
+GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For MS-DIAL, mzmine and the windowed alsace workflow, the rank column counts aligned peak groups before library matching. A dash in the rank column denotes an unreported estimate.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % [P25, P75] |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -24,26 +24,30 @@ GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS
 | xcms + CAMERA (per sample) | 4.22 | — | 998 | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 [23.15, 38.41] |
 | xcms + CAMERA (multisample) | 9.78 | 4,167 (1,904 with calls) | 698 | 4,682 (58.5%) | 11,401 | 3,318 | 18 / 80 | 50.87 [40.10, 61.17] |
 | MSHub | 15.05 | 1,414 | 928 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 | 15.42 [5.96, 35.47] |
+| alsace (windowed MCR-ALS) | 207.74 | 2,339 (aligned groups) | 953 | 7,456 (93.2%) | 12,201 | 544 | 70 / 80 | 25.70 [17.81, 40.29] |
+
+Ron Wehrens and colleagues’ **alsace** fits multiset multivariate curve resolution by alternating least squares (MCR-ALS), with nonnegative spectra shared across samples and nonnegative elution profiles fitted separately in each sample. Its `doALS()` switches off unimodality (`uniC = FALSE`), so a fitted profile can contain several peaks. For this benchmark we selected the ranks of 133 overlapping windows from the ion data, then aligned the called peaks across samples. [alsace fitting code](https://github.com/bioc/alsace/blob/d0e09b283da2b4869d5d6e6801399676246bc5bc/R/doALS.R)
 
 A compound counts as recovered if it matched in at least one injection. Area errors are absolute percentage errors among correctly matched peaks. Brackets give their 25th and 75th percentiles.
 
 ### Cross-sample compound grouping
 
-We linked each native group to every true compound with a correct reciprocal match in at least one injection (spectral cosine ≥0.70 within ±30 RI). A **one-to-one** pair means that all verified members of the group matched one compound and that compound appeared in no other group. The next column requires all eight true occurrences as well. A **split** counts one compound found in two or more groups. A **mixed group** contains verified peaks from two or more compounds. Unmatched peaks provide no evidence about group identity.
+We linked each reported group to every true compound with a correct reciprocal match in at least one injection (spectral cosine ≥0.70 within ±30 RI). A **one-to-one** pair means that all verified members of the group matched one compound and that compound appeared in no other group. The next column requires all eight true occurrences as well. A **split** counts one compound found in two or more groups. A **mixed group** contains verified peaks from two or more compounds. Unmatched peaks provide no evidence about group identity.
 
-| Workflow | Native groups | True compounds in groups | One-to-one | One-to-one, all 8 peaks | Split compounds | Mixed groups | Groups with no correct match |
+| Workflow | Reported groups | True compounds in groups | One-to-one | One-to-one, all 8 peaks | Split compounds | Mixed groups | Groups with no correct match |
 | :-- | --: | --: | --: | --: | --: | --: | --: |
 | GCMSprime | 1,000 | 1,000 | 1,000 | 1,000 | 0 | 0 | 0 |
 | MS-DIAL | 1,199 | 989 | 453 | 335 | 151 | 288 | 390 |
 | mzmine GC-EI (Wavelet) | 1,626 | 1,000 | 961 | 715 | 32 | 6 | 597 |
 | GNPS/MSHub | 1,414 | 928 | 788 | 659 | 140 | 0 | 342 |
 | xcms + CAMERA (multisample) | 4,167 | 698 | 564 | 393 | 59 | 56 | 3,453 |
+| alsace (windowed MCR-ALS) | 2,339 | 953 | 701 | 670 | 252 | 0 | 1,073 |
 
-MS-DIAL detected all 1,000 true compounds in individual injections, with 989 represented among the aligned groups. The per-sample CAMERA run returned 8,151 pseudospectra without cross-sample IDs. In multisample mode, CAMERA formed 4,167 native pseudospectra. Of those, 1,904 had at least four detected ions in one or more samples, and 714 had a correct compound match. The plots use the per-sample CAMERA result, which had the higher occurrence F1 (0.899 versus 0.389). [Group summary](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv) · [Individual groups and verified compounds](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv)
+Of the 252 true compounds that alsace split across aligned groups, 231 had verified matches in more than one window. MS-DIAL detected all 1,000 true compounds in individual injections, with 989 represented among the aligned groups. The per-sample CAMERA run returned 8,151 pseudospectra without cross-sample IDs. In multisample mode, CAMERA formed 4,167 native pseudospectra. Of those, 1,904 had at least four detected ions in one or more samples, and 714 had a correct compound match. The plots use the per-sample CAMERA result, which had the higher occurrence F1 (0.899 versus 0.389). [Group summary](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv) · [Individual groups and verified compounds](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv)
 
 Each program was timed in isolation on the same 64 GB Windows laptop with eight physical cores and 16 logical processors. Seconds per sample means wall time divided by 16 for the whole batch. The comparison includes any required input conversion or staging and the program’s native analysis. GCMSprime’s time includes reading and fitting an independent PSF standard, the coupled fit and native results export. Simulation, common-format result extraction and accuracy scoring are outside the timed comparison. One run per configuration gives a descriptive timing for these files and this machine.
 
-[![Time per sample, sensitivity and precision for all seven workflows](../reference/figures/simulated-16-performance.png)](../reference/figures/simulated-16-performance.png)
+[![Time per sample, sensitivity and precision for all eight programs](../reference/figures/simulated-16-performance.png)](../reference/figures/simulated-16-performance.png)
 
 ### Timing boundaries
 
@@ -57,6 +61,7 @@ Each program was timed in isolation on the same 64 GB Windows laptop with eight 
 | xcms + CAMERA (per sample) | 4.22 | — | 4.99 |
 | xcms + CAMERA (multisample) | 9.78 | — | 10.30 |
 | MSHub | 14.99 | 0.06 | 15.38 |
+| alsace (windowed MCR-ALS) | 207.74 | — | 207.74 |
 
 The headline time adds native analysis and separately timed input conversion or staging. A dash means the workflow read its inputs directly. The last column also includes extracting peak tables and spectra into the common in-memory representation, before saving that record or comparing it with truth.
 
@@ -94,16 +99,19 @@ Here the shared rank counts distinct compounds across injections. At a detection
 | xcms + CAMERA (per sample) | 0.951953 | 29.70 [23.15, 38.41] | 0.9807221 | 0.604 | 0.971638 |
 | xcms + CAMERA (multisample) | 0.762373 | 50.87 [40.10, 61.17] | 0.8771302 | 0.400 | 0.969511 |
 | MSHub | 0.305059 | 15.42 [5.96, 35.47] | 0.9857457 | 0.913 | — |
+| alsace (windowed MCR-ALS) | 0.243269 | 25.70 [17.81, 40.29] | 0.9960788 | 0.921 | 0.999458 |
+
+Across the 7,456 correctly matched alsace peaks, the median profile cosine was 0.999458 and the median estimated area was 74.4% of the true area. Cosine measures agreement in shape independently of amplitude.
 
 Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was **0.095% [0.041%, 0.197%]** and ordinary adjusted R² on the log₁₀ scale was **0.999982**. The area panels use ordinary least-squares regression with pointwise 95% prediction intervals. Square axes span 7.5 to 10.5 on both log₁₀ scales. The fits include every positive matched pair, including observations outside the displayed limits. The dashed diagonal marks exact area recovery.
 
-[![Estimated versus true total-ion areas across all seven workflows](../reference/figures/simulated-16-area-predictions.png)](../reference/figures/simulated-16-area-predictions.png)
+[![Estimated versus true total-ion areas across all eight programs](../reference/figures/simulated-16-area-predictions.png)](../reference/figures/simulated-16-area-predictions.png)
 
 Areas use each program’s exported ion intensities and its acquisition clock to convert to integrated total-ion equivalents. Accuracy is conditional on a correct match. The first table gives the missed and extra calls alongside it.
 
 [![Reciprocal reference spectrum matches across the 16 chromatograms](../reference/figures/simulated-16-spectral-violin.png)](../reference/figures/simulated-16-spectral-violin.png)
 
-[![Ion-support recovery across the seven workflows](../reference/figures/simulated-16-spectral-support.png)](../reference/figures/simulated-16-spectral-support.png)
+[![Ion-support recovery across the eight programs](../reference/figures/simulated-16-spectral-support.png)](../reference/figures/simulated-16-spectral-support.png)
 
 The first distribution includes all reciprocal library hits. Crosses identify hits to references absent from the sample. All cosines use their measured values on the logit scale. Of the 8,000 GCMSprime spectra, 5,656 scored above 0.999999 and the maximum was 0.9999999913. Exact ion-support matches occupy a separate position at 1, with the violin showing the remaining observations. Ion-support F1 compares the nonzero ions at or above 0.1% of each spectrum’s own base peak and is averaged over correct matches.
 
@@ -115,24 +123,24 @@ To compare whole elution profiles, we chose the EMG compound and the acid with t
 
 [![Recovered and simulated profiles for the selected shark-fin acid](../reference/figures/simulated-16-acid-profiles.png)](../reference/figures/simulated-16-acid-profiles.png)
 
-CAMERA supplies a representative-ion trace scaled to the grouped area. The mzmine and MSHub exports provide spectra and areas without a sample-specific profile in this workflow.
+For alsace the solid curves are the fitted concentration profiles of the local spectral components, scaled to total-ion counts. A component can contribute more than one peak within a window. The reported area for each peak uses its height and full width at half maximum. CAMERA supplies a representative-ion trace scaled to the grouped area. The mzmine and MSHub exports provide spectra and areas without a sample-specific profile in this workflow.
 
 ### Recovery of all ten shark-fin acids
 
 For each acid and workflow, the first line gives the number of correctly identified peaks out of eight. Below it are the median absolute area error and its [25th, 75th] percentiles, all in percent of the true area. A dash means that no occurrence matched. The downloadable per-compound table also gives the median estimated-to-true area ratio and mean matched profile cosine where available.
 
-| Acid ID | GCMSprime | MS-DIAL | mzmine Wavelet | eRah | AMDIS | CAMERA per sample | CAMERA multisample | MSHub |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 250 | 8/8<br>0.151 [0.099, 0.242] | 8/8<br>34.20 [23.94, 55.37] | 7/8<br>14.84 [4.66, 28.39] | 5/8<br>56.46 [55.30, 73.08] | 8/8<br>67.14 [52.06, 82.67] | 3/8<br>53.76 [48.81, 57.93] | 7/8<br>75.82 [70.78, 77.62] | 8/8<br>99.09 [80.28, 100.00] |
-| 311 | 8/8<br>0.085 [0.027, 0.141] | 8/8<br>12.98 [7.08, 31.77] | 7/8<br>20.97 [6.63, 30.08] | 7/8<br>48.18 [44.66, 51.21] | 8/8<br>61.94 [57.53, 91.21] | 6/8<br>46.59 [45.93, 47.62] | 2/8<br>46.26 [24.56, 67.95] | 4/8<br>25.17 [10.82, 53.20] |
-| 372 | 8/8<br>0.176 [0.066, 0.255] | 8/8<br>27.93 [5.89, 38.14] | 8/8<br>17.97 [7.40, 26.64] | 6/8<br>52.75 [45.69, 56.43] | 8/8<br>49.24 [42.57, 53.68] | 1/8<br>48.33 [48.33, 48.33] | 0/8<br>— | 8/8<br>50.98 [39.76, 77.53] |
-| 433 | 8/8<br>0.185 [0.071, 0.270] | 8/8<br>37.43 [16.80, 48.60] | 7/8<br>36.19 [8.36, 49.91] | 8/8<br>52.84 [38.72, 69.54] | 8/8<br>63.95 [26.48, 79.87] | 2/8<br>60.04 [59.16, 60.92] | 0/8<br>— | 8/8<br>41.66 [34.02, 84.23] |
-| 494 | 8/8<br>0.211 [0.122, 0.303] | 7/8<br>21.51 [17.40, 24.30] | 4/8<br>7.32 [3.01, 23.36] | 7/8<br>46.95 [43.03, 52.18] | 8/8<br>64.35 [45.47, 76.66] | 3/8<br>54.04 [51.81, 54.61] | 0/8<br>— | 0/8<br>— |
-| 556 | 8/8<br>0.102 [0.082, 0.141] | 8/8<br>14.42 [5.67, 21.23] | 8/8<br>8.28 [6.31, 9.95] | 8/8<br>28.19 [23.15, 36.62] | 8/8<br>60.58 [50.29, 66.03] | 5/8<br>52.92 [48.85, 55.31] | 3/8<br>75.47 [74.61, 83.88] | 8/8<br>42.31 [37.14, 50.66] |
-| 617 | 8/8<br>0.082 [0.015, 0.205] | 7/8<br>9.51 [7.60, 16.94] | 5/8<br>14.05 [6.15, 23.90] | 8/8<br>61.54 [44.05, 88.62] | 8/8<br>56.40 [44.66, 62.70] | 2/8<br>51.23 [50.91, 51.56] | 0/8<br>— | 6/8<br>54.46 [30.64, 61.33] |
-| 678 | 8/8<br>0.106 [0.047, 0.202] | 8/8<br>48.00 [16.22, 67.86] | 7/8<br>18.82 [8.66, 50.76] | 8/8<br>49.37 [47.50, 56.97] | 8/8<br>65.70 [48.06, 72.36] | 7/8<br>56.99 [55.39, 61.78] | 5/8<br>66.48 [60.92, 72.51] | 0/8<br>— |
-| 739 | 8/8<br>0.141 [0.095, 0.261] | 7/8<br>39.61 [24.62, 54.71] | 6/8<br>10.46 [4.94, 22.34] | 7/8<br>40.08 [33.87, 48.35] | 8/8<br>50.03 [40.48, 71.23] | 2/8<br>51.67 [47.52, 55.83] | 1/8<br>70.75 [70.75, 70.75] | 8/8<br>52.83 [41.88, 87.69] |
-| 800 | 8/8<br>0.190 [0.101, 0.309] | 8/8<br>33.77 [29.11, 35.55] | 7/8<br>12.02 [4.64, 15.39] | 6/8<br>46.06 [28.58, 63.04] | 8/8<br>60.69 [40.28, 73.48] | 0/8<br>— | 0/8<br>— | 0/8<br>— |
+| Acid ID | GCMSprime | MS-DIAL | mzmine Wavelet | eRah | AMDIS | CAMERA per sample | CAMERA multisample | MSHub | alsace |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 250 | 8/8<br>0.151 [0.099, 0.242] | 8/8<br>34.20 [23.94, 55.37] | 7/8<br>14.84 [4.66, 28.39] | 5/8<br>56.46 [55.30, 73.08] | 8/8<br>67.14 [52.06, 82.67] | 3/8<br>53.76 [48.81, 57.93] | 7/8<br>75.82 [70.78, 77.62] | 8/8<br>99.09 [80.28, 100.00] | 8/8<br>88.46 [62.81, 94.85] |
+| 311 | 8/8<br>0.085 [0.027, 0.141] | 8/8<br>12.98 [7.08, 31.77] | 7/8<br>20.97 [6.63, 30.08] | 7/8<br>48.18 [44.66, 51.21] | 8/8<br>61.94 [57.53, 91.21] | 6/8<br>46.59 [45.93, 47.62] | 2/8<br>46.26 [24.56, 67.95] | 4/8<br>25.17 [10.82, 53.20] | 8/8<br>2.04 [0.94, 5.48] |
+| 372 | 8/8<br>0.176 [0.066, 0.255] | 8/8<br>27.93 [5.89, 38.14] | 8/8<br>17.97 [7.40, 26.64] | 6/8<br>52.75 [45.69, 56.43] | 8/8<br>49.24 [42.57, 53.68] | 1/8<br>48.33 [48.33, 48.33] | 0/8<br>— | 8/8<br>50.98 [39.76, 77.53] | 8/8<br>17.51 [15.19, 17.82] |
+| 433 | 8/8<br>0.185 [0.071, 0.270] | 8/8<br>37.43 [16.80, 48.60] | 7/8<br>36.19 [8.36, 49.91] | 8/8<br>52.84 [38.72, 69.54] | 8/8<br>63.95 [26.48, 79.87] | 2/8<br>60.04 [59.16, 60.92] | 0/8<br>— | 8/8<br>41.66 [34.02, 84.23] | 6/8<br>42.19 [41.23, 44.21] |
+| 494 | 8/8<br>0.211 [0.122, 0.303] | 7/8<br>21.51 [17.40, 24.30] | 4/8<br>7.32 [3.01, 23.36] | 7/8<br>46.95 [43.03, 52.18] | 8/8<br>64.35 [45.47, 76.66] | 3/8<br>54.04 [51.81, 54.61] | 0/8<br>— | 0/8<br>— | 8/8<br>14.12 [11.63, 16.84] |
+| 556 | 8/8<br>0.102 [0.082, 0.141] | 8/8<br>14.42 [5.67, 21.23] | 8/8<br>8.28 [6.31, 9.95] | 8/8<br>28.19 [23.15, 36.62] | 8/8<br>60.58 [50.29, 66.03] | 5/8<br>52.92 [48.85, 55.31] | 3/8<br>75.47 [74.61, 83.88] | 8/8<br>42.31 [37.14, 50.66] | 8/8<br>93.51 [89.31, 97.71] |
+| 617 | 8/8<br>0.082 [0.015, 0.205] | 7/8<br>9.51 [7.60, 16.94] | 5/8<br>14.05 [6.15, 23.90] | 8/8<br>61.54 [44.05, 88.62] | 8/8<br>56.40 [44.66, 62.70] | 2/8<br>51.23 [50.91, 51.56] | 0/8<br>— | 6/8<br>54.46 [30.64, 61.33] | 8/8<br>52.29 [48.41, 53.10] |
+| 678 | 8/8<br>0.106 [0.047, 0.202] | 8/8<br>48.00 [16.22, 67.86] | 7/8<br>18.82 [8.66, 50.76] | 8/8<br>49.37 [47.50, 56.97] | 8/8<br>65.70 [48.06, 72.36] | 7/8<br>56.99 [55.39, 61.78] | 5/8<br>66.48 [60.92, 72.51] | 0/8<br>— | 8/8<br>7.45 [5.36, 9.14] |
+| 739 | 8/8<br>0.141 [0.095, 0.261] | 7/8<br>39.61 [24.62, 54.71] | 6/8<br>10.46 [4.94, 22.34] | 7/8<br>40.08 [33.87, 48.35] | 8/8<br>50.03 [40.48, 71.23] | 2/8<br>51.67 [47.52, 55.83] | 1/8<br>70.75 [70.75, 70.75] | 8/8<br>52.83 [41.88, 87.69] | 0/8<br>— |
+| 800 | 8/8<br>0.190 [0.101, 0.309] | 8/8<br>33.77 [29.11, 35.55] | 7/8<br>12.02 [4.64, 15.39] | 6/8<br>46.06 [28.58, 63.04] | 8/8<br>60.69 [40.28, 73.48] | 0/8<br>— | 0/8<br>— | 0/8<br>— | 8/8<br>30.82 [29.29, 32.56] |
 
 <span id="optimality-gap-to-ground-truth-initialised-solution"></span>
 
@@ -148,6 +156,8 @@ The curve joins 29 recorded updates. Several can occur within a sweep as the act
 
 ## Reproduce the benchmark
 
+The optional alsace run uses alsace 1.30.0, ALS 0.0.7, ptw and NMFbenchmarks for the local rank test. The archived alsace version can be installed with `remotes::install_github("bioc/alsace@d0e09b283da2b4869d5d6e6801399676246bc5bc")`. [alsace source](https://github.com/bioc/alsace/tree/d0e09b283da2b4869d5d6e6801399676246bc5bc) · [NMFbenchmarks](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks)
+
 Install the programs and set their local executable paths in the named list `control`. The included R recipe generates the common CDFs and their scoring key, fits the programs sequentially, then scores the saved fits. [Engine setup and control list](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/INSTALL.md).
 
 ```r
@@ -156,7 +166,7 @@ source(file.path(bench, "simulated-16.R"))
 directory <- "full-chromatograms"
 prepareFullBenchmark(directory)
 methods <- c("GCMSprime", "MS-DIAL", "mzmine", "MSHub", "AMDIS", "xcms+CAMERA", "eRah",
-             "xcms+CAMERA-multisample")
+             "xcms+CAMERA-multisample", "alsace")
 for (m in methods) fitFullBenchmark(directory, m, control[[m]], ncores = 16L)
 for (m in methods) scoreFullBenchmark(directory, m)
 collectFullBenchmark(directory, methods, file.path(directory, "results"))
@@ -168,7 +178,7 @@ plotBenchmark16(file.path(directory, "results"), file.path(directory, "figures")
 
 ## Comparison with other software
 
-In the seven workflows tested, GCMSprime obtained the highest sensitivity, the fewest false-positive calls and the most accurate peak areas. Across its 8,000 true positives, GCMSprime’s median absolute area error was **0.095% [0.041%, 0.197%]**. AMDIS recovered 7,878 peaks with an error of 20.74% [14.34%, 33.82%] and called 9,122 extra peaks. Among the other six programs, mzmine GC-EI with the Wavelet resolver had the lowest median area error, 3.59% [1.46%, 9.56%], across its 7,570 true positives (adjusted R² = 0.961764).
+Of the eight programs tested, GCMSprime obtained the highest sensitivity, the fewest false-positive calls and the most accurate peak areas. Across its 8,000 true positives, GCMSprime’s median absolute area error was **0.095% [0.041%, 0.197%]**. AMDIS recovered 7,878 peaks with an error of 20.74% [14.34%, 33.82%] and called 9,122 extra peaks. Among the other seven programs, mzmine GC-EI with the Wavelet resolver had the lowest median area error, 3.59% [1.46%, 9.56%], across its 7,570 true positives (adjusted R² = 0.961764).
 
 GNPS/MSHub estimated **1,414 components**, a **41.4% overestimate**. Of those, 342 had no correctly matched occurrence. At the level of individual samples it made **12,184 false-positive calls** and missed 821 true occurrences. MS-DIAL returned 1,199 aligned groups, 19.9% above the true rank. mzmine returned 1,626, or 62.6% above the true rank. In mzmine, 32 true compounds matched more than one group, and six groups matched different compounds across injections. The five per-sample workflows detected or grouped peaks within individual injections. Using the per-sample CAMERA result, their sensitivity ranged from **89.7% to 98.5%**, and each made between **832 and 9,122 false-positive calls**. The published settings and reciprocal-match rule apply to all counts below. [Benchmark design and scoring](#simulation-and-scoring) · [Factor assignments](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv)
 
@@ -181,6 +191,7 @@ GNPS/MSHub estimated **1,414 components**, a **41.4% overestimate**. Of those, 3
 | **xcms + CAMERA (per sample)** | The matched filter detects individual ion peaks with a specified width and signal-to-noise cutoff. CAMERA then groups detected ions into pseudospectra. Peak detection errors can therefore propagate into spectral grouping. [CAMERA](https://doi.org/10.1021/ac202450g) | Missed 739 occurrences and made 890 false-positive calls. | 29.70 [23.15, 38.41] |
 | **xcms + CAMERA (multisample)** | Corresponding ion peaks are grouped across samples before CAMERA assembles pseudospectra. Only observed ions contribute to a sample call. | 564 one-to-one assignments, 59 split compounds and 56 mixed groups. | 50.87 [40.10, 61.17] |
 | **GNPS/MSHub** | NMF separates compounds using aligned peak integrals across samples. Integration discards the scan-by-scan shapes that can help distinguish co-eluting compounds. [Aksenov et al.](https://doi.org/10.1038/s41587-020-0700-3) · [GNPS workflow](https://ccms-ucsd.github.io/GNPSDocumentation/gc-ms-deconvolution/) | Estimated 414 more batch components than the true 1,000. Sample-level sensitivity was 89.7%. | 15.42 [5.96, 35.47] |
+| **alsace** | Multiset MCR-ALS in overlapping windows with a shared spectrum per local component. Several aligned peaks can originate from one local component. | 953 distinct compounds detected, 252 split across groups and 1,073 groups without a correct match. | 25.70 [17.81, 40.29] |
 
 ### Matrix and tensor factorisation approaches
 
@@ -265,9 +276,11 @@ In sample 002, **GCMSprime followed by MCR-ALS** recovered all eight compounds w
 
 #### Covering a full chromatogram
 
-Ron Wehrens and colleagues’ R package **alsace** fits multiset MCR in overlapping windows and can align peaks across injections by clustering corrected retention times within each fitted spectral component. The analyst chooses the component count for the local fit. **osd** accepts one time-by-ion matrix. Its ICA-OSD, ICR and MCR methods take a component count, and direct OSD takes a supplied elution profile. [alsace vignette](https://rdrr.io/bioc/alsace/f/inst/doc/alsace.pdf) · [alsace peak alignment](https://rdrr.io/github/rwehrens/alsace/man/getPeakTable.html) · [osd manual](https://cran.r-project.org/web/packages/osd/refman/osd.html)
+For the alsace comparison we fitted all 16 injections in each 150-scan window. Windows started 75 scans apart, with the final window ending at scan 10,000. After baseline correction of each ion trace, we selected the local rank by parallel analysis of the correlation matrix. The null distribution came from 19 permutations of scan order within each ion and sample. We initialised the spectra by orthogonal projection (OPA), fitted the local MCR-ALS model and called maxima in its concentration profiles. Within each local component we retained peaks with at least 1% of its largest peak area across samples, then used alsace’s `getPeakTable()` to align observed retention times by complete linkage within 0.2 min. Each aligned group was retained in the window whose central region contained its median apex. The selected ranks ranged from 13 to 19 (median 16), and 81 of 133 fits reached the default limit of 100 ALS iterations. Eight windows ran in parallel. The full analysis took 3,323.91 seconds, or 207.74 seconds per sample. [Benchmark recipe](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/alsace-windows.R) · [Local ranks and iterations](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/alsace-window-ranks.csv)
 
-Both packages fitted eight supplied components to the 150-scan window from sample 002. On the full batch, we passed all 16 matrices and the 1,000 true spectra to `alsace::doALS()` (1.30.0). Its initialisation takes one ion column per supplied spectrum and stopped at 550 available columns. We also passed all 160,000 scans stacked on the same 550 ions to `osd` (0.1). Its ICA-OSD solver rejected the requested 1,000 components because ICA requires at least that many ion columns. These limits apply to a single direct fit. Fitting successive windows and reconciling the peaks across them remains possible. [Reproducible R check](https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/check-full-rank.R) · [Recorded results](https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/full-rank-eligibility.csv)
+**osd** accepts one time-by-ion matrix. Its ICA-OSD, ICR and MCR methods take a component count, and direct OSD takes a supplied elution profile. [osd manual](https://cran.r-project.org/web/packages/osd/refman/osd.html)
+
+Both packages fitted eight supplied components to the 150-scan window from sample 002. On the full batch, we passed all 16 matrices and the 1,000 true spectra to `alsace::doALS()` (1.30.0). Its initialisation takes one ion column per supplied spectrum and stopped at 550 available columns. We also passed all 160,000 scans stacked on the same 550 ions to `osd` (0.1). Its ICA-OSD solver rejected the requested 1,000 components because ICA requires at least that many ion columns. The 2,339 aligned alsace groups above were obtained by fitting local windows. The 550-column limit applies to a single direct fit. [Reproducible R check](https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/check-full-rank.R) · [Recorded results](https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/full-rank-eligibility.csv)
 
 A 10,000-scan chromatogram takes **133 windows** of 150 scans at a stride of 75, placing the last window flush with the chromatogram end. At the measured data-only, supplied-rank rates, fitting one injection at rank eight would take **19 s with R ALS or 60 min with MCR-ALS 2.0**. Fitting the entire 16-injection batch jointly at rank 15 would take **2.21 h or 3.14 h**, respectively. These are serial projections from one acid-containing window. They exclude window reconciliation and assume the same rank, overlap and convergence time in every window. The MATLAB projection includes a fresh process per window. Using just its measured pure-variable initialisation and numerical solve gives **18 min** for one injection and **2.44 h** for the joint batch before I/O and stitching.
 

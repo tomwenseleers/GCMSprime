@@ -13,3 +13,7 @@
 "GCMSbenchmark (full-range mzmine batch and alignment)","0.1.9"
 "GCMSbenchmark (MS-DIAL alignment scoring)","0.1.10"
 GCMSbenchmark (multisample CAMERA and group scoring),0.1.11
+alsace,1.30.0
+ALS,0.0.7
+NMFbenchmarks,0.1.0
+ptw,1.9-17
