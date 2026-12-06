@@ -110,6 +110,22 @@ align_calls <- function(peaks,maxdiff,relative_area) {
   list(calls=calls,groups=groups)
 }
 
+# alsace uses this ALS solver and OPA start. Keep a matrix even for a single factor.
+unimodal_als <- function(y, initial, maxiter) {
+  k <- ncol(initial)
+  start <- lapply(y, function(m) m[, seq_len(k), drop=FALSE])
+  utils::capture.output(fit <- ALS::als(PsiList=y, CList=start, S=initial,
+    maxiter=maxiter, normS=.5, optS1st=FALSE, nonnegS=TRUE, nonnegC=TRUE,
+    uniC=TRUE, baseline=FALSE))
+  fit
+}
+
+shape_violation <- function(h) {
+  apex <- which.max(h)
+  if (h[apex] == 0) return(0)
+  max(0, -diff(h[seq_len(apex)]), diff(h[apex:length(h)])) / h[apex]
+}
+
 fit_window <- function(index,plan,info,setting,destination,check_opa=FALSE) {
   win <- plan[index,]
   tm <- proc.time()[["elapsed"]]
@@ -121,6 +137,8 @@ fit_window <- function(index,plan,info,setting,destination,check_opa=FALSE) {
   spectra <- NULL
   aligned <- list(calls=NULL,groups=NULL)
   iter <- 0L
+  positive <- 0L
+  violation <- 0
   t_opa <- t_fit <- t_rank
   if (k>0L) {
     initial <- opa_start(y,k)
@@ -129,13 +147,7 @@ fit_window <- function(index,plan,info,setting,destination,check_opa=FALSE) {
       stopifnot(isTRUE(all.equal(unname(native),unname(initial),tolerance=1e-8)))
     }
     t_opa <- proc.time()[["elapsed"]]
-    if (k==1L) {
-      # For nonnegative data, the first singular pair attains the nonnegative
-      # rank-one least-squares minimum and avoids dimension dropping in doALS.
-      x <- do.call(rbind,y)
-      v <- abs(svd(x,nu=0,nv=1)$v)
-      fit <- list(S=v,CList=lapply(y,function(m) m %*% v),iter=1L)
-    } else fit <- alsace::doALS(y,PureS=initial,maxiter=setting$maxiter)
+    fit <- unimodal_als(y,initial,setting$maxiter)
     iter <- fit$iter
     stopifnot(all(is.finite(fit$S)),all(vapply(fit$CList,function(c) all(is.finite(c)),TRUE)))
     scales <- colSums(fit$S)
@@ -143,6 +155,9 @@ fit_window <- function(index,plan,info,setting,destination,check_opa=FALSE) {
     spectra <- sweep(fit$S,2,scales,"/")
     curves <- lapply(fit$CList,function(c) sweep(c,2,scales,"*"))
     names(curves) <- names(info)
+    positive <- sum(vapply(curves,function(h) sum(colSums(h)>0),integer(1)))
+    violation <- max(vapply(curves,function(h) max(apply(h,2,shape_violation)),numeric(1)))
+    stopifnot(violation < 1e-8)
     t_fit <- proc.time()[["elapsed"]]
     pk <- call_curves(curves,info,win$start:win$end,setting$span)
     aligned <- align_calls(pk,setting$maxdiff,setting$relative_area)
@@ -150,7 +165,8 @@ fit_window <- function(index,plan,info,setting,destination,check_opa=FALSE) {
   ans <- list(window=index,spectra=spectra,curves=if (k>0L) curves,aligned=aligned,
     summary=data.frame(window=index,rank=k,iterations=iter,groups=nrow(as.data.frame(aligned$groups)),
       calls=nrow(as.data.frame(aligned$calls)),rank_s=t_rank-tm,opa_s=t_opa-t_rank,
-      als_s=t_fit-t_opa,peak_s=proc.time()[["elapsed"]]-t_fit),
+      als_s=t_fit-t_opa,peak_s=proc.time()[["elapsed"]]-t_fit,profiles=length(info)*k,
+      positive_profiles=positive,max_shape_violation=violation),
     rank_eigen=diagn[c("singular","cutoff")])
   path <- file.path(destination,sprintf("window-%03d.rds",index))
   saveRDS(ans,path)
@@ -166,8 +182,77 @@ plan_windows <- function(n,width,stride) {
     core_start=c(1L,boundaries+1L),core_end=c(boundaries,n))
 }
 
-# The overlapping fits are independent. Retain the whole aligned group from
-# the window whose central region owns its median apex on the scan grid.
+# Merge reciprocal spectral neighbours in adjacent windows. The two apices may
+# shift between injections. Each source group participates in at most one pair.
+merge_window_groups <- function(groups, peaks, spectra, plan) {
+  ids <- groups$group_id
+  ions <- sort(unique(unlist(lapply(spectra, function(s) s[, 1L]), use.names=FALSE)))
+  normalized <- vapply(spectra, function(s) {
+    v <- numeric(length(ions))
+    v[match(s[, 1L], ions)] <- s[, 2L]
+    v / sqrt(sum(v*v))
+  }, numeric(length(ions)))
+  dim(normalized) <- c(length(ions), length(ids))
+  samples <- split(peaks$sample, factor(peaks$group_id, levels=ids))
+  edges <- lapply(seq_len(nrow(plan)-1L), function(w) {
+    a <- which(groups$window == w)
+    b <- which(groups$window == w+1L)
+    cosine <- crossprod(normalized[, a, drop=FALSE], normalized[, b, drop=FALSE])
+    ij <- which(cosine >= .90, arr.ind=TRUE)
+    if (!nrow(ij)) return(NULL)
+    left <- a[ij[, 1L]]
+    right <- b[ij[, 2L]]
+    shared <- vapply(seq_along(left), function(i)
+      length(intersect(samples[[left[i]]], samples[[right[i]]])), integer(1))
+    data.frame(left, right, cosine=pmin(1, cosine[ij]), shared,
+      gap=abs(groups$consensus_scan[left]-groups$consensus_scan[right]))
+  })
+  edges <- do.call(rbind, edges)
+  target <- ids
+  groups$partner_group <- NA_character_
+  if (NROW(edges)) {
+    row <- seq_len(nrow(edges))
+    directions <- data.frame(from=c(edges$left, edges$right), to=c(edges$right, edges$left),
+                             row=rep(row, 2))
+    r <- directions$row
+    best <- directions[order(directions$from, -edges$cosine[r], -edges$shared[r],
+                             edges$gap[r], ids[directions$to]), ]
+    votes <- tabulate(best$row[!duplicated(best$from)], nbins=nrow(edges))
+    pairs <- edges[votes == 2L, ]
+    target[pairs$right] <- ids[pairs$left]
+    groups$partner_group[pairs$left] <- ids[pairs$right]
+  }
+  peaks$source_group <- peaks$group_id
+  peaks$group_id <- target[match(peaks$source_group, ids)]
+
+  # For coincident peaks use the interior fit. For conflicting apices the
+  # larger fitted total-ion height selects the spectrum, area and profile together.
+  key <- interaction(peaks$group_id, peaks$sample, drop=TRUE)
+  repeated <- duplicated(key) | duplicated(key, fromLast=TRUE)
+  distance <- pmin(peaks$scan-plan$start[peaks$window], plan$end[peaks$window]-peaks$scan)
+  keep <- rep(TRUE, nrow(peaks))
+  for (pair in split(which(repeated), droplevels(key[repeated]))) {
+    stopifnot(length(pair)==2L)
+    conflict <- abs(diff(peaks$scan[pair])) > .5*min(peaks$FWHM[pair])
+    height <- if (conflict) peaks$height[pair] else c(0, 0)
+    preference <- order(-height, -distance[pair], peaks$window[pair], peaks$id[pair])
+    keep[pair[preference[2L]]] <- FALSE
+  }
+  peaks <- peaks[keep, , drop=FALSE]
+  groups <- groups[ids == target, , drop=FALSE]
+  members <- split(seq_len(nrow(peaks)), factor(peaks$group_id, levels=groups$group_id))
+  groups$n_samples <- lengths(members)
+  for (i in which(!is.na(groups$partner_group))) {
+    at <- members[[i]]
+    groups$aligned_rt[i] <- median(peaks$rt[at])
+    groups$consensus_scan[i] <- median(peaks$scan[at])
+  }
+  stopifnot(all(groups$n_samples>0L), !anyDuplicated(peaks[c('group_id','sample')]))
+  list(groups=groups, peaks=peaks)
+}
+
+# Assign each aligned group to the central region containing its median apex,
+# then match the remaining groups across neighbouring windows.
 assemble_windows <- function(directory,info,plan) {
   paths <- file.path(directory,"windows",sprintf("window-%03d.rds",plan$window))
   stopifnot(all(file.exists(paths)))
@@ -213,9 +298,13 @@ assemble_windows <- function(directory,info,plan) {
     stopifnot(all(s$rt==info[[name]]$time[s$scan]))
   }
   spectra_by_group <- lapply(seq_len(nrow(g)),function(i) spectra[[g$window[i]]][[g$component[i]]])
+  names(spectra_by_group) <- g$group_id
+  merged <- merge_window_groups(g,p,spectra_by_group,plan)
+  g <- merged$groups
+  p <- merged$peaks
   peaks <- GCMSbenchmark:::peak_table(sample=p$sample,id=p$id,rt=p$rt,area=p$area,
     height=p$height,group=p$group_id)
-  record <- GCMSbenchmark:::records(peaks,spectra_by_group[match(p$group_id,g$group_id)],
+  record <- GCMSbenchmark:::records(peaks,unname(spectra_by_group[p$source_group]),
     profiles=lapply(seq_len(nrow(p)),function(j) {
       i <- p$window[j]
       sample <- p$sample[j]
@@ -226,7 +315,7 @@ assemble_windows <- function(directory,info,plan) {
   record$alignment_ids <- g$group_id
   record$status <- "ok"
   record$message <- ""
-  record$note <- "Aligned alsace peak groups with centrally owned overlap and native Gaussian-equivalent areas."
+  record$note <- "Unimodal windowed MCR-ALS, reciprocal adjacent-window spectral matching and native Gaussian-equivalent areas."
   record$native_area_kind <- "TIC-scaled alsace height and FWHM"
   record$rank_source <- "parallel_cor"
   write.csv(g,file.path(directory,"groups.csv"),row.names=FALSE)
@@ -249,7 +338,7 @@ fitAlsaceWindows <- function(files, out, ncores, recipe) {
   parallel::clusterCall(pool, function(libs, file) {
     .libPaths(libs)
     Sys.setenv(OPENBLAS_NUM_THREADS=1, GOTO_NUM_THREADS=1, MKL_NUM_THREADS=1, OMP_NUM_THREADS=1)
-    for (pkg in c("alsace", "NMFbenchmarks", "ncdf4", "ptw"))
+    for (pkg in c("alsace", "ALS", "NMFbenchmarks", "ncdf4", "ptw"))
       if (!requireNamespace(pkg, quietly=TRUE)) stop("Install ", pkg, " for the alsace benchmark.")
     sys.source(file, envir=.GlobalEnv)
     TRUE
