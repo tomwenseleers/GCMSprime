@@ -46,79 +46,172 @@ DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass
   bool use[7]={false,false,false,false,false,false,false};for(int z:methods) use[z-1]=true;
   bool need_cos=use[1]||use[5],need_stein=use[0]||use[6];
   double wmax=*std::max_element(ion_weights.begin(),ion_weights.end());
-  std::vector<std::vector<double>> ri(nl);
-  for(int j=0;j<nl;++j) {NumericVector r=indices[j];ri[j]=as<std::vector<double>>(r);}
+  const double LOG2 = std::log(2.0);
+  const double HALF_LOG2 = 0.5 * LOG2;
+  const double INV_WMAX = 1.0 / wmax;
+  const double INV_WMAX_LOG2 = 1.0 / (wmax * LOG2);
+  // Flatten per-library RI vectors into a contiguous CSR array (avoids nl heap allocations).
+  std::vector<int> ri_ptr(nl + 1, 0);
+  std::vector<double> ri_val;
+  ri_val.reserve((size_t)nl * 2);
+  for(int j=0;j<nl;++j) {
+    NumericVector r=indices[j];
+    const double *rp = REAL(r);
+    const int rn = r.size();
+    for(int t=0;t<rn;++t) ri_val.push_back(rp[t]);
+    ri_ptr[j+1] = (int)ri_val.size();
+  }
+  threads=search_threads(threads);
   std::vector<double> n(nq),m(nl),qnorm(nq),lnorm(nl),qwnorm(nq),lwnorm(nl),
-    qa(nq),la(nl),qp((size_t)d*nq),qw(qp.size()),qs(qp.size()),
-    lp(values.size()),lw(values.size()),ls(values.size()),mass_weight(d);
+    inv_qnorm(nq),inv_lnorm(nl),inv_qwnorm(nq),inv_lwnorm(nl),
+    qa(nq),la(nl),qp((size_t)d*nq),
+    qw(need_stein ? (size_t)d*nq : 0),qs(use[2] ? (size_t)d*nq : 0),
+    lp(values.size()),lp_w(need_cos ? values.size() : 0),
+    lw_w(need_stein ? values.size() : 0),ls(use[2] ? values.size() : 0),
+    mass_weight(d);
   double largest=*std::max_element(mass.begin(),mass.end());
   for(int k=0;k<d;++k) mass_weight[k]=std::pow(mass[k]/largest,3.);
+  const bool need_gap=use[2]||use[3]||use[4];
   for(int i=0;i<nq;++i) {
-    for(int k=0;k<d;++k) n[i]+=raw[k+(size_t)d*i];
-    if(n[i]<=0) continue;
+    double sum=0;
+    const size_t base=(size_t)d*i;
+    for(int k=0;k<d;++k) sum+=raw[k+base];
+    n[i]=sum;
+    if(sum<=0) continue;
+    const double inv_n=1.0/sum;
+    double a_sum=0, cn=0, wn=0;
     for(int k=0;k<d;++k) {
-      size_t at=k+(size_t)d*i;double z=raw[at]/n[i];qp[at]=z;qa[i]+=w[k]*z;
+      const size_t at=k+base;
+      const double z=raw[at]*inv_n;
+      qp[at]=z;
+      if(z<=0) continue;
+      a_sum+=w[k]*z;
       if(use[2]) qs[at]=std::sqrt(z);
-      if(need_cos) qnorm[i]+=w[k]*z*z;
-      if(need_stein) {qw[at]=std::pow(z,.6)*mass_weight[k];qwnorm[i]+=w[k]*qw[at]*qw[at];}
+      if(need_cos) cn+=w[k]*z*z;
+      if(need_stein) {
+        const double qwk=std::pow(z,.6)*mass_weight[k];
+        qw[at]=qwk;
+        wn+=w[k]*qwk*qwk;
+      }
     }
+    qa[i]=a_sum;qnorm[i]=cn;qwnorm[i]=wn;
+    inv_qnorm[i]=cn>0 ? 1.0/std::sqrt(cn) : 0.0;
+    inv_qwnorm[i]=wn>0 ? 1.0/std::sqrt(wn) : 0.0;
   }
+#ifdef _OPENMP
+#pragma omp parallel for num_threads(threads) schedule(static) if(threads>1 && nl>=256)
+#endif
   for(int j=0;j<nl;++j) {
-    for(int a=ip[j];a<ip[j+1];++a) m[j]+=v[a];
-    if(m[j]<=0) continue;
-    for(int a=ip[j];a<ip[j+1];++a) {
-      int k=ir[a];double z=v[a]/m[j];lp[a]=z;la[j]+=w[k]*z;
+    double sum=0;
+    const int p0=ip[j], p1=ip[j+1];
+    for(int a=p0;a<p1;++a) sum+=v[a];
+    m[j]=sum;
+    if(sum<=0) continue;
+    const double inv_m=1.0/sum;
+    double a_sum=0, cn=0, wn=0;
+    for(int a=p0;a<p1;++a) {
+      const int k=ir[a];
+      const double z=v[a]*inv_m;
+      const double wk=w[k];
+      lp[a]=z;
+      a_sum+=wk*z;
       if(use[2]) ls[a]=std::sqrt(z);
-      if(need_cos) lnorm[j]+=w[k]*z*z;
-      if(need_stein) {lw[a]=std::pow(z,.6)*mass_weight[k];lwnorm[j]+=w[k]*lw[a]*lw[a];}
+      if(need_cos) { lp_w[a]=wk*z; cn+=wk*z*z; }
+      if(need_stein) {
+        const double lwk=std::pow(z,.6)*mass_weight[k];
+        lw_w[a]=wk*lwk;
+        wn+=wk*lwk*lwk;
+      }
     }
+    la[j]=a_sum;lnorm[j]=cn;lwnorm[j]=wn;
+    inv_lnorm[j]=cn>0 ? 1.0/std::sqrt(cn) : 0.0;
+    inv_lwnorm[j]=wn>0 ? 1.0/std::sqrt(wn) : 0.0;
   }
-  std::vector<std::vector<Match>> output((size_t)nq*nm);threads=search_threads(threads);
+  const double *qp_data=qp.data(), *qw_data=qw.data(), *qs_data=qs.data();
+  const double *lp_data=lp.data(), *lpw_data=lp_w.data(), *lww_data=lw_w.data(), *ls_data=ls.data();
+  const double *ri_data=ri_val.data();
+  const bool check_tol=std::isfinite(tolerance);
+  std::vector<std::vector<Match>> output((size_t)nq*nm);
 #ifdef _OPENMP
 #pragma omp parallel for num_threads(threads) schedule(dynamic)
 #endif
   for(int i=0;i<nq;++i) {
     if(n[i]<=0||qa[i]<=0) continue;
+    const size_t qbase=(size_t)d*i;
+    const double *qpi=qp_data+qbase;
+    const double *qwi=need_stein ? qw_data+qbase : nullptr;
+    const double *qsi=use[2] ? qs_data+qbase : nullptr;
+    const double qri=qr[i], ni=n[i], qai=qa[i];
+    const bool qri_fin=std::isfinite(qri);
+    const double iqn=inv_qnorm[i], iqwn=inv_qwnorm[i];
     for(int j=0;j<nl;++j) {
       if(m[j]<=0||la[j]<=0) continue;
+      const int p0=ip[j], p1=ip[j+1];
+      if(p1-p0<min_shared) continue;
       double near=NA_REAL,delta=INFINITY;
-      for(double r:ri[j]) if(std::isfinite(r)&&std::isfinite(qr[i])&&std::abs(r-qr[i])<delta) {
-        delta=std::abs(r-qr[i]);near=r;
-      }
-      if(std::isfinite(tolerance)&&delta>tolerance) continue;
-      int ions = 0;
-      bool balanced=reference_mode==1||(reference_mode==0&&!known[j]);
-      double dot=0,wdot=0,hgap=0,jgap=0,dgap=0,shared_q=0,shared_l=0;
-      bool need_gap=use[2]||use[3]||use[4];
-      double alpha=n[i]>=m[j]?1/(1+m[j]/n[i]):(n[i]/m[j])/(1+n[i]/m[j]);
-      double beta=m[j]>=n[i]?1/(1+n[i]/m[j]):(m[j]/n[i])/(1+m[j]/n[i]);
-      for(int a=ip[j];a<ip[j+1];++a) {
-        int k=ir[a];size_t at=k+(size_t)d*i;
-        if(qp[at]<=0||w[k]<=0||v[a]<=0) continue;
-        ++ions;
-        if(need_cos) dot+=w[k]*qp[at]*lp[a];
-        if(need_stein) wdot+=w[k]*qw[at]*lw[a];
-        if(need_gap) {shared_q+=w[k]*qp[at];shared_l+=w[k]*lp[a];}
-        if(use[2]) {double diff=qs[at]-ls[a];hgap+=.5*w[k]*diff*diff;}
-        if(use[3]||(use[4]&&balanced)) {
-          double r=.5*qp[at]+.5*lp[a];
-          jgap+=.25*w[k]*(poisson_gap(qp[at],r)+poisson_gap(lp[a],r));
+      const int r0=ri_ptr[j], r1=ri_ptr[j+1];
+      if(qri_fin) {
+        for(int t=r0;t<r1;++t) {
+          const double r=ri_data[t];
+          if(std::isfinite(r)) {
+            const double diff=std::abs(r-qri);
+            if(diff<delta) { delta=diff; near=r; }
+          }
         }
-        if(use[4]&&!balanced) {
-          double r=alpha*qp[at]+beta*lp[a];
-          dgap+=w[k]*(n[i]*poisson_gap(qp[at],r)+m[j]*poisson_gap(lp[a],r));
+      }
+      if(check_tol&&delta>tolerance) continue;
+      int ions = 0;
+      const bool balanced=reference_mode==1||(reference_mode==0&&!known[j]);
+      double dot=0,wdot=0,hgap=0,jgap=0,dgap=0,shared_q=0,shared_l=0;
+      if(!need_gap) {
+        // Fast path for Stein-Scott / cosine / angular methods (no log/sqrt per ion).
+        for(int a=p0;a<p1;++a) {
+          const int k=ir[a];
+          const double qval=qpi[k];
+          if(qval<=0||w[k]<=0||v[a]<=0) continue;
+          ++ions;
+          if(need_cos) dot+=qval*lpw_data[a];
+          if(need_stein) wdot+=qwi[k]*lww_data[a];
+        }
+      } else {
+        const double mj=m[j];
+        const bool need_jgap=use[3]||(use[4]&&balanced);
+        const bool need_dgap=use[4]&&!balanced;
+        const double alpha=need_dgap?(ni>=mj?1.0/(1.0+mj/ni):(ni/mj)/(1.0+ni/mj)):0.0;
+        const double beta=need_dgap?(mj>=ni?1.0/(1.0+ni/mj):(mj/ni)/(1.0+mj/ni)):0.0;
+        for(int a=p0;a<p1;++a) {
+          const int k=ir[a];
+          const double qval=qpi[k];
+          if(qval<=0||w[k]<=0||v[a]<=0) continue;
+          ++ions;
+          const double wk=w[k], lval=lp_data[a];
+          if(need_cos) dot+=qval*lpw_data[a];
+          if(need_stein) wdot+=qwi[k]*lww_data[a];
+          shared_q+=wk*qval;shared_l+=wk*lval;
+          if(use[2]) {const double diff=qsi[k]-ls_data[a];hgap+=.5*wk*diff*diff;}
+          if(need_jgap) {
+            const double r=.5*qval+.5*lval;
+            jgap+=.25*wk*(poisson_gap(qval,r)+poisson_gap(lval,r));
+          }
+          if(need_dgap) {
+            const double r=alpha*qval+beta*lval;
+            dgap+=wk*(ni*poisson_gap(qval,r)+mj*poisson_gap(lval,r));
+          }
         }
       }
       if (ions < min_shared) continue;
-      double cosine=qnorm[i]>0&&lnorm[j]>0?std::min(1.,std::max(0.,(dot/std::sqrt(qnorm[i]))/std::sqrt(lnorm[j]))):NA_REAL;
-      double stein=qwnorm[i]>0&&lwnorm[j]>0?std::min(1.,std::max(0.,(wdot/std::sqrt(qwnorm[i]))/std::sqrt(lwnorm[j]))):NA_REAL;
-      double unmatched_q=std::max(0.,qa[i]-shared_q),unmatched_l=std::max(0.,la[j]-shared_l);
-      double js=jgap+.5*std::log(2.)*(unmatched_q+unmatched_l);
+      const double cosine=(iqn>0&&inv_lnorm[j]>0)?std::min(1.,std::max(0.,(dot*iqn)*inv_lnorm[j])):NA_REAL;
+      const double stein=(iqwn>0&&inv_lwnorm[j]>0)?std::min(1.,std::max(0.,(wdot*iqwn)*inv_lwnorm[j])):NA_REAL;
       double distance[7]={std::isfinite(stein)?std::max(0.,1-stein*stein):INFINITY,
         std::isfinite(cosine)?std::max(0.,1-cosine*cosine):INFINITY,
-        std::sqrt((hgap+.5*(unmatched_q+unmatched_l))/wmax),
-        std::sqrt(js/(wmax*std::log(2.))),
-        balanced?4*n[i]*js:dgap+2*(n[i]*unmatched_q*std::log1p(m[j]/n[i])+m[j]*unmatched_l*std::log1p(n[i]/m[j])),0,0};
+        INFINITY,INFINITY,INFINITY,0,0};
+      if(need_gap) {
+        const double unmatched_q=std::max(0.,qai-shared_q),unmatched_l=std::max(0.,la[j]-shared_l);
+        const double js=jgap+HALF_LOG2*(unmatched_q+unmatched_l);
+        if(use[2]) distance[2]=std::sqrt((hgap+.5*(unmatched_q+unmatched_l))*INV_WMAX);
+        if(use[3]) distance[3]=std::sqrt(js*INV_WMAX_LOG2);
+        if(use[4]) distance[4]=balanced?4*ni*js:dgap+2*(ni*unmatched_q*std::log1p(m[j]/ni)+m[j]*unmatched_l*std::log1p(ni/m[j]));
+      }
       for(int z=0;z<nm;++z) {
         int method=which[z]-1;
         // Select angular hits with the cosine key to preserve ordering even at
@@ -126,18 +219,18 @@ DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass
         double key=method==5?distance[1]:method==6?distance[0]:distance[method];
         if(!std::isfinite(key)) continue;
         auto &out=output[i+(size_t)nq*z];Match hit={j+1,group ? group[j] : j,ions,distance[method],near,key};
-        if((int)out.size()==top&&!better(hit,out.back(),qr[i])) continue;
+        if((int)out.size()==top&&!better(hit,out.back(),qri)) continue;
         if (group) {
           auto prev = std::find_if(out.begin(), out.end(), [&](const Match& old) {return old.group == hit.group;});
           if (prev != out.end()) {
-            if (!better(hit, *prev, qr[i])) continue;
+            if (!better(hit, *prev, qri)) continue;
             out.erase(prev);
           }
         }
         if(method==5) hit.distance=std::acos(cosine);
         if(method==6) hit.distance=std::acos(stein);
         auto pos=std::lower_bound(out.begin(),out.end(),hit,
-          [i,qr](const Match& a,const Match& b){return better(a,b,qr[i]);});
+          [qri](const Match& a,const Match& b){return better(a,b,qri);});
         out.insert(pos,hit);if((int)out.size()>top) out.pop_back();
       }
     }
@@ -160,7 +253,9 @@ List ion_frequency_cpp(S4 library,double relative,int threads) {
   IntegerVector ptr=library.slot("p"),row=library.slot("i"),dim=library.slot("Dim");
   NumericVector val=library.slot("x");int d=dim[0],nl=dim[1];threads=search_threads(threads);
   const int *p=INTEGER(ptr),*r=INTEGER(row);const double *x=REAL(val);
-  std::vector<int> freq((size_t)d*threads),used(threads);
+  struct alignas(64) WorkerCount { int used = 0; };
+  std::vector<int> freq((size_t)d*threads);
+  std::vector<WorkerCount> used(threads);
 #ifdef _OPENMP
 #pragma omp parallel for num_threads(threads) schedule(static)
 #endif
@@ -171,12 +266,15 @@ List ion_frequency_cpp(S4 library,double relative,int threads) {
 #endif
     double peak=0;for(int a=p[j];a<p[j+1];++a) peak=std::max(peak,x[a]);
     if(peak<=0) continue;
-    ++used[worker];for(int a=p[j];a<p[j+1];++a)
-      if(x[a]>0&&x[a]>=relative*peak) ++freq[r[a]+(size_t)d*worker];
+    ++used[worker].used;
+    int *f = freq.data() + (size_t)d * worker;
+    const double cutoff = relative * peak;
+    for(int a=p[j];a<p[j+1];++a)
+      if(x[a]>0&&x[a]>=cutoff) ++f[r[a]];
   }
   NumericVector count(d);int n=0;
   for(int worker=0;worker<threads;++worker) {
-    n+=used[worker];for(int k=0;k<d;++k) count[k]+=freq[k+(size_t)d*worker];
+    n+=used[worker].used;for(int k=0;k<d;++k) count[k]+=freq[k+(size_t)d*worker];
   }
   return List::create(_["frequency"]=count,_["spectra"]=n);
 }

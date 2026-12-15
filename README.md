@@ -154,13 +154,13 @@ Grouped PSF regressions divide the core budget between independent samples and n
 
 We simulated **16 full chromatograms** of **10,000 scans × 550 ion channels** (m/z 30–579), about 50 minutes per injection. Each of the **1,000 compounds** occurred in eight randomly chosen samples, giving **8,000 peaks** in total. Of these compounds, 990 had exponentially modified Gaussian (EMG) peaks and ten had shark-fin acid peaks. Both broadened with increasing concentration. The simulation included overdispersed counts, a smooth background, up to 2.93 seconds of retention drift and about 2% variation in scan spacing.
 
-**GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives**, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took **29.03 seconds per sample** for the 88 million ion measurements and peaked at **6.77 GiB** of sampled process-tree working memory.
+**GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives**, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took **28.38 seconds per sample** for the 88 million ion measurements and peaked at **6.55 GiB** of sampled process-tree working memory.
 
 GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For MS-DIAL, mzmine and the windowed alsace workflow, the rank column counts aligned peak groups before library matching. A dash in the rank column denotes an unreported estimate.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % [P25, P75] |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| GCMSprime | 29.03 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 [0.041, 0.197] |
+| GCMSprime | 28.38 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.096 [0.041, 0.197] |
 | MS-DIAL | 13.39 | 1,199 (aligned groups) | 1,000 (989 aligned) | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 [4.39, 23.22] |
 | mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 [1.46, 9.56] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 [5.62, 25.70] |
@@ -189,7 +189,7 @@ We linked each reported group to every true compound with a correct reciprocal m
 
 The windowed alsace fit placed 907 true compounds in one-to-one groups, split 56 compounds across groups and produced five groups with verified matches to different compounds. MS-DIAL detected all 1,000 true compounds in individual injections, with 989 represented among the aligned groups. The per-sample CAMERA run returned 8,151 pseudospectra without cross-sample IDs. In multisample mode, CAMERA formed 4,167 native pseudospectra. Of those, 1,904 had at least four detected ions in one or more samples, and 714 had a correct compound match. The plots use the per-sample CAMERA result, which had the higher occurrence F1 (0.899 versus 0.389). [Group summary](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv) · [Individual groups and verified compounds](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv)
 
-Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was **0.095% [0.041%, 0.197%]** and ordinary adjusted R² on the log₁₀ scale was **0.999982**.
+Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was **0.096% [0.041%, 0.197%]** and ordinary adjusted R² on the log₁₀ scale was **0.999983**.
 
 [![Time per sample, sensitivity and precision for all eight programs](GCMSprime/man/figures/simulated-16-performance.png)](GCMSprime/man/figures/simulated-16-performance.png)
 
@@ -221,7 +221,7 @@ On the 16 chromatograms the blind fit showed smooth, monotonic descent in the or
 
 ## Comparison with other software
 
-Of the eight programs tested, GCMSprime obtained the highest sensitivity, the fewest false-positive calls and the most accurate peak areas. Across its 8,000 true positives, GCMSprime’s median absolute area error was **0.095% [0.041%, 0.197%]**. AMDIS recovered 7,878 peaks with an error of 20.74% [14.34%, 33.82%] and called 9,122 extra peaks. Among the other seven programs, mzmine GC-EI with the Wavelet resolver had the lowest median area error, 3.59% [1.46%, 9.56%], across its 7,570 true positives (adjusted R² = 0.961764).
+Of the eight programs tested, GCMSprime obtained the highest sensitivity, the fewest false-positive calls and the most accurate peak areas. Across its 8,000 true positives, GCMSprime’s median absolute area error was **0.096% [0.041%, 0.197%]**. AMDIS recovered 7,878 peaks with an error of 20.74% [14.34%, 33.82%] and called 9,122 extra peaks. Among the other seven programs, mzmine GC-EI with the Wavelet resolver had the lowest median area error, 3.59% [1.46%, 9.56%], across its 7,570 true positives (adjusted R² = 0.961764).
 
 GNPS/MSHub estimated **1,414 components** (41.4% above the true rank), missed 821 occurrences and made **12,184 false-positive peak calls**. MS-DIAL returned 1,199 aligned groups, 19.9% above the true rank. mzmine returned 1,626, or 62.6% above the true rank. In mzmine, 32 true compounds matched more than one group, and six groups matched different compounds across injections. Using the per-sample CAMERA result, the five workflows that deconvolved or grouped peaks per sample achieved **89.7–98.5% sensitivity** and made **832–9,122 false-positive calls** each. Even AMDIS, the closest on sensitivity, missed 122 peaks and made 9,122 false-positive calls. Peak widths, detection thresholds and ion-grouping settings are among the choices that affect these results. [Benchmark counts, scoring and settings](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#comparison-with-other-software)
 

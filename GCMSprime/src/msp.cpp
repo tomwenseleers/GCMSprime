@@ -6,38 +6,49 @@
 #include <cctype>
 #include <cstdlib>
 struct MSPReader {
+  std::vector<char> io_buf;
   std::ifstream in; std::string pending; size_t line=0; bool held=false;
-  MSPReader(const std::string& path):in(path.c_str(),std::ios::binary) {
+  MSPReader(const std::string& path):io_buf(262144) {
+    in.rdbuf()->pubsetbuf(io_buf.data(), (std::streamsize)io_buf.size());
+    in.open(path.c_str(),std::ios::binary);
     if(!in) Rcpp::stop("Cannot open MSP file.");
   }
 };
-inline std::string trim(std::string s) {
+inline std::string trim(const std::string& s) {
   auto a=s.find_first_not_of(" \t\r\n");if(a==std::string::npos) return "";
   return s.substr(a,s.find_last_not_of(" \t\r\n")-a+1);
 }
-inline std::string key(std::string s) {
-  std::string out;for(unsigned char c:s) if(std::isalnum(c)) out+=std::toupper(c);return out;
+inline std::string key(const std::string& s) {
+  std::string out;out.reserve(s.size());
+  for(unsigned char c:s) if(std::isalnum(c)) out+=(char)std::toupper(c);
+  return out;
 }
 // [[Rcpp::export]]
 SEXP msp_open_cpp(std::string path) { return Rcpp::XPtr<MSPReader>(new MSPReader(path),true); }
 // [[Rcpp::export]]
 Rcpp::List msp_read_cpp(SEXP handle,int count=1000,bool strict=true) {
   Rcpp::XPtr<MSPReader> reader(handle);Rcpp::List out(count);int filled=0;
+  std::vector<std::string> tags,values;std::vector<double> mass,intensity;
+  std::string s;
+  tags.reserve(32);values.reserve(32);mass.reserve(128);intensity.reserve(128);
   for(int record=0;record<count;++record) {
-    std::vector<std::string> tags,values;std::vector<double> mass,intensity;
-    std::string s;int declared=-1;size_t first=0;
+    tags.clear();values.clear();mass.clear();intensity.clear();
+    int declared=-1;size_t first=0;
     while(true) {
-      if(reader->held) {s=reader->pending;reader->held=false;}
+      if(reader->held) {s=std::move(reader->pending);reader->held=false;}
       else {if(!std::getline(reader->in,s)) break;++reader->line;}
-      if(reader->line==1 && s.size()>=3 && (unsigned char)s[0]==239 && (unsigned char)s[1]==187 && (unsigned char)s[2]==191) s=s.substr(3);
+      if(reader->line==1 && s.size()>=3 && (unsigned char)s[0]==239 && (unsigned char)s[1]==187 && (unsigned char)s[2]==191) s.erase(0,3);
       s=trim(s);if(s.empty()) {if(!tags.empty()&&(!mass.empty()||declared==0)) break;else continue;}
       if(!first) first=reader->line;
       size_t colon=s.find(':');
       if(colon!=std::string::npos && std::isalpha((unsigned char)s[0])) {
         std::string tag=trim(s.substr(0,colon)),value=trim(s.substr(colon+1)),k=key(tag);
-        if(k=="NAME" && !tags.empty()) {reader->pending=s;reader->held=true;break;}
-        tags.push_back(tag);values.push_back(value);
-        if(k=="NUMPEAKS"||k=="NUMBEROFPEAKS") {try {declared=std::stoi(value);} catch(...) {Rcpp::stop("Invalid Num Peaks near line %d.",(int)reader->line);}}
+        if(k=="NAME" && !tags.empty()) {reader->pending=std::move(s);reader->held=true;break;}
+        tags.push_back(std::move(tag));values.push_back(std::move(value));
+        if(k=="NUMPEAKS"||k=="NUMBEROFPEAKS") {
+          try {declared=std::stoi(values.back());} catch(...) {Rcpp::stop("Invalid Num Peaks near line %d.",(int)reader->line);}
+          if(declared>0){mass.reserve((size_t)declared);intensity.reserve((size_t)declared);}
+        }
       } else {
         const char* cursor=s.c_str();char* end;
         while(*cursor) {

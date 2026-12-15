@@ -9,9 +9,9 @@ chromatogram keeps its own scan times, calibration and background.
 
 On 16 full simulated chromatograms, the blind fit recovered **1,000 of
 1,000 compounds** and **8,000 of 8,000 peaks**, with **zero false
-positives**. Reading, fitting and exporting the batch took **29.03
+positives**. Reading, fitting and exporting the batch took **28.38
 seconds per sample** on a 64 GB laptop with 16 logical processors, with
-a peak working set of **6.77 GiB**.
+a peak working set of **6.55 GiB**.
 
 ## Set up and fit an experiment
 
@@ -146,9 +146,11 @@ fitted(experiment, sample=1L)
 
 The [simultaneous NMF
 tutorial](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html)
-gives the mathematical model, alignment, spectral grouping, local
-updates and the full 16-sample example, including the two-start GIC
-diagnostic and reproduction code.
+and [logconNMF
+benchmarks](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html)
+give the mathematical model, alignment, spectral grouping, local updates
+and the full 16-sample example, including the two-start GIC diagnostic
+and reproduction code.
 
 ## Automatic rank recovery on full chromatograms
 
@@ -169,7 +171,7 @@ denotes an unreported estimate.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
 |----|---:|---:|---:|---:|---:|---:|---:|---:|
-| GCMSprime | 29.03 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 \[0.041, 0.197\] |
+| GCMSprime | 28.38 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.096 \[0.041, 0.197\] |
 | MS-DIAL | 13.39 | 1,199 (aligned groups) | 1,000 (989 aligned) | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 \[4.39, 23.22\] |
 | mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 \[1.46, 9.56\] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
@@ -238,7 +240,7 @@ to eight parallel sample initialisations. The benchmark enabled local
 rank search with
 `batch = list(workers = 8L, coupling = list(penalty_search = TRUE))`.
 The blind fit used the observed data throughout. Its final original-ion
-GIC was **32,610,830**.
+GIC was **32,610,483**.
 
 [Stage
 times](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv)
@@ -247,8 +249,8 @@ memory](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/ins
 
 The fitted peaks followed the concentration-dependent broadening in both
 peak classes. Across all 8,000 occurrences the median profile cosine was
-**0.999994**, the median absolute peak area error was **0.095% \[0.041%,
-0.197%\]** and the adjusted R² for log₁₀ peak area was **0.999982**.
+**0.999994**, the median absolute peak area error was **0.096% \[0.041%,
+0.197%\]** and the adjusted R² for log₁₀ peak area was **0.999983**.
 
 To compare whole elution profiles, we chose the EMG compound and the
 acid with the largest total simulated area in their respective classes

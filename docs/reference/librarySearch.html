@@ -9,7 +9,7 @@ column-specific retention-index filtering. Fitted ion totals are preserved."><me
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9015</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9016</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,9 @@ column-specific retention-index filtering. Fitted ion totals are preserved.</p>
 <span>  ncores <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  batch_size <span class="op">=</span> <span class="fl">4096L</span>,</span>
 <span>  reference_count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"query"</span>, <span class="st">"library"</span><span class="op">)</span>,</span>
-<span>  ion_weights <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  ion_weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  distinct <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  min_shared <span class="op">=</span> <span class="fl">0L</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'GCMSmatches'</span></span>
@@ -157,6 +159,17 @@ vector has one value or one per acquired bin. NULL gives uniform weights.
 libraryIonWeights() estimates reusable inverse-frequency weights.</p></dd>
 
 
+<dt id="arg-distinct">distinct<a class="anchor" aria-label="anchor" href="#arg-distinct"></a></dt>
+<dd><p>Logical. Rank distinct chemicals by their best eligible record.
+A checksum-valid CAS identifies a chemical. Remaining records use exact names
+with normalised case and whitespace. Unnamed records remain separate.</p></dd>
+
+
+<dt id="arg-min-shared">min_shared<a class="anchor" aria-label="anchor" href="#arg-min-shared"></a></dt>
+<dd><p>Minimum number of positive-weight ions detected in both spectra.
+Applied before ranking in both search modes.</p></dd>
+
+
 <dt id="arg-row-names-optional">row.names, optional<a class="anchor" aria-label="anchor" href="#arg-row-names-optional"></a></dt>
 <dd><p>Additional data-frame arguments.</p></dd>
 
@@ -215,9 +228,9 @@ libraryIonWeights() estimates reusable inverse-frequency weights.</p></dd>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Kim, S. et al. (2012). Bioinformatics 28, 1158–1163.
-doi:10.1093/bioinformatics/bts083.</p>
+  doi:10.1093/bioinformatics/bts083.</p>
 <p>Stein, S. E. and Scott, D. R. (1994). J. Am. Soc. Mass Spectrom.
-5, 859–866. doi:10.1016/1044-0305(94)87009-8.</p>
+  5, 859–866. doi:10.1016/1044-0305(94)87009-8.</p>
     </div>
 
     <div class="section level2">
@@ -230,38 +243,38 @@ doi:10.1093/bioinformatics/bts083.</p>
 <span class="r-in"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">500</span>,<span class="fl">400</span>,<span class="fl">100</span>,<span class="fl">0</span><span class="op">)</span>,<span class="fl">1</span>,dimnames<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="cn">NULL</span>,<span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">43</span>,<span class="fl">57</span>,<span class="fl">71</span>,<span class="fl">91</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">hit</span> <span class="op">&lt;-</span> <span class="fu">librarySearch</span><span class="op">(</span><span class="va">q</span>,<span class="va">lib</span>,ri<span class="op">=</span><span class="fl">1005</span>,phase<span class="op">=</span><span class="st">"DB5"</span>,method<span class="op">=</span><span class="st">"all"</span>,ncores<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">hit</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   query library_id              method     distance library_RI library_total</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1          1         stein_scott 0.000000e+00       1000           200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     1          1              cosine 4.440892e-16       1000           200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     1          1           hellinger 0.000000e+00       1000           200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     1          1      jensen_shannon 0.000000e+00       1000           200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     1          1         multinomial 0.000000e+00       1000           200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     1          1             angular 2.107342e-08       1000           200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     1          1 stein_scott_angular 0.000000e+00       1000           200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   reference_total reference_count library_mass_coverage query_RI delta_RI rank</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1            1000           query                     1     1005       -5    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            1000           query                     1     1005       -5    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3            1000           query                     1     1005       -5    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4            1000           query                     1     1005       -5    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5            1000           query                     1     1005       -5    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6            1000           query                     1     1005       -5    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7            1000           query                     1     1005       -5    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         name  cas inchikey               source source_id  origin ri_phase</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 compound A &lt;NA&gt;     &lt;NA&gt; file99104f335821.msp      &lt;NA&gt; unknown      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 compound A &lt;NA&gt;     &lt;NA&gt; file99104f335821.msp      &lt;NA&gt; unknown      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 compound A &lt;NA&gt;     &lt;NA&gt; file99104f335821.msp      &lt;NA&gt; unknown      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 compound A &lt;NA&gt;     &lt;NA&gt; file99104f335821.msp      &lt;NA&gt; unknown      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 compound A &lt;NA&gt;     &lt;NA&gt; file99104f335821.msp      &lt;NA&gt; unknown      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 compound A &lt;NA&gt;     &lt;NA&gt; file99104f335821.msp      &lt;NA&gt; unknown      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 compound A &lt;NA&gt;     &lt;NA&gt; file99104f335821.msp      &lt;NA&gt; unknown      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ri_assumed ri_origin            ri_source query_total compound score</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      FALSE   unknown file99104f335821.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      FALSE   unknown file99104f335821.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      FALSE   unknown file99104f335821.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      FALSE   unknown file99104f335821.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      FALSE   unknown file99104f335821.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      FALSE   unknown file99104f335821.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7      FALSE   unknown file99104f335821.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   query library_id shared_ions              method     distance library_RI</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1          1           3         stein_scott 0.000000e+00       1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     1          1           3              cosine 4.440892e-16       1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     1          1           3           hellinger 0.000000e+00       1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     1          1           3      jensen_shannon 0.000000e+00       1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     1          1           3         multinomial 0.000000e+00       1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     1          1           3             angular 2.107342e-08       1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     1          1           3 stein_scott_angular 0.000000e+00       1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   library_total reference_total reference_count library_mass_coverage query_RI</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1           200            1000           query                     1     1005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2           200            1000           query                     1     1005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3           200            1000           query                     1     1005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4           200            1000           query                     1     1005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5           200            1000           query                     1     1005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6           200            1000           query                     1     1005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7           200            1000           query                     1     1005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   delta_RI rank       name  cas inchikey               source source_id  origin</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       -5    1 compound A &lt;NA&gt;     &lt;NA&gt; file6b384ee570f8.msp      &lt;NA&gt; unknown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       -5    1 compound A &lt;NA&gt;     &lt;NA&gt; file6b384ee570f8.msp      &lt;NA&gt; unknown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       -5    1 compound A &lt;NA&gt;     &lt;NA&gt; file6b384ee570f8.msp      &lt;NA&gt; unknown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4       -5    1 compound A &lt;NA&gt;     &lt;NA&gt; file6b384ee570f8.msp      &lt;NA&gt; unknown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       -5    1 compound A &lt;NA&gt;     &lt;NA&gt; file6b384ee570f8.msp      &lt;NA&gt; unknown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6       -5    1 compound A &lt;NA&gt;     &lt;NA&gt; file6b384ee570f8.msp      &lt;NA&gt; unknown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7       -5    1 compound A &lt;NA&gt;     &lt;NA&gt; file6b384ee570f8.msp      &lt;NA&gt; unknown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ri_phase ri_assumed ri_origin            ri_source query_total compound score</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
@@ -283,3 +296,4 @@ doi:10.1093/bioinformatics/bts083.</p>
 
 
   </body></html>
+

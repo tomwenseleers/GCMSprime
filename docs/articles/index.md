@@ -35,7 +35,7 @@
   software](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.md):
 
   Peak-area accuracy, spectral ion support and elution-profile recovery
-  across seven workflows on 16 RI-aware simulated GC–MS chromatograms.
+  across eight programs on 16 RI-aware simulated GC–MS chromatograms.
 
 ### Algorithm and theory
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## GCMSprime 0.1.0.9016
+
+- Search both the selected RI phase and the complete library with
+  [`librarySearchEvidence()`](https://tomwenseleers.github.io/GCMSprime/reference/librarySearchEvidence.md).
+  [`librarySearch()`](https://tomwenseleers.github.io/GCMSprime/reference/librarySearch.md)
+  can require shared ions and rank distinct chemicals. Both version-one
+  SQLite index-table spellings are recognised.
+
 ## GCMSprime 0.1.0.9015
 
 - Batch deconvolution constructs the pooled PSF dictionary from

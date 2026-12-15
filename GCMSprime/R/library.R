@@ -137,7 +137,7 @@ readMSP <- function(file,backend=c("auto","memory","sqlite"),db_file=NULL,
     backend<-if(file.info(file)$size>100e6) "sqlite" else "memory"
     if(backend=="sqlite"&&is.null(db_file)) db_file<-paste0(file,".sqlite")
   }
-  handle<-msp_open_cpp(normalizePath(file,winslash="/",mustWork=TRUE));on.exit(msp_close_cpp(handle),add=TRUE);n<-0L;records<-list()
+  handle<-msp_open_cpp(normalizePath(file,winslash="/",mustWork=TRUE));on.exit(msp_close_cpp(handle),add=TRUE);n<-0L;batches<-list();nb<-0L
   if(backend=="sqlite") {
     library_require()
     if(is.null(db_file)||length(db_file)!=1L||file.exists(db_file)) stop("Supply a new db_file path.")
@@ -147,12 +147,13 @@ readMSP <- function(file,backend=c("auto","memory","sqlite"),db_file=NULL,
     on.exit({DBI::dbDisconnect(con);if(file.exists(temporary)) unlink(temporary)},add=TRUE)
     DBI::dbWriteTable(con,"format",data.frame(version=1L,source=source))
     DBI::dbExecute(con,"PRAGMA journal_mode=DELETE")
+    DBI::dbExecute(con,"PRAGMA synchronous=OFF")
   }
   repeat {
     batch<-msp_read_cpp(handle,as.integer(min(batch_size,max_spectra-n)),isTRUE(strict))
     if(!length(batch)) break
     parsed<-lapply(seq_along(batch),function(i) library_record(batch[[i]],n+i,source,encoding,origin))
-    if(backend=="memory") records<-c(records,parsed) else {
+    if(backend=="memory") {nb<-nb+1L;batches[[nb]]<-parsed} else {
       meta<-do.call(rbind,lapply(parsed,`[[`,"metadata"))
       meta$fields<-vapply(parsed,function(x) jsonlite::toJSON(x$fields,auto_unbox=TRUE),"")
       meta$mass<-lapply(parsed,function(x) library_encode(x$mass))
@@ -179,12 +180,14 @@ readMSP <- function(file,backend=c("auto","memory","sqlite"),db_file=NULL,
     if(!file.rename(temporary,db_file)) stop("Cannot finalize library database.")
     return(openLibrary(db_file))
   }
+  records<-unlist(batches,recursive=FALSE)
   metadata<-do.call(rbind,lapply(records,`[[`,"metadata"));rownames(metadata)<-NULL
   fields<-lapply(records,function(x) stats::setNames(x$fields$value,x$fields$tag))
   mass<-lapply(records,`[[`,"mass");intensity<-lapply(records,`[[`,"intensity")
-  grid<-sort(unique(unlist(mass)))
-  matrix<-Matrix::drop0(Matrix::sparseMatrix(i=match(unlist(mass),grid),
-    j=rep(seq_len(n),lengths(mass)),x=unlist(intensity),dims=c(length(grid),n),
+  all_mass<-unlist(mass,use.names=FALSE)
+  grid<-sort(unique(all_mass))
+  matrix<-Matrix::drop0(Matrix::sparseMatrix(i=match(all_mass,grid),
+    j=rep.int(seq_len(n),lengths(mass)),x=unlist(intensity,use.names=FALSE),dims=c(length(grid),n),
     dimnames=list(as.character(grid),as.character(seq_len(n)))))
   exceptions<-lapply(seq_len(n),function(i) {
     if(is.unsorted(mass[[i]],strictly=TRUE)||any(intensity[[i]]==0))

@@ -15,8 +15,8 @@ retention drift and about 2% variation in scan spacing.
 called all 8,000 peaks with zero false positives**, including all 80
 acid peaks. Each fitted identity matched the same compound in all eight
 injections in which it occurred. On a 64 GB Windows laptop with eight
-physical cores and 16 logical processors, the fit took **29.03 seconds
-per sample** for the 88 million ion measurements and peaked at **6.77
+physical cores and 16 logical processors, the fit took **28.38 seconds
+per sample** for the 88 million ion measurements and peaked at **6.55
 GiB** of sampled process-tree working memory.
 
 GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
@@ -27,7 +27,7 @@ denotes an unreported estimate.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
 |----|---:|---:|---:|---:|---:|---:|---:|---:|
-| GCMSprime | 29.03 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 \[0.041, 0.197\] |
+| GCMSprime | 28.38 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.096 \[0.041, 0.197\] |
 | MS-DIAL | 13.39 | 1,199 (aligned groups) | 1,000 (989 aligned) | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 \[4.39, 23.22\] |
 | mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 \[1.46, 9.56\] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
@@ -102,7 +102,7 @@ programs](../reference/figures/simulated-16-performance.png)](https://tomwensele
 
 | Workflow | Native analysis (s/sample) | Input conversion or staging (s/sample) | Through result extraction (s/sample) |
 |----|---:|---:|---:|
-| GCMSprime | 29.03 | — | 29.51 |
+| GCMSprime | 28.38 | — | 28.79 |
 | MS-DIAL | 9.86 | 3.53 | 15.02 |
 | mzmine GC-EI (Wavelet) | 4.24 | — | 4.42 |
 | eRah | 25.94 | — | 26.46 |
@@ -210,7 +210,7 @@ grouping](https://rdrr.io/bioc/CAMERA/man/groupFWHM-methods.html) AMDIS
 used `PEAKWIDTH = 16`, `SENSIT = 60`, `RESOLUTION = 0` and
 `PEAKSHAPE = 0`. MSHub used its standalone deconvolution workflow. The
 original CDFs were generated with logconNMF and GCMSprime 0.1.0.9012.
-The disk-backed fit used GCMSprime 0.1.0.9015 and logconNMF 0.1.0.9016
+The disk-backed fit used GCMSprime 0.1.0.9016 and logconNMF 0.1.0.9017
 on those same files.
 
 Each recovered spectrum competes against all 1,000 references, including
@@ -232,7 +232,7 @@ stacked scan-by-ion matrix is at most 550, its number of ion columns.
 
 | Workflow | Area adjusted R² | Median absolute area error, % \[P25, P75\] | Median spectral cosine | Mean ion-support F1 | Median profile cosine |
 |----|---:|---:|---:|---:|---:|
-| GCMSprime | 0.999982 | 0.095 \[0.041, 0.197\] | 0.9999995 | 0.995 | 0.999994 |
+| GCMSprime | 0.999983 | 0.096 \[0.041, 0.197\] | 0.9999995 | 0.995 | 0.999994 |
 | MS-DIAL | 0.870776 | 11.87 \[4.39, 23.22\] | 0.9951595 | 0.913 | 0.996933 |
 | mzmine GC-EI (Wavelet) | 0.961764 | 3.59 \[1.46, 9.56\] | 0.9985995 | 0.875 | — |
 | eRah | 0.853212 | 12.03 \[5.62, 25.70\] | 0.9957392 | 0.794 | 0.001678 |
@@ -247,8 +247,8 @@ cosine was 0.999971 and the median estimated area was 83.3% of the true
 area. Cosine measures agreement in shape independently of amplitude.
 
 Among GCMSprime’s 8,000 matched occurrences, the median absolute peak
-area error was **0.095% \[0.041%, 0.197%\]** and ordinary adjusted R² on
-the log₁₀ scale was **0.999982**. The area panels use ordinary
+area error was **0.096% \[0.041%, 0.197%\]** and ordinary adjusted R² on
+the log₁₀ scale was **0.999983**. The area panels use ordinary
 least-squares regression with pointwise 95% prediction intervals. Square
 axes span 7.5 to 10.5 on both log₁₀ scales. The fits include every
 positive matched pair, including observations outside the displayed
@@ -271,7 +271,7 @@ programs](../reference/figures/simulated-16-spectral-support.png)](https://tomwe
 The first distribution includes all reciprocal library hits. Crosses
 identify hits to references absent from the sample. All cosines use
 their measured values on the logit scale. Of the 8,000 GCMSprime
-spectra, 5,656 scored above 0.999999 and the maximum was 0.9999999913.
+spectra, 5,648 scored above 0.999999 and the maximum was 0.9999999913.
 Exact ion-support matches occupy a separate position at 1, with the
 violin showing the remaining observations. Ion-support F1 compares the
 nonzero ions at or above 0.1% of each spectrum’s own base peak and is
@@ -389,7 +389,7 @@ whole-file hashes also include the CDF export timestamp.
 Of the eight programs tested, GCMSprime obtained the highest
 sensitivity, the fewest false-positive calls and the most accurate peak
 areas. Across its 8,000 true positives, GCMSprime’s median absolute area
-error was **0.095% \[0.041%, 0.197%\]**. AMDIS recovered 7,878 peaks
+error was **0.096% \[0.041%, 0.197%\]**. AMDIS recovered 7,878 peaks
 with an error of 20.74% \[14.34%, 33.82%\] and called 9,122 extra peaks.
 Among the other seven programs, mzmine GC-EI with the Wavelet resolver
 had the lowest median area error, 3.59% \[1.46%, 9.56%\], across its
@@ -725,12 +725,11 @@ benchmarkNMFWindow(2, "MCR-ALS", rank = 8, unimodal = TRUE)$summary
 ```
 
 To use the authors’ SVD or EFA workflow interactively, export the
-observed matrices with
-[`writeMCRProject()`](https://rdrr.io/pkg/NMFbenchmarks/man/writeMCRProject.html)
-and open the generated script in MATLAB. The companion package also
-includes the original flexible PARAFAC2 adapter, the nonnegative CP
-control, supplied PSF starts and scripts for the full comparison.
-GCMSbenchmark accepts all four methods for user-supplied ANDI-MS files.
+observed matrices with `writeMCRProject()` and open the generated script
+in MATLAB. The companion package also includes the original flexible
+PARAFAC2 adapter, the nonnegative CP control, supplied PSF starts and
+scripts for the full comparison. GCMSbenchmark accepts all four methods
+for user-supplied ANDI-MS files.
 [NMFbenchmarks](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks)
 ·
 [GCMSbenchmark](https://github.com/tomwenseleers/GCMSprime/tree/master/GCMSbenchmark)

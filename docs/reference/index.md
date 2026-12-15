@@ -66,6 +66,8 @@
   [`print(`*`<GCMSmatches>`*`)`](https://tomwenseleers.github.io/GCMSprime/reference/librarySearch.md)
   : Identify deconvoluted spectra using retention indices and spectral
   libraries
+- [`librarySearchEvidence()`](https://tomwenseleers.github.io/GCMSprime/reference/librarySearchEvidence.md)
+  : Compare phase-specific and unrestricted spectral library evidence
 - [`libraryIonWeights()`](https://tomwenseleers.github.io/GCMSprime/reference/libraryIonWeights.md)
   : Estimate ion-rarity weights from a spectral library
 - [`identifyCompounds()`](https://tomwenseleers.github.io/GCMSprime/reference/identifyCompounds.md)

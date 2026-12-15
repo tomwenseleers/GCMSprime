@@ -274,13 +274,13 @@ rankings.
 
 | Method               | Search time |
 |:---------------------|------------:|
-| Stein–Scott          |      0.53 s |
-| Cosine               |      0.41 s |
-| Angular              |      0.42 s |
-| Stein–Scott angular  |      0.54 s |
+| Stein–Scott          |      0.41 s |
+| Cosine               |      0.37 s |
+| Angular              |      0.36 s |
+| Stein–Scott angular  |      0.40 s |
 | Hellinger            |      0.42 s |
-| Jensen–Shannon       |      2.05 s |
-| Balanced multinomial |      2.01 s |
+| Jensen–Shannon       |      1.97 s |
+| Balanced multinomial |      1.95 s |
 
 Search times are medians of three runs for all 500 queries, with IDF
 weights and eight OpenMP threads on an Intel Core i9-11950H. They

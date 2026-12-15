@@ -22,7 +22,9 @@ librarySearch(
   ncores = NULL,
   batch_size = 4096L,
   reference_count = c("auto", "query", "library"),
-  ion_weights = NULL
+  ion_weights = NULL,
+  distinct = FALSE,
+  min_shared = 0L
 )
 
 # S3 method for class 'GCMSmatches'
@@ -112,6 +114,18 @@ print(x, ...)
   has one value or one per acquired bin. NULL gives uniform weights.
   libraryIonWeights() estimates reusable inverse-frequency weights.
 
+- distinct:
+
+  Logical. Rank distinct chemicals by their best eligible record. A
+  checksum-valid CAS identifies a chemical. Remaining records use exact
+  names with normalised case and whitespace. Unnamed records remain
+  separate.
+
+- min_shared:
+
+  Minimum number of positive-weight ions detected in both spectra.
+  Applied before ranking in both search modes.
+
 - row.names, optional:
 
   Additional data-frame arguments.
@@ -198,36 +212,36 @@ lib <- readMSP(f)
 q <- matrix(c(500,400,100,0),1,dimnames=list(NULL,c(43,57,71,91)))
 hit <- librarySearch(q,lib,ri=1005,phase="DB5",method="all",ncores=1)
 as.data.frame(hit)
-#>   query library_id              method     distance library_RI library_total
-#> 1     1          1         stein_scott 0.000000e+00       1000           200
-#> 2     1          1              cosine 4.440892e-16       1000           200
-#> 3     1          1           hellinger 0.000000e+00       1000           200
-#> 4     1          1      jensen_shannon 0.000000e+00       1000           200
-#> 5     1          1         multinomial 0.000000e+00       1000           200
-#> 6     1          1             angular 2.107342e-08       1000           200
-#> 7     1          1 stein_scott_angular 0.000000e+00       1000           200
-#>   reference_total reference_count library_mass_coverage query_RI delta_RI rank
-#> 1            1000           query                     1     1005       -5    1
-#> 2            1000           query                     1     1005       -5    1
-#> 3            1000           query                     1     1005       -5    1
-#> 4            1000           query                     1     1005       -5    1
-#> 5            1000           query                     1     1005       -5    1
-#> 6            1000           query                     1     1005       -5    1
-#> 7            1000           query                     1     1005       -5    1
-#>         name  cas inchikey               source source_id  origin ri_phase
-#> 1 compound A <NA>     <NA> file99104f335821.msp      <NA> unknown      DB5
-#> 2 compound A <NA>     <NA> file99104f335821.msp      <NA> unknown      DB5
-#> 3 compound A <NA>     <NA> file99104f335821.msp      <NA> unknown      DB5
-#> 4 compound A <NA>     <NA> file99104f335821.msp      <NA> unknown      DB5
-#> 5 compound A <NA>     <NA> file99104f335821.msp      <NA> unknown      DB5
-#> 6 compound A <NA>     <NA> file99104f335821.msp      <NA> unknown      DB5
-#> 7 compound A <NA>     <NA> file99104f335821.msp      <NA> unknown      DB5
-#>   ri_assumed ri_origin            ri_source query_total compound score
-#> 1      FALSE   unknown file99104f335821.msp        1000        1  1000
-#> 2      FALSE   unknown file99104f335821.msp        1000        1  1000
-#> 3      FALSE   unknown file99104f335821.msp        1000        1  1000
-#> 4      FALSE   unknown file99104f335821.msp        1000        1  1000
-#> 5      FALSE   unknown file99104f335821.msp        1000        1  1000
-#> 6      FALSE   unknown file99104f335821.msp        1000        1  1000
-#> 7      FALSE   unknown file99104f335821.msp        1000        1  1000
+#>   query library_id shared_ions              method     distance library_RI
+#> 1     1          1           3         stein_scott 0.000000e+00       1000
+#> 2     1          1           3              cosine 4.440892e-16       1000
+#> 3     1          1           3           hellinger 0.000000e+00       1000
+#> 4     1          1           3      jensen_shannon 0.000000e+00       1000
+#> 5     1          1           3         multinomial 0.000000e+00       1000
+#> 6     1          1           3             angular 2.107342e-08       1000
+#> 7     1          1           3 stein_scott_angular 0.000000e+00       1000
+#>   library_total reference_total reference_count library_mass_coverage query_RI
+#> 1           200            1000           query                     1     1005
+#> 2           200            1000           query                     1     1005
+#> 3           200            1000           query                     1     1005
+#> 4           200            1000           query                     1     1005
+#> 5           200            1000           query                     1     1005
+#> 6           200            1000           query                     1     1005
+#> 7           200            1000           query                     1     1005
+#>   delta_RI rank       name  cas inchikey               source source_id  origin
+#> 1       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
+#> 2       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
+#> 3       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
+#> 4       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
+#> 5       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
+#> 6       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
+#> 7       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
+#>   ri_phase ri_assumed ri_origin            ri_source query_total compound score
+#> 1      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
+#> 2      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
+#> 3      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
+#> 4      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
+#> 5      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
+#> 6      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
+#> 7      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
 ```

@@ -1,6 +1,6 @@
 "tool","version"
-"GCMSprime","0.1.0.9015"
-"logconNMF","0.1.0.9016"
+"GCMSprime","0.1.0.9016"
+"logconNMF","0.1.0.9017"
 "L0glm","0.2.0.9007"
 "GCMSbenchmark","0.1.4"
 "MS-DIAL","5.5.261105"
@@ -12,9 +12,9 @@
 "MSHub","standalone 59fe5d5d7ad5"
 "GCMSbenchmark (full-range mzmine batch and alignment)","0.1.9"
 "GCMSbenchmark (MS-DIAL alignment scoring)","0.1.10"
-GCMSbenchmark (multisample CAMERA and group scoring),0.1.11
-alsace,1.30.0
-ALS,0.0.7
-NMFbenchmarks,0.1.0
-ptw,1.9-17
+"GCMSbenchmark (multisample CAMERA and group scoring)","0.1.11"
+"alsace","1.30.0"
+"ALS","0.0.7"
+"NMFbenchmarks","0.1.0"
+"ptw","1.9-17"
 "GCMSbenchmark (unimodal alsace and adjacent-window matching)","0.1.13"
