@@ -18,7 +18,7 @@ URL: https://tomwenseleers.github.io/GCMSprime/, https://github.com/tomwenseleer
 BugReports: https://github.com/tomwenseleers/GCMSprime/issues
 Config/testthat/edition: 3
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Remotes: tomwenseleers/L0glm/L0glm, tomwenseleers/logconNMF/logconNMF
 LinkingTo: Rcpp
 SystemRequirements: C++17, OpenMP (optional)
