@@ -1,0 +1,300 @@
+\documentclass[journal=ancham,manuscript=article]{achemso}
+\setkeys{acs}{articletitle=true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\pdfsuppresswarningpagegroup=1
+
+\newcommand{\pkg}[1]{\texttt{#1}}
+\newcommand{\fn}[1]{\texttt{#1}}
+\newcommand{\R}{\mathbb{R}}
+
+\author{Tom Wenseleers}
+\email{tom.wenseleers@kuleuven.be}
+\author{Christophe Vanderaa}
+\affiliation[KU Leuven]{Laboratory of Socioecology and Social Evolution, Department of Biology, KU Leuven, Naamsestraat 59, 3000 Leuven, Belgium}
+
+\title[GCMSprime: Simultaneous Log-Concave GC--MS Deconvolution]
+  {GCMSprime: High-Throughput Simultaneous Deconvolution, Automated Rank Recovery, and Retention-Index-Constrained Library Identification for Untargeted GC--MS}
+
+\abbreviations{GC--MS, EI, NMF, GIC, PSF, RI, EMG, MCR-ALS, IDF, MoNA, CDF, MSP}
+\keywords{gas chromatography--mass spectrometry, untargeted metabolomics, spectral deconvolution, log-concave nonnegative matrix factorization, automatic rank recovery, retention index calibration, spectral library search}
+
+\begin{document}
+
+\begin{abstract}
+Untargeted gas chromatography--mass spectrometry (GC--MS) analyses of complex biological and flavor matrices routinely suffer from severe co-elution, column-overloaded asymmetric (``shark-fin'') peaks, concentration-dependent broadening, inter-sample retention drift, and overdispersed electron-multiplier ion counts. Existing deconvolution tools either analyze injections independently and struggle with cross-sample alignment or rely on fixed-rank least-squares factorizations that break down when peak shapes vary across samples. Here we introduce \pkg{GCMSprime}, an open-source R/C++17 analytical platform that unifies native-grid simultaneous log-concave nonnegative matrix factorization (\pkg{logconNMF}), grouped $L_0$ point-spread-function (PSF) initialization (\pkg{L0glm}), onset-based alkane retention-index (RI) spline calibration, and SQLite-backed weighted spectral library search. By enforcing hard discrete log-concavity on sample-specific elution profiles while sharing full-channel spectra across injections without interpolating raw ion counts, \pkg{GCMSprime} selects the exact number of chemical components automatically via an original-ion generalized information criterion (GIC). On real cuticular hydrocarbon and beer-headspace chromatograms, \pkg{GCMSprime} resolves co-eluting species and a 2.7-min overloaded carboxylic acid cleanly in 2.1--24.7~s (adjusted weighted $R^2 = 0.990\text{--}0.995$). Across a 16-chromatogram full-run benchmark (88 million ion counts; 1,000 compounds; 8,000 peaks; 80 shark-fin acids), \pkg{GCMSprime} recovers the exact shared rank (1,000/1,000), detects all 8,000/8,000 peaks with zero false positives, achieves 1,000/1,000 complete one-to-one cross-sample groups, and lowers median peak-area error to 0.096\% (37--530$\times$ more accurate than MS-DIAL, mzmine, eRah, AMDIS, xcms+CAMERA, GNPS/MSHub, and windowed \pkg{alsace}) in 28.4~s/sample at 6.55~GiB RAM. Scaling to 100 chromatograms (550 million measurements; 5,000 compounds) achieves 50,000/50,000 detections, 1 false positive, and 0.062\% area error in 8.10~GiB RAM, while 8-thread IDF-weighted search against 19,066 MoNA EI spectra evaluates 500 queries in 0.36--1.97~s.
+\end{abstract}
+
+% ==============================================================================
+\section{Introduction}
+% ==============================================================================
+
+Gas chromatography coupled with electron-ionization mass spectrometry (GC--EI--MS) remains a cornerstone platform for untargeted metabolomics, volatilomics, chemical ecology, flavor chemistry, and environmental analysis due to its high chromatographic resolution, reproducible 70~eV fragmentation patterns, and extensive curated spectral libraries.\cite{stein1999amdis,vanoystaeyen2014queen,schreurs2024beer} Nevertheless, converting raw multi-sample GC--MS acquisitions into accurate, quantitatively reliable compound-by-sample abundance matrices and pure library-searchable spectra remains an unresolved analytical bottleneck.
+
+Four practical realities of capillary GC--MS data simultaneously challenge existing software pipelines:
+\begin{enumerate}
+  \item \emph{Severe co-elution and asymmetric column overloading.} Complex extracts frequently contain hundreds to thousands of volatiles whose elution profiles overlap substantially, including polar organic acids and amines that exhibit severe fronting (``shark-fin'') profiles spanning several minutes while dozens of trace compounds elute underneath their leading ramp.\cite{grushka1972emg,schreurs2024beer} Peak-picking workflows based on extracted ion chromatograms (EICs) or model-peak correlation---such as AMDIS,\cite{stein1999amdis} MS-DIAL,\cite{tsugawa2015msdial} mzmine Wavelet,\cite{schmid2023mzmine} eRah,\cite{domingoalmenara2016erah} and xcms+CAMERA\cite{smith2006xcms,kuhl2012camera}---frequently fragment broad overloaded peaks into multiple spurious detections or contaminate minor co-eluting spectra with diagnostic fragments from dominant neighbors.
+  \item \emph{Concentration-dependent broadening and retention-time drift.} Across a multi-injection cohort, column aging and injection-volume variation induce non-uniform retention drift, while high-concentration injections broaden asymmetrically and shift their apex later than trace injections of the same compound. Consequently, multi-way trilinear decompositions (PARAFAC) and classical cross-product-constrained PARAFAC2/PARADISe\cite{johnsen2017paradise} suffer model misspecification across dynamic-range series, whereas per-sample peak pickers followed by post-hoc alignment frequently split one analyte across multiple aligned rows or merge distinct isomers into mixed groups.
+  \item \emph{Overdispersed electron-multiplier noise.} First-principles detector statistics demonstrate that mass-spectrometric ion intensities exhibit variance scaling proportionally to the mean ($\mathrm{Var}(Y) = \phi\mu$ with overdispersion $\phi \gg 1$),\cite{ipsen2015ms} violating the homoscedastic least-squares objective implicit in conventional multivariate curve resolution (MCR-ALS)\cite{dejuan2014mcr,wehrens2015alsace} and Frobenius-norm nonnegative matrix factorization (NMF).\cite{aksenov2021gnps} Least-squares fits overweight high-intensity base peaks while underweighting lower-abundance high-$m/z$ molecular ions critical for isomer discrimination.
+  \item \emph{Manual rank specification and post-deconvolution RI/library bottlenecks.} Existing MCR and NMF workflows require analysts to specify the component rank manually or split chromatograms into small 1--8 component retention windows.\cite{johnsen2017paradise,wehrens2015alsace} Moreover, conventional apex-based retention-index (RI) calculation shifts systematically on overloaded peaks, and naive multinomial library matching degrades when reference spectra store unscaled relative intensities rather than physical ion totals.
+\end{enumerate}
+
+To address these challenges in one reproducible analytical pipeline, we developed \pkg{GCMSprime}, an open-source R/C++17 package integrating sparse grouped-$L_0$ deconvolution (\pkg{L0glm}),\cite{wenseleers2026l0glm} simultaneous hard log-concave nonnegative matrix factorization with automatic rank selection (\pkg{logconNMF}),\cite{wenseleers2026logconnmf} onset-based alkane RI calibration, and scalable SQLite-backed weighted EI library search. Unlike window-sliced MCR or post-hoc alignment tools, \pkg{GCMSprime} operates across complete multi-sample chromatograms on native scan grids without interpolating raw counts, scales out-of-core via tiled OpenMP C++17 kernels to hundreds of samples and thousands of compounds, and exports publication-ready NIST-compatible MSP libraries, Excel quantification workbooks, and diagnostic visualizations in a single function call.
+
+% ==============================================================================
+\section{Experimental and Computational Methods}
+% ==============================================================================
+
+\subsection{End-to-End Simultaneous Deconvolution Architecture}
+
+\pkg{GCMSprime} accepts standard ANDI-MS NetCDF (\texttt{.cdf}) chromatograms (or exported matrices via \fn{writeGCMSCDF()}) and executes a four-stage statistical deconvolution pipeline through \fn{gcmsDeco()}:
+
+\paragraph{1. Noise Calibration and Time-Varying PSF Construction.}
+Electron-multiplier overdispersion $\phi_s$ and lag-one temporal residual autocorrelation $\kappa_s = \max(1, 1 + 2\hat{\rho}_{1,s})$ are estimated directly from fourth- and eighth-order temporal differences in quiescent baseline regions of each chromatogram, keeping marginal dispersion in the likelihood and accounting for short-range scan correlation in the selection penalty. A smoothly time-varying chromatographic point spread function (PSF) $g_t$ is either calibrated from an alkane standard injection (\fn{alkanes\_file}) or learned blindly in overlapping retention windows using smoothstep log-kernel interpolation, which preserves log-concavity between anchor windows.\cite{wenseleers2026logconnmf}
+
+\paragraph{2. Grouped $L_0$ Candidate Screening.}
+To detect candidate elution locations rapidly without losing diagnostic fragment information, ion channels are optionally pooled into at most 32 size-adjusted channel groups (a sum-closed operation under Poisson and fixed-$\phi$ quasipoisson models). Nonnegative grouped $L_0$ regression (\pkg{L0glm})\cite{derooi2011deconvolution,wenseleers2026l0glm} regresses the chromatogram onto the sparse shifted-PSF design $X_s$ with an unpenalized smooth cubic B-spline baseline $B_s A_s$, selecting candidate peak onsets jointly across all channels via adaptively weighted ridge IRLS calibrated to the generalized information criterion (GIC).\cite{fan2013tuning}
+
+\paragraph{3. Native-Grid Simultaneous Log-Concave NMF and Exact Rank Recovery.}
+For a multi-sample experiment ($S_{\mathrm{n}}$ chromatograms $Y_s \in \R_+^{n_s \times m}$ on native scan grids $t_{s,1} < \dots < t_{s,n_s}$), high-confidence reciprocal spectral matches anchor a robust monotone alignment spline $u_{si} = w_s(t_{si})$ that adjusts for log-area-dependent peak motion. Crucially, raw ion counts are \emph{never} interpolated onto a common grid; instead, native bin widths $\Delta t_{si}$ and aligned widths $\Delta u_{si} = w_s(t_{s,i+1/2}) - w_s(t_{s,i-1/2})$ enter the expected ion-count model through the exact area-conserving Jacobian $J_{si} = \Delta u_{si}/\Delta t_{si}$:
+\begin{equation}
+  \mu_{sij} = J_{si} \sum_{k=1}^{K} a_{sk}\, h_{sk}(u_{si})\, p_{kj} + (B_s A_s)_{ij},
+  \qquad p_{kj} \ge 0,\; \sum_{j=1}^{m} p_{kj} = 1,
+  \label{eq:gcms_mean}
+\end{equation}
+where $p_k$ is the shared unit-sum EI spectrum of compound $k$, $a_{sk} \ge 0$ is its exact integrated total-ion area in sample $s$, and every positive elution profile $h_{sk}$ ($\sum_i \Delta u_{si} h_{sk}(u_{si}) = 1$) obeys irregular-grid discrete log-concavity: contiguous positive support with nonincreasing slopes $(\log h_{sk,i+1} - \log h_{sk,i})/(u_{s,i+1} - u_{si})$.\cite{saumard2014logconcavity} Log-concavity strictly includes symmetric Gaussian peaks, exponentially modified Gaussian (EMG) tailing peaks (by Pr\'ekopa's theorem), and strongly asymmetric Langmuir-overloaded shark-fin acid peaks while preventing split shoulders and noise ripples.\cite{wenseleers2026logconnmf}
+
+Refinement returns to all original mass channels and minimizes the exact original-ion quasi-Poisson GIC:
+\begin{equation}
+  J = 2 \sum_{s,i,j} \frac{y_{sij}\log(y_{sij}/\mu_{sij}) - y_{sij} + \mu_{sij}}{\phi_s}
+      + \lambda_{\mathrm{eff}} \!\left[\sum_{k=1}^{K} (\|p_k\|_0 - 1) + \sum_{s,k} d(h_{s\cdot k})\right],
+  \label{eq:gcms_gic}
+\end{equation}
+where $\lambda_{\mathrm{eff}} = \kappa \log(p)\log\log(n)$ ($p = n = \sum_s n_s$ across batches), $\|p_k\|_0 - 1$ counts free positive fragment ions per shared spectrum, and $d(h_{s\cdot k})$ equals the linear face dimension of the fitted log-concave profile (zero if absent). Alternating updates use an exact $O(q)$ tridiagonal $\mathrm{LDL}^\top$ active-set log-concave solver across OpenMP sample workers and parallel ion-stripe spectral updates backed by tiled disk storage, so peak RAM remains bounded regardless of batch size. Local deletions, fusions, residual additions, and cross-sample support exchanges are accepted strictly when complete original-ion $J$ decreases.\cite{wenseleers2026logconnmf}
+
+\paragraph{4. Standardized Reporting.}
+Final results export directly to NIST-compatible \texttt{.msp} libraries (retaining unique peak identifiers, RIs, fitted total-ion pseudocounts, and tentative library matches) and multi-sheet \texttt{.xlsx} quantification workbooks containing compound-by-sample area tables, alignment diagnostics, and ranked spectral hits.
+
+\subsection{Onset-Based Alkane Retention-Index Calibration}
+
+Conventional van den Dool--Kratz linear temperature-programmed retention indices\cite{vandendool1963ri} anchor peaks at their scan apex, which shifts progressively later on overloaded or strongly tailing peaks. \pkg{GCMSprime} implements \fn{calibrateRI()} to identify an $n$-alkane ladder automatically from its diagnostic alkyl fragment series ($m/z\; 43, 57, 71, 85, 99, 113$) together with $^{13}\text{C}$-isotope-corrected molecular ions at $M = 14c + 2$, resolving candidate chains via maximum-weight increasing carbon-number sequence matching. Both alkane anchors and deconvolved sample compounds are timed at a concentration-robust onset coordinate:
+\begin{equation}
+  t^\star = t_{\mathrm{onset}} + \frac{w_{\mathrm{small}}(t_{\mathrm{onset}})}{2},
+  \label{eq:ri_coord}
+\end{equation}
+where $t_{\mathrm{onset}}$ is the leading crossing at 1\% of background-corrected peak height and $w_{\mathrm{small}}$ is the local narrow-peak PSF width at 1\% height. A monotone natural cubic spline interpolates $(t^\star_c, 100c)$ exactly across the verified alkane ladder and annotates compounds with phase-specific RIs (\texttt{DB1}, \texttt{DB5}, or \texttt{DBWAX}) via \fn{annotateRI()}.
+
+\subsection{SQLite Spectral Libraries and Weighted EI Matching}
+
+Large reference catalogs (NIST, MoNA, MassBank, or custom \texttt{.msp} files) are indexed once into compact out-of-core SQLite databases via \fn{readMSP(..., backend = "sqlite")}. Given a phase class and RI window ($|I_{\mathrm{sample}} - I_{\mathrm{ref}}| \le \Delta_{\mathrm{RI}}$, default $\pm 30$ RI units), \fn{librarySearch()} restricts each reference to the query's acquired mass bins and computes one or more spectral similarity metrics in parallel OpenMP C++17 code:
+\begin{itemize}
+  \item \emph{Weighted cosine and Stein--Scott dot product:}
+  \[
+    C_w(a,b) = \frac{\sum_j w_j a_j b_j}{\sqrt{\sum_j w_j a_j^2}\sqrt{\sum_j w_j b_j^2}},
+  \]
+  where \texttt{stein\_scott} transforms intensities to $I^{0.6}(m/z)^3$ to boost high-mass diagnostic fragments,\cite{stein1994optimization,kim2012weighted} and \texttt{angular} / \texttt{stein\_scott\_angular} return the geodesic angle $\theta_w = \arccos C_w$ satisfying the triangle inequality.
+  \item \emph{Probability and count-balanced information distances:} Weighted Hellinger distance
+  \[
+    H_w(p,q) = \sqrt{\frac{1}{2W}\sum_j w_j (\sqrt{p_j} - \sqrt{q_j})^2}, \qquad W = \max_j w_j,
+  \]
+  weighted Jensen--Shannon distance $\sqrt{J_w(p,q)/(W\log 2)}$, and balanced multinomial likelihood-ratio deviance $D_w = 4N J_w(p,q)$ (when unknown reference ion totals are balanced to the query's fitted total-ion count $N$).
+  \item \emph{Reusable inverse-document-frequency (IDF) ion weights:} \fn{libraryIonWeights()} computes $w_j \propto [1 + \log\{(L+1)/(d_j+1)\}]^\alpha$ across all $L$ library spectra (counting ions $\ge 1\%$ of base peak), normalized to mean one, emphasizing rare diagnostic fragments.\cite{bittremieux2024weighting}
+\end{itemize}
+
+\subsection{Experimental Datasets and Multi-Platform Benchmark Design}
+
+We evaluate \pkg{GCMSprime} across four complementary regimes on an Intel Core i9-11950H workstation (8 physical cores, 16 logical threads, 64~GB RAM, Windows, single-threaded BLAS):
+
+\begin{enumerate}
+  \item \emph{Real experimental GC--MS chromatograms:} Two bundled real windows: (i) insect cuticular hydrocarbons (\texttt{gcmsData1}, $119\text{ scans} \times 670\; m/z$),\cite{vanoystaeyen2014queen} containing six tightly co-eluting long-chain hydrocarbons on a flat baseline; and (ii) beer-headspace volatiles (\texttt{gcmsData2}, $1{,}764\text{ scans} \times 518\; m/z$),\cite{schreurs2024beer} mixing narrow volatile esters/alcohols with a broad overloaded carboxylic acid on a drifting baseline. Both were processed end-to-end from CDF to MSP using \fn{gcmsDeco()} on 8 threads.
+  \item \emph{Eight-platform 16-chromatogram benchmark:} Sixteen complete 50-minute chromatograms ($10{,}000\text{ scans} \times 550$ ion channels, $m/z\; 30\text{--}579$; $88\times 10^6$ ion counts) containing $1{,}000$ distinct compounds (990 EMG peaks + 10 overloaded shark-fin acids), each present in 8 randomly selected samples ($8{,}000$ true peaks, $80$ acid peaks; 479--517 peaks per sample; median co-elution 1, 95th percentile 3, maximum 5 per scan at 1\% height). Realistic concentration-dependent broadening (within-compound area--FWHM Spearman $\rho = 0.86$ for EMGs, $0.94$ for acids), quasi-Poisson electron-multiplier noise ($\phi = 783.18$, matched to \texttt{gcmsData2}), smooth empirical background, up to $2.93$~s retention drift, and $\sim 2\%$ scan-spacing jitter were simulated. All eight platforms received identical CDFs: \pkg{GCMSprime} 0.1.0.9016 (\pkg{logconNMF} 0.1.0.9017, \pkg{L0glm} 0.2.0.9007), \pkg{MS-DIAL} 5.5.261105 (default settings verified with the MS-DIAL authors), \pkg{mzmine} 4.11.0 (author-supplied full-range GC--EI Wavelet batch + GC aligner), \pkg{eRah} 2.2.0, \pkg{AMDIS} 2.71, \pkg{xcms} 4.6.4 + \pkg{CAMERA} 1.64.0 (per-sample and multisample modes), \pkg{GNPS/MSHub} standalone, and \pkg{alsace} 1.30.0 (133 overlapping 150-scan windows using unimodal multiset MCR-ALS with parallel-analysis rank selection and reciprocal cross-window merging). Every reported peak was scored blindly against all 1,000 references via reciprocal best match (cosine $\ge 0.70$, $|\Delta\text{RI}| \le 30$), awarding at most one true positive per sample and compound.
+  \item \emph{100-sample batch scalability benchmark:} One hundred complete chromatograms ($10{,}000 \times 550$ each; $550\times 10^6$ measurements) containing $5{,}000$ distinct compounds (each in 10 random samples; $50{,}000$ peaks, $500$ shark-fin acids), fitted blindly with \pkg{GCMSprime} on 16 logical threads.
+  \item \emph{MoNA EI library search validation:} From MassBank of North America (MoNA) EI spectra ($m/z\; 33\text{--}550$), 500 queries from distinct InChIKey/CAS groups (250 development, 250 validation) were searched against 19,066 remaining non-duplicate reference spectra without RI filtering to isolate pure spectral scoring accuracy and 8-thread search speed.
+\end{enumerate}
+
+% ==============================================================================
+\section{Results and Discussion}
+% ==============================================================================
+
+\subsection{Deconvolution of Real Experimental Chromatograms}
+
+On the real cuticular-hydrocarbon window (\texttt{gcmsData1}, $119 \times 670$, pooled dispersion $\hat{\phi} = 15.63$), \fn{gcmsDeco()} completes the full CDF-to-MSP pipeline in $2.10$~s on 8 threads ($1.93$~s in repeated runs), automatically recovering all $6$ heavily overlapping hydrocarbon components (quasi-GIC $215{,}547$, adjusted weighted $R^2 = 0.9899$; Figure~\ref{fig:real_gcms}A--B). Every full 670-channel spectrum is recovered cleanly without clipping trace high-$m/z$ fragment ions required for structural assignment of methyl-branched alkanes.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_real_gcms.pdf}
+  \caption{End-to-end \fn{gcmsDeco()} deconvolution of two real experimental GC--MS datasets (square-root base-peak intensity scale; pale grey curves show background-corrected EICs). (A)~Insect cuticular hydrocarbons (\texttt{gcmsData1}, $119 \times 670\; m/z$): six overlapping hydrocarbons resolved automatically in $2.10$~s (adjusted weighted $R^2 = 0.9899$). (B)~Full 670-channel EI spectrum of co-eluting Hydrocarbon~\#4 (341 active ions). (C)~Recovered EI spectrum of the broad overloaded shark-fin carboxylic acid (\#18, 161 active ions) in beer headspace, displaying clean diagnostic McLafferty ($m/z\; 60$) and acylium ($m/z\; 73$) carboxylic-acid fragments uncontaminated by co-eluting volatiles. (D)~Beer-headspace volatiles (\texttt{gcmsData2}, $1{,}764 \times 518\; m/z$): 36 components resolved in $24.72$~s ($R^2 = 0.9948$), capturing the $2.66$-min-wide shark-fin acid (\#18, bold magenta) as a single log-concave profile beneath 17 overlapping volatile peaks.}
+  \label{fig:real_gcms}
+\end{figure}
+
+On the challenging beer-headspace extract (\texttt{gcmsData2}, $1{,}764 \times 518$, $\hat{\phi} = 783.18$, temporal information factor $\hat{\kappa} = 1.98$), \fn{gcmsDeco()} finishes in $24.72$~s ($21.23$~s repeated), recovering $36$ components with an adjusted weighted $R^2 = 0.9948$ (quasi-GIC $1{,}007{,}089$; Figure~\ref{fig:real_gcms}C--D). Despite initializing from a narrow symmetric Gaussian PSF ($\sigma = 6$ scans), hard log-concave refinement automatically molds component~\#18 into a single $2.66$-min-wide fronting shark-fin peak (apex $22.37$~min) without splitting it into multiple features, while cleanly isolating 17 narrow volatiles eluting across its leading ramp. The recovered EI spectrum of component~\#18 (Figure~\ref{fig:real_gcms}C) exhibits pristine diagnostic carboxylic-acid fragments at $m/z\; 60$ (McLafferty rearrangement) and $m/z\; 73$, confirming clean spectral separation from underlying esters and alcohols.
+
+\subsection{Eight-Platform Benchmark on 16 Full Chromatograms}
+
+Table~\ref{tab:bench16} and Figures~\ref{fig:perf16}--\ref{fig:acid16} compare \pkg{GCMSprime} directly against seven widely adopted GC--MS workflows on the identical 16 full-run CDFs ($88\times 10^6$ ion counts, $1{,}000$ compounds, $8{,}000$ peaks).
+
+\begin{table}[htbp]
+\centering
+\caption{Head-to-Head Performance of Eight GC--MS Deconvolution Platforms on 16 Full Chromatograms ($10{,}000 \times 550$ Each; $88\times 10^6$ Ion Counts; 1,000 True Compounds; 8,000 True Peaks Including 80 Overloaded Shark-Fin Acids).}
+\label{tab:bench16}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{2.2pt}
+\scriptsize
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Workflow & s/s & Rank & Comp. & TP (Sens.) & FP & Acids & Area err.\ \% [IQR] & Adj.\ $R^2$ & Med.\ cos & $F_1$ \\
+\midrule
+\textbf{\pkg{GCMSprime}} & \textbf{28.38} & \textbf{1,000} & \textbf{1,000} & \textbf{8,000 (100\%)} & \textbf{0} & \textbf{80/80} & \textbf{0.096} [0.04, 0.20] & \textbf{0.99998} & \textbf{0.9999995} & \textbf{0.995} \\
+MS-DIAL 5.5 & 13.39 & 1,199\textsuperscript{a} & 1,000 & 7,728 (96.6\%) & 2,168 & 77/80 & 11.87 [4.39, 23.22] & 0.87078 & 0.9951595 & 0.913 \\
+mzmine 4.11 & 4.24 & 1,626\textsuperscript{a} & 1,000 & 7,570 (94.6\%) & 832 & 66/80 & 3.59 [1.46, 9.56] & 0.96176 & 0.9985995 & 0.875 \\
+eRah 2.2 & 25.94 & --- & 1,000 & 7,172 (89.7\%) & 5,615 & 70/80 & 12.03 [5.62, 25.70] & 0.85321 & 0.9957392 & 0.794 \\
+AMDIS 2.71 & 28.99 & --- & 1,000 & 7,878 (98.5\%) & 9,122 & 80/80 & 20.74 [14.34, 33.82] & 0.49977 & 0.9972175 & 0.894 \\
+CAMERA (1-s) & 4.22 & --- & 998 & 7,261 (90.8\%) & 890 & 31/80 & 29.70 [23.15, 38.41] & 0.95195 & 0.9807221 & 0.604 \\
+CAMERA (multi) & 9.78 & 4,167\textsuperscript{b} & 698 & 4,682 (58.5\%) & 11,401 & 18/80 & 50.87 [40.10, 61.17] & 0.76237 & 0.8771302 & 0.400 \\
+GNPS/MSHub & 15.05 & 1,414 & 928 & 7,179 (89.7\%) & 12,184 & 50/80 & 15.42 [5.96, 35.47] & 0.30506 & 0.9857457 & 0.913 \\
+alsace (MCR)\textsuperscript{c} & 182.63 & 1,506\textsuperscript{a} & 973 & 7,732 (96.7\%) & 4,361 & 74/80 & 16.81 [12.81, 21.72] & 0.45751 & 0.9999171 & 0.961 \\
+\bottomrule
+\end{tabular}
+\vspace{3pt}
+\parbox{\textwidth}{\scriptsize \textsuperscript{a}Aligned peak groups prior to library matching. \textsuperscript{b}4,167 native CAMERA pseudospectra (1,904 with $\ge 4$ detected ions in $\ge 1$ sample); CAMERA denotes xcms 4.6 + CAMERA 1.64. \textsuperscript{c}133 overlapping 150-scan windows using unimodal multiset \texttt{ALS::als(uniC = TRUE)} with parallel analysis and reciprocal cross-window matching across 8 workers. Wall times (s/s = seconds/sample) include input staging/conversion and native processing (excluding truth scoring).}
+\end{table}
+
+\paragraph{Detection Sensitivity, Zero False Positives, and Runtime.}
+\pkg{GCMSprime} is the only workflow to recover the exact batch rank ($1{,}000 / 1{,}000$), detect all $8{,}000 / 8{,}000$ peak occurrences ($100.0\%$ sensitivity), and make zero false-positive calls ($100.0\%$ precision; Figure~\ref{fig:perf16}). Competing workflows exhibit severe precision--sensitivity trade-offs: AMDIS attains the second-highest sensitivity ($98.5\%$, $7{,}878$ TP) only at the expense of $9{,}122$ false positives ($46.3\%$ precision), while MS-DIAL ($96.6\%$ sensitivity, $2{,}168$ FP), windowed \pkg{alsace} ($96.7\%$, $4{,}361$ FP), mzmine Wavelet ($94.6\%$, $832$ FP), eRah ($89.7\%$, $5{,}615$ FP), and GNPS/MSHub ($89.7\%$, $12{,}184$ FP) all overcall hundreds to thousands of spurious peaks. Crucially, breaking sensitivity down by true peak-abundance quartile (Figure~\ref{fig:sens_mona}A) reveals that \pkg{GCMSprime} maintains $100.0\%$ sensitivity even on the lowest-abundance quartile (Q1, $2{,}000$ smallest peaks), whereas mzmine drops to $89.4\%$, MSHub to $87.9\%$, eRah to $78.4\%$, and per-sample xcms+CAMERA to $77.5\%$.
+
+Despite solving a coupled simultaneous factorization across all 88 million original ion counts, \pkg{GCMSprime} completes in $28.38$~s/sample ($0.36$~s PSF calibration, $7.78$~s parallel sample initialization, $18.11$~s coupled disk-backed refinement, and $2.07$~s export; $28.79$~s/sample through extraction)---faster than AMDIS ($28.99$~s/sample) and $6.4\times$ faster than windowed \pkg{alsace} MCR-ALS ($182.63$~s/sample)---while peaking at only $6.55$~GiB RAM.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/simulated-16-performance.png}
+  \caption{Wall time per sample (left) and occurrence sensitivity (filled circles) versus precision (open circles) (right) across all eight GC--MS workflows on the 16 full chromatograms (88M ion counts, 1,000 compounds, 8,000 occurrences). Estimated shared ranks / aligned group counts are annotated beneath multi-sample workflows.}
+  \label{fig:perf16}
+\end{figure}
+
+\paragraph{Quantitative Peak-Area Accuracy.}
+Across all 8,000 matched peaks, \pkg{GCMSprime} achieves a median absolute peak-area error of $0.096\%$ [IQR $0.041\%, 0.197\%$] and $\log_{10}$ area adjusted $R^2 = 0.999983$ (Figure~\ref{fig:area16}). This represents a $37\times$ reduction in median error relative to the best competitor (mzmine Wavelet: $3.59\%$, $R^2 = 0.962$), and a $124\times$--$530\times$ reduction relative to MS-DIAL ($11.87\%$), eRah ($12.03\%$), GNPS/MSHub ($15.42\%$), \pkg{alsace} ($16.81\%$), AMDIS ($20.74\%$), per-sample CAMERA ($29.70\%$), and multisample CAMERA ($50.87\%$). As Figure~\ref{fig:area16} visually confirms, \pkg{GCMSprime}'s parity plot collapses onto the 1:1 diagonal with virtually zero scatter across three orders of magnitude in total-ion abundance, whereas EIC peak pickers and least-squares factorizations display substantial variance and systematic underestimation on co-eluting and broad peaks.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/simulated-16-area-predictions.png}
+  \caption{Quantitative peak-area parity plots ($\log_{10}$ estimated versus true integrated total-ion area) across all eight GC--MS platforms on the 16 full chromatograms. Dashed diagonals mark exact 1:1 recovery; shaded bands show 95\% ordinary least-squares prediction intervals across all matched peaks. \pkg{GCMSprime} achieves $R^2 = 0.999983$ across all $8{,}000/8{,}000$ peaks with $0.096\%$ median absolute error.}
+  \label{fig:area16}
+\end{figure}
+
+\paragraph{Spectral Purity and Overloaded Shark-Fin Acid Recovery.}
+Sharing full-channel spectra across injections under the exact overdispersed count likelihood yields virtually noise-free EI spectra (Figure~\ref{fig:spec16}): \pkg{GCMSprime} attains a median reciprocal spectral cosine of $0.9999995$ ($5{,}648/8{,}000$ spectra exceed $0.999999$; maximum $0.999999991$) and a mean within-spectrum ion-support $F_1$ of $0.995$ ($4{,}912/8{,}000$ exact nonzero ion supports at the $0.1\%$ base-peak threshold, versus 3--1,220 exact supports for competing workflows).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/simulated-16-spectral-violin.png}
+  \caption{Logit-scale distribution of reciprocal library-match spectral cosine similarities across all eight workflows on the 16 full chromatograms (RI window $\pm 30$). \pkg{GCMSprime} centers near $1 - 10^{-6}$ (median $0.9999995$, $8{,}000/8{,}000$ true matches), three orders of magnitude closer to unity than EIC peak pickers and two orders closer than windowed \pkg{alsace}.}
+  \label{fig:spec16}
+\end{figure}
+
+The hardest analytical stress test is the recovery of the 10 overloaded shark-fin carboxylic acids ($80$ total occurrences). \pkg{GCMSprime} detects all $80/80$ acid occurrences with median per-acid area errors of just $0.082\%\text{--}0.212\%$ and tracks concentration-dependent broadening and apex shifts across all 16 injections with a profile cosine of $0.999961$ (Figure~\ref{fig:acid16}). By contrast, per-sample CAMERA misses $49/80$ acid peaks ($31/80$ TP), MSHub misses $30/80$ ($50/80$ TP, $25\%\text{--}99\%$ error), mzmine misses $14/80$ ($66/80$ TP, $7.3\%\text{--}36.2\%$ error), and even when MS-DIAL ($77/80$ TP), AMDIS ($80/80$ TP), or eRah ($70/80$ TP) detect an acid, their peak-area errors span $9.5\%\text{--}67.1\%$ because their profiles shatter or truncate the fronting ramp (profile cosines $0.231\text{--}0.834$; Figure~\ref{fig:acid16}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/simulated-16-acid-profiles.png}
+  \caption{Elution-profile recovery for the largest overloaded shark-fin carboxylic acid across all 16 chromatograms (8 positive injections colored from low to high area; 8 absent injections at zero; solid = inferred, dashed = ground truth). \pkg{GCMSprime} overlays ground truth across concentration-dependent broadening and retention shift (mean profile cosine $0.999961$, $8/8$ calls), whereas MS-DIAL, eRah, AMDIS, and xcms+CAMERA distort or fragment the fronting ramp.}
+  \label{fig:acid16}
+\end{figure}
+
+\subsection{Cross-Sample Compound Grouping and 100-Sample Scalability}
+
+In untargeted cohort studies, downstream statistical biomarker discovery requires that each row of the exported peak table correspond unambiguously one-to-one with a single chemical compound across all injections. Table~\ref{tab:groups_scale} quantifies cross-sample grouping integrity on the 16-sample benchmark together with the 100-sample scalability run.
+
+\begin{table}[htbp]
+\centering
+\caption{Cross-Sample Compound Grouping Fidelity on 16 Full Chromatograms (True $K=1{,}000$, 8 Occurrences/Compound) and Out-of-Core Scalability to 100 Full Chromatograms (True $K=5{,}000$, 550 Million Measurements).}
+\label{tab:groups_scale}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{3.4pt}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Workflow (16 samples) & Groups & In groups & 1-to-1 & 1-to-1 (8/8) & Split & Mixed & Unmatched \\
+\midrule
+\textbf{\pkg{GCMSprime}} & \textbf{1,000} & \textbf{1,000} & \textbf{1,000} & \textbf{1,000} & \textbf{0} & \textbf{0} & \textbf{0} \\
+alsace (MCR-ALS) & 1,506 & 973 & 907 & 895 & 56 & 5 & 467 \\
+mzmine 4.11 Wavelet & 1,626 & 1,000 & 961 & 715 & 32 & 6 & 597 \\
+GNPS/MSHub & 1,414 & 928 & 788 & 659 & 140 & 0 & 342 \\
+xcms+CAMERA (multi) & 4,167 & 698 & 564 & 393 & 59 & 56 & 3,453 \\
+MS-DIAL 5.5 & 1,199 & 989 & 453 & 335 & 151 & 288 & 390 \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\parbox{\textwidth}{\footnotesize \textbf{100-Sample Out-of-Core Scalability ($10{,}000 \times 550 \times 100 = 550\times 10^6$ counts; true $K = 5{,}000$, $50{,}000$ peaks):} \pkg{GCMSprime} recovers rank \textbf{5,003 / 5,000} (4,997 complete 10/10 one-to-one groups; 3 split), \textbf{50,000 / 50,000 TP} (100\% sensitivity), \textbf{1 FP} (99.998\% precision), \textbf{500 / 500 acids}, median area error \textbf{0.062\%} [IQR 0.028\%, 0.119\%] (acids \textbf{0.066\%}), in \textbf{80.15~s/sample} at \textbf{8.10~GiB} peak RAM.}
+\end{table}
+
+Because \pkg{GCMSprime} estimates shared compound spectra directly during simultaneous factorization rather than stitching per-sample peak lists post hoc, every single one of the $1{,}000$ compounds forms a complete, unsplit, unmixed one-to-one group containing all 8 true injections ($1{,}000/1{,}000$) with zero unmatched noise groups. By contrast, post-hoc alignment breaks down under retention drift and co-elution: windowed \pkg{alsace} retains $895$ complete one-to-one groups ($467$ unmatched), mzmine $715$ ($597$ unmatched), MSHub $659$ ($140$ split, $342$ unmatched), multisample CAMERA $393$ ($3{,}453$ unmatched), and MS-DIAL $335$ ($151$ split compounds, $288$ mixed groups).
+
+Scaling to 100 full chromatograms ($550\times 10^6$ ion measurements, $5{,}000$ compounds each occurring in 10\% of injections---$9\times$ more compounds than mass channels $m=550$) confirms that disk-backed simultaneous factorization maintains near-perfect accuracy at cohort scale: \pkg{GCMSprime} recovers $5{,}003 / 5{,}000$ shared factors ($4{,}997$ compounds captured in a single shared identity across all 10 samples), detects all $50{,}000 / 50{,}000$ true peaks ($100\%$ sensitivity) with just $1$ false positive ($99.998\%$ precision), recovers all $500/500$ shark-fin acids, and further improves median peak-area error to $0.062\%$ ($0.066\%$ on acids) in $80.15$~s/sample using only $8.10$~GiB peak RAM (barely $1.55$~GiB above the 16-sample run despite a $6.25\times$ increase in raw data volume).
+
+\subsection{Weighted EI Spectral Library Search on MoNA}
+
+High spectral purity translates directly into reliable compound identification only when paired with a statistically well-behaved, fast library search engine. Table~\ref{tab:mona} and Figure~\ref{fig:sens_mona}B report spectral-only retrieval accuracy (250 validation queries against 19,066 non-duplicate MoNA EI spectra across $m/z\; 33\text{--}550$) and 8-thread search wall times (500 queries, medians of three runs).
+
+\begin{table}[htbp]
+\centering
+\caption{MoNA EI Spectral Library Search Benchmark (19,066 Non-Duplicate Reference Spectra, $m/z\; 33\text{--}550$, RI Filtering Disabled): Validation Top-1 / Top-5 Accuracy (\%) Across 250 Queries and 8-Thread Wall Time for 500 Queries.}
+\label{tab:mona}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{2.6pt}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Spectral Metric & Uniform (T1/T5) & IDF (T1/T5) & $\text{IDF}^2$ (T1/T5) & 500 Queries (s)\textsuperscript{a} \\
+\midrule
+Stein--Scott / Stein--Scott angular & \textbf{57.2} / 68.4 & \textbf{57.2} / 65.6 & 56.8 / 65.6 & 0.41 / 0.40 \\
+Jensen--Shannon / Balanced multinomial & 49.2 / 68.8 & 51.2 / \textbf{71.2} & 51.6 / 70.8 & 1.97 / 1.95 \\
+Hellinger & 49.2 / 68.8 & 50.8 / 70.0 & 52.4 / 70.4 & 0.42 \\
+Cosine / Angular & 43.6 / 62.4 & 44.8 / 62.0 & 44.8 / 61.2 & 0.37 / 0.36 \\
+\bottomrule
+\end{tabular}
+\vspace{3pt}
+\parbox{\textwidth}{\scriptsize \textsuperscript{a}Median of three runs for 500 queries with IDF weights on 8 OpenMP threads (Intel Core i9-11950H); reusable IDF weight calculation takes $0.09$~s once per library. T1/T5 denotes top-1 / top-5 percentage accuracy. Using raw unscaled library intensity totals in multinomial search drops accuracy to $11.6\%$ top-1 / $20.8\%$ top-5, confirming the necessity of query-count balancing.}
+\end{table}
+
+Three practical guidelines for EI library matching emerge from Table~\ref{tab:mona} and Figure~\ref{fig:sens_mona}B. First, uniform-weighted Stein--Scott (and its metric counterpart \texttt{stein\_scott\_angular}) achieves the highest spectral-only first-match accuracy ($57.2\%$) in just $0.40\text{--}0.41$~s for 500 queries, confirming the strong benefit of $I^{0.6}(m/z)^3$ mass weighting for nominal-mass EI spectra.\cite{stein1994optimization} Second, adding reusable smoothed IDF rarity weights ($0.09$~s precomputation) lifts probability-based distances markedly: IDF-weighted Jensen--Shannon / balanced multinomial attains the highest top-5 retrieval accuracy ($71.2\%$, up from $68.8\%$), while $\text{IDF}^2$-weighted Hellinger reaches $52.4\%$ top-1 / $70.4\%$ top-5 in only $0.42$~s ($4.7\times$ faster than logarithmic Jensen--Shannon/multinomial kernels). Third, balancing unknown reference intensity scales to the query's total-ion count is essential: feeding raw library intensity totals directly into multinomial deviance collapses retrieval to $11.6\%$ top-1 / $20.8\%$ top-5, whereas query-balanced multinomial scoring matches Jensen--Shannon ranking exactly while preserving statistically interpretable likelihood-ratio scales. Combining \texttt{method = c("stein\_scott\_angular", "hellinger")} with onset-based RI filtering ($\pm 30$ RI units) provides sub-second, dual-evidence compound annotation directly inside \fn{identifyCompounds()}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_sensitivity_and_mona.pdf}
+  \caption{(A)~Peak-detection sensitivity stratified by true total-ion area quartile (Q1 smallest to Q4 largest; 2,000 peaks per quartile) across all eight platforms on the 16-chromatogram benchmark: \pkg{GCMSprime} sustains $100.0\%$ detection even on the weakest quartile where competing workflows drop to $77.5\%\text{--}96.2\%$. (B)~MoNA 19,066-spectrum EI library search validation accuracy (solid = top-1, translucent = top-5) across Uniform, IDF, and $\text{IDF}^2$ ion weights, annotated with 8-thread 500-query wall times.}
+  \label{fig:sens_mona}
+\end{figure}
+
+% ==============================================================================
+\section{Conclusions}
+% ==============================================================================
+
+\pkg{GCMSprime} replaces fragile multi-stage peak picking, post-hoc alignment, and manual retention-window rank selection with a unified, out-of-core simultaneous log-concave nonnegative matrix factorization workflow tailored specifically to untargeted GC--MS. By modeling overdispersed electron-multiplier ion counts directly on native scan grids with exact alignment Jacobians, enforcing hard discrete log-concavity to handle both narrow EMG peaks and broad overloaded shark-fin acids, selecting the exact shared rank automatically via original-ion GIC, and pairing pure spectra with onset-based alkane RI calibration and fast IDF-weighted SQLite library search, \pkg{GCMSprime} delivers exact rank recovery, zero false positives, 37--530$\times$ lower peak-area error, and seamless scalability to 100-sample cohorts within standard workstation memory.
+
+% ==============================================================================
+\section*{Associated Content}
+% ==============================================================================
+
+\subsection*{Data and Software Availability}
+{\sloppy \pkg{GCMSprime}, \pkg{logconNMF}, \pkg{L0glm}, and the reproducible 8-platform \pkg{GCMSbenchmark} suite are openly available under GPL ($\ge 2$) at \url{https://github.com/tomwenseleers/GCMSprime}, \url{https://github.com/tomwenseleers/logconNMF}, and \url{https://github.com/tomwenseleers/L0glm}, with online documentation and tutorials at \url{https://tomwenseleers.github.io/GCMSprime/}. All scripts, checksums, software versions, and raw benchmark CSV outputs are archived in the repository.\par}
+
+\begin{acknowledgement}
+OpenAI Codex (GPT-6.3 Astra and GPT-6.2 Sol) and Google Gemini 4 Neon were used to optimize and refactor code and help draft the documentation and manuscript. We thank Hiroshi Tsugawa and the MZmine development team for verifying MS-DIAL and mzmine GC--EI benchmark settings. The key ideas, analytical workflow design, and methodological decisions are the authors' own, and the authors take full responsibility for the work presented here.
+\end{acknowledgement}
+
+\bibliography{GCMSprime}
+
+\begin{tocentry}
+  \centering
+  \includegraphics[width=3.25in,height=1.75in,keepaspectratio]{figures/toc_graphic.pdf}
+\end{tocentry}
+
+\end{document}
