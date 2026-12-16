@@ -1,3 +1,13 @@
+# GCMSprime 0.1.0.9017
+
+- Require the updated L0glm and logconNMF for reproducible single-sample
+  deconvolution and correct alignment when grouping leaves only one
+  informative ion channel. Check both retention-time anchor pairs in the
+  two-sample regression test.
+- Repeat the full 16-chromatogram benchmark under Windows R 4.5.0 and 4.6.2.
+  The benchmark article reports rank, peak recovery, original-ion GIC,
+  area accuracy and wall time for each run.
+
 # GCMSprime 0.1.0.9016
 
 - Search both the selected RI phase and the complete library with `librarySearchEvidence()`. `librarySearch()` can require shared ions and rank distinct chemicals. Both version-one SQLite index-table spellings are recognised.

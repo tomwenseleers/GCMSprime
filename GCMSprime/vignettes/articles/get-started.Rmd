@@ -12,7 +12,7 @@ On Windows, install the following in order.
 
 1. Install [R for Windows from CRAN](https://cran.r-project.org/bin/windows/base/).
 2. Install the open-source [RStudio Desktop for Windows](https://docs.posit.co/ide/user/download.html).
-3. Install the [Rtools version listed for your version of R](https://cran.r-project.org/bin/windows/Rtools/) in its default location. Rtools provides the C++ compiler used by the GitHub packages below. If RStudio is open, restart it.
+3. For R 4.5 or 4.6, install [Rtools45](https://cran.r-project.org/bin/windows/Rtools/rtools45/rtools.html) in its default location. Restart RStudio so it can find the C++ compiler. For other R versions consult the [CRAN toolchain list](https://cran.r-project.org/bin/windows/Rtools/).
 
 In the RStudio **Console**, run the following once. The same R commands install the packages on macOS or Linux with the R build tools available.
 

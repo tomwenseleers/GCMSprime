@@ -9,9 +9,9 @@ chromatogram keeps its own scan times, calibration and background.
 
 On 16 full simulated chromatograms, the blind fit recovered **1,000 of
 1,000 compounds** and **8,000 of 8,000 peaks**, with **zero false
-positives**. Reading, fitting and exporting the batch took **28.38
+positives**. Reading, fitting and exporting the batch took **26.79
 seconds per sample** on a 64 GB laptop with 16 logical processors, with
-a peak working set of **6.55 GiB**.
+a peak working set of **7.17 GiB**.
 
 ## Set up and fit an experiment
 
@@ -171,7 +171,7 @@ denotes an unreported estimate.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
 |----|---:|---:|---:|---:|---:|---:|---:|---:|
-| GCMSprime | 28.38 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.096 \[0.041, 0.197\] |
+| GCMSprime | 26.79 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 \[0.041, 0.197\] |
 | MS-DIAL | 13.39 | 1,199 (aligned groups) | 1,000 (989 aligned) | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 \[4.39, 23.22\] |
 | mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 \[1.46, 9.56\] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
@@ -240,7 +240,10 @@ to eight parallel sample initialisations. The benchmark enabled local
 rank search with
 `batch = list(workers = 8L, coupling = list(penalty_search = TRUE))`.
 The blind fit used the observed data throughout. Its final original-ion
-GIC was **32,610,483**.
+GIC was **32,610,787.50**.
+
+[Compare rank, GIC, area accuracy and run time under R 4.5.0 and
+4.6.2](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#r-versions).
 
 [Stage
 times](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv)
@@ -249,7 +252,7 @@ memory](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/ins
 
 The fitted peaks followed the concentration-dependent broadening in both
 peak classes. Across all 8,000 occurrences the median profile cosine was
-**0.999994**, the median absolute peak area error was **0.096% \[0.041%,
+**0.999994**, the median absolute peak area error was **0.095% \[0.041%,
 0.197%\]** and the adjusted R² for log₁₀ peak area was **0.999983**.
 
 To compare whole elution profiles, we chose the EMG compound and the
@@ -272,12 +275,12 @@ code](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html).
 
 ### Convergence behaviour
 
-On the 16 chromatograms the blind fit showed smooth, monotonic descent
-in the original-ion GIC over eight sweeps. Its final GIC differed by
-only **0.19%** from that of a second fit started at the true elution
-profiles and compound identities and run for the same eight sweeps. Both
-fits estimated spectra, areas, elution profiles and background from the
-observed counts.
+In a separate run on the same 16 chromatograms, the blind fit showed
+smooth, monotonic descent in the original-ion GIC over eight sweeps. Its
+final GIC differed by only **0.19%** from that of a second fit started
+at the true elution profiles and compound identities and run for the
+same eight sweeps. Both fits estimated spectra, areas, elution profiles
+and background from the observed counts.
 
 [![Original-ion GIC over eight sweeps of the blind fit on 16 full
 chromatograms](../reference/figures/full-benchmark-gic-gap.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/full-benchmark-gic-gap.png)

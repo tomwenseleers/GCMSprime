@@ -145,6 +145,10 @@ original-channel completion and MSP export.
 | `gcmsData1` | 119 | 670 | 6 | 2.10 | 215,547 | 0.98987 |
 | `gcmsData2` | 1,764 | 518 | 36 | 24.72 | 1,007,089 | 0.99482 |
 
+With these settings, Windows R 4.5.0 and 4.6.2 returned the same peak
+areas and spectra for both examples using either one or eight threads.
+In particular, both retained all 36 fitted components in `gcmsData2`.
+
 Weighted R² uses weights `1/pmax(fitted_mean, 0.1)` and a separate
 weighted mean for each mass channel. Its adjustment is conditional on
 the fitted profiles, using the positive spectral and background

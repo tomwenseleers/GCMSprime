@@ -68,6 +68,10 @@ test_that("coupled and independent sample series finish with a zero Gram budget"
   expect_equal(coef(fallback), coef(reference), tolerance = 1e-8)
   expect_equal(fallback$areas, reference$areas, tolerance = 1e-8)
   expect_equal(GIC(fallback), GIC(reference), tolerance = 1e-8)
+  expect_identical(dim(fallback$areas), c(2L, 2L))
+  anchors <- fallback$coupled$alignment$anchors[[2L]]
+  expect_identical(unname(anchors$sample), 1:2)
+  expect_identical(unname(anchors$reference), 1:2)
   expect_true(all(is.finite(fallback$areas)))
   expect_equal(fallback$parallel, list(ncores = 2L, workers = 1L, threads = 2L))
   expect_equal(fallback$coupled$parallel, list(ncores = 2L, workers = 1L, threads = 2L))

@@ -228,20 +228,20 @@ as.data.frame(hit)
 #> 5           200            1000           query                     1     1005
 #> 6           200            1000           query                     1     1005
 #> 7           200            1000           query                     1     1005
-#>   delta_RI rank       name  cas inchikey               source source_id  origin
-#> 1       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
-#> 2       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
-#> 3       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
-#> 4       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
-#> 5       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
-#> 6       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
-#> 7       -5    1 compound A <NA>     <NA> file6b384ee570f8.msp      <NA> unknown
-#>   ri_phase ri_assumed ri_origin            ri_source query_total compound score
-#> 1      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
-#> 2      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
-#> 3      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
-#> 4      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
-#> 5      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
-#> 6      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
-#> 7      DB5      FALSE   unknown file6b384ee570f8.msp        1000        1  1000
+#>   delta_RI rank       name  cas inchikey              source source_id  origin
+#> 1       -5    1 compound A <NA>     <NA> file5a849a75a98.msp      <NA> unknown
+#> 2       -5    1 compound A <NA>     <NA> file5a849a75a98.msp      <NA> unknown
+#> 3       -5    1 compound A <NA>     <NA> file5a849a75a98.msp      <NA> unknown
+#> 4       -5    1 compound A <NA>     <NA> file5a849a75a98.msp      <NA> unknown
+#> 5       -5    1 compound A <NA>     <NA> file5a849a75a98.msp      <NA> unknown
+#> 6       -5    1 compound A <NA>     <NA> file5a849a75a98.msp      <NA> unknown
+#> 7       -5    1 compound A <NA>     <NA> file5a849a75a98.msp      <NA> unknown
+#>   ri_phase ri_assumed ri_origin           ri_source query_total compound score
+#> 1      DB5      FALSE   unknown file5a849a75a98.msp        1000        1  1000
+#> 2      DB5      FALSE   unknown file5a849a75a98.msp        1000        1  1000
+#> 3      DB5      FALSE   unknown file5a849a75a98.msp        1000        1  1000
+#> 4      DB5      FALSE   unknown file5a849a75a98.msp        1000        1  1000
+#> 5      DB5      FALSE   unknown file5a849a75a98.msp        1000        1  1000
+#> 6      DB5      FALSE   unknown file5a849a75a98.msp        1000        1  1000
+#> 7      DB5      FALSE   unknown file5a849a75a98.msp        1000        1  1000
 ```

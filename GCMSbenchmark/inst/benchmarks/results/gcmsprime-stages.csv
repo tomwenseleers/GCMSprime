@@ -1,7 +1,8 @@
 "stage","seconds_per_sample"
-"independent_standard",0.358125
-"clustering",0
-"initial",7.778125
-"coupled",18.105625
-"exports",2.06875
-"total",28.310625
+"independent_standard",0.2925
+"clustering",0.0
+"initial",7.413125
+"coupled",16.99125
+"exports",2.028125
+"other",0.063125
+"total",26.788125

@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9016</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9017</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,9 +96,9 @@ calibration and background.</p>
 <p>On 16 full simulated chromatograms, the blind fit recovered
 <strong>1,000 of 1,000 compounds</strong> and <strong>8,000 of 8,000
 peaks</strong>, with <strong>zero false positives</strong>. Reading,
-fitting and exporting the batch took <strong>28.38 seconds per
+fitting and exporting the batch took <strong>26.79 seconds per
 sample</strong> on a 64 GB laptop with 16 logical processors, with a
-peak working set of <strong>6.55 GiB</strong>.</p>
+peak working set of <strong>7.17 GiB</strong>.</p>
 <p><span id="organize-and-fit-an-experiment"></span></p>
 <div class="section level2">
 <h2 id="set-up-and-fit-an-experiment">Set up and fit an experiment<a class="anchor" aria-label="anchor" href="#set-up-and-fit-an-experiment"></a>
@@ -272,14 +272,14 @@ denotes an unreported estimate.</p>
 <tbody>
 <tr class="odd">
 <td>GCMSprime</td>
-<td align="right">28.38</td>
+<td align="right">26.79</td>
 <td align="right"><strong>1,000 (exact)</strong></td>
 <td align="right">1,000</td>
 <td align="right">8,000 (100%)</td>
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">80 / 80</td>
-<td align="right">0.096 [0.041, 0.197]</td>
+<td align="right">0.095 [0.041, 0.197]</td>
 </tr>
 <tr class="even">
 <td>MS-DIAL</td>
@@ -501,14 +501,16 @@ allowed up to eight parallel sample initialisations. The benchmark
 enabled local rank search with
 <code>batch = list(workers = 8L, coupling = list(penalty_search = TRUE))</code>.
 The blind fit used the observed data throughout. Its final original-ion
-GIC was <strong>32,610,483</strong>.</p>
+GIC was <strong>32,610,787.50</strong>.</p>
+<p><a href="benchmarks.html#r-versions">Compare rank, GIC, area accuracy
+and run time under R 4.5.0 and 4.6.2</a>.</p>
 <p><a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv" class="external-link">Stage
 times</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/run-order.csv" class="external-link">Timing
 and peak memory</a></p>
 <p>The fitted peaks followed the concentration-dependent broadening in
 both peak classes. Across all 8,000 occurrences the median profile
 cosine was <strong>0.999994</strong>, the median absolute peak area
-error was <strong>0.096% [0.041%, 0.197%]</strong> and the adjusted R²
+error was <strong>0.095% [0.041%, 0.197%]</strong> and the adjusted R²
 for log₁₀ peak area was <strong>0.999983</strong>.</p>
 <p>To compare whole elution profiles, we chose the EMG compound and the
 acid with the largest total simulated area in their respective classes
@@ -528,11 +530,11 @@ comparison and reproduction code</a>.</p>
 <div class="section level3">
 <h3 id="convergence-behaviour">Convergence behaviour<a class="anchor" aria-label="anchor" href="#convergence-behaviour"></a>
 </h3>
-<p>On the 16 chromatograms the blind fit showed smooth, monotonic
-descent in the original-ion GIC over eight sweeps. Its final GIC
-differed by only <strong>0.19%</strong> from that of a second fit
-started at the true elution profiles and compound identities and run for
-the same eight sweeps. Both fits estimated spectra, areas, elution
+<p>In a separate run on the same 16 chromatograms, the blind fit showed
+smooth, monotonic descent in the original-ion GIC over eight sweeps. Its
+final GIC differed by only <strong>0.19%</strong> from that of a second
+fit started at the true elution profiles and compound identities and run
+for the same eight sweeps. Both fits estimated spectra, areas, elution
 profiles and background from the observed counts.</p>
 <p><a href="../reference/figures/full-benchmark-gic-gap.png"><img src="../reference/figures/full-benchmark-gic-gap.png" alt="Original-ion GIC over eight sweeps of the blind fit on 16 full chromatograms"></a></p>
 <p>The curve joins 29 recorded updates. Several can occur within a sweep

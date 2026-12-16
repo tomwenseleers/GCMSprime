@@ -44,6 +44,11 @@ peak-area and spectral recovery across eight programs.
 
 ## Installation
 
+On Windows, install
+[Rtools45](https://cran.r-project.org/bin/windows/Rtools/rtools45/rtools.html)
+before building from GitHub with R 4.5 or 4.6. Restart RStudio after
+installing Rtools.
+
 ``` r
 
 install.packages("remotes")
@@ -181,8 +186,8 @@ retention drift and about 2% variation in scan spacing.
 called all 8,000 peaks with zero false positives**, including all 80
 acid peaks. Each fitted identity matched the same compound in all eight
 injections in which it occurred. On a 64 GB Windows laptop with eight
-physical cores and 16 logical processors, the fit took **28.38 seconds
-per sample** for the 88 million ion measurements and peaked at **6.55
+physical cores and 16 logical processors, the fit took **26.79 seconds
+per sample** for the 88 million ion measurements and peaked at **7.17
 GiB** of sampled process-tree working memory.
 
 GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
@@ -193,7 +198,7 @@ denotes an unreported estimate.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
 |----|---:|---:|---:|---:|---:|---:|---:|---:|
-| GCMSprime | 28.38 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.096 \[0.041, 0.197\] |
+| GCMSprime | 26.79 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 \[0.041, 0.197\] |
 | MS-DIAL | 13.39 | 1,199 (aligned groups) | 1,000 (989 aligned) | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 \[4.39, 23.22\] |
 | mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 \[1.46, 9.56\] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
@@ -202,6 +207,11 @@ denotes an unreported estimate.
 | xcms + CAMERA (multisample) | 9.78 | 4,167 (1,904 with calls) | 698 | 4,682 (58.5%) | 11,401 | 3,318 | 18 / 80 | 50.87 \[40.10, 61.17\] |
 | MSHub | 15.05 | 1,414 | 928 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 | 15.42 \[5.96, 35.47\] |
 | alsace (unimodal windowed MCR-ALS) | 182.63 | 1,506 (aligned groups) | 973 | 7,732 (96.7%) | 4,361 | 268 | 74 / 80 | 16.81 \[12.81, 21.72\] |
+
+We obtained the same rank and the same 8,000 peak assignments under
+Windows R 4.5.0 and 4.6.2. The table uses the R 4.5.0 run. The repeat
+under R 4.6.2 took **27.32 seconds per sample**. [Compare both
+runs](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-r-versions.csv).
 
 Ron Wehrens and colleagues’ **alsace** fits multiset multivariate curve
 resolution by alternating least squares (MCR-ALS). We fitted a shared
@@ -252,7 +262,7 @@ summary](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/in
 compounds](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv)
 
 Among GCMSprime’s 8,000 matched occurrences, the median absolute peak
-area error was **0.096% \[0.041%, 0.197%\]** and ordinary adjusted R² on
+area error was **0.095% \[0.041%, 0.197%\]** and ordinary adjusted R² on
 the log₁₀ scale was **0.999983**.
 
 [![Time per sample, sensitivity and precision for all eight
@@ -287,12 +297,12 @@ code](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html).
 
 ### Convergence behaviour
 
-On the 16 chromatograms the blind fit showed smooth, monotonic descent
-in the original-ion GIC over eight sweeps. Its final GIC differed by
-only **0.19%** from that of a second fit started at the true elution
-profiles and compound identities and run for the same eight sweeps. Both
-fits estimated spectra, areas, elution profiles and background from the
-observed counts.
+In a separate run on the same 16 chromatograms, the blind fit showed
+smooth, monotonic descent in the original-ion GIC over eight sweeps. Its
+final GIC differed by only **0.19%** from that of a second fit started
+at the true elution profiles and compound identities and run for the
+same eight sweeps. Both fits estimated spectra, areas, elution profiles
+and background from the observed counts.
 
 [![Original-ion GIC over eight sweeps of the blind fit on 16 full
 chromatograms](reference/figures/full-benchmark-gic-gap.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/full-benchmark-gic-gap.png)
@@ -307,7 +317,7 @@ values](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/ins
 Of the eight programs tested, GCMSprime obtained the highest
 sensitivity, the fewest false-positive calls and the most accurate peak
 areas. Across its 8,000 true positives, GCMSprime’s median absolute area
-error was **0.096% \[0.041%, 0.197%\]**. AMDIS recovered 7,878 peaks
+error was **0.095% \[0.041%, 0.197%\]**. AMDIS recovered 7,878 peaks
 with an error of 20.74% \[14.34%, 33.82%\] and called 9,122 extra peaks.
 Among the other seven programs, mzmine GC-EI with the Wavelet resolver
 had the lowest median area error, 3.59% \[1.46%, 9.56%\], across its
@@ -491,7 +501,7 @@ published, we would appreciate a citation to the package:
 
 Wenseleers T, Vanderaa C (2026). *GCMSprime: Scalable and Automated
 GC–MS Deconvolution, Quantification, and Spectral Library Search in R*.
-R package version 0.1.0.9016,
+R package version 0.1.0.9017,
 <https://tomwenseleers.github.io/GCMSprime/>.
 
 The [Authors and Citation

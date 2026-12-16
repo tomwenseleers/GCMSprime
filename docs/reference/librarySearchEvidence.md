@@ -79,11 +79,11 @@ librarySearchEvidence(x, readMSP(f), ri = 1001, method = "cosine")$spectral$matc
 #> 1             175           query                     1     1001       NA    1
 #> 2             175           query                     1     1001       -1    2
 #>   name  cas inchikey               source source_id  origin ri_phase ri_assumed
-#> 1    B <NA>     <NA> file6b3857ef12de.msp      <NA> unknown     <NA>      FALSE
-#> 2    A <NA>     <NA> file6b3857ef12de.msp      <NA> unknown      DB5      FALSE
+#> 1    B <NA>     <NA> file5a845ff07be5.msp      <NA> unknown     <NA>      FALSE
+#> 2    A <NA>     <NA> file5a845ff07be5.msp      <NA> unknown      DB5      FALSE
 #>   ri_origin            ri_source query_total compound score
 #> 1      <NA>                 <NA>         175        1  1000
-#> 2   unknown file6b3857ef12de.msp         175        1   968
+#> 2   unknown file5a845ff07be5.msp         175        1   968
 #>              ri_status
 #> 1 missing_reference_ri
 #> 2           compatible
