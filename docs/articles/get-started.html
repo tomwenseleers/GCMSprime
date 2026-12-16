@@ -95,27 +95,55 @@ below fits the batch once and searches each shared spectrum once.</p>
 <div class="section level2">
 <h2 id="install-r-rstudio-and-gcmsprime">Install R, RStudio and GCMSprime<a class="anchor" aria-label="anchor" href="#install-r-rstudio-and-gcmsprime"></a>
 </h2>
-<p>On Windows, install the following in order.</p>
+<div class="section level3">
+<h3 id="windows-x64-with-r-4-5-or-4-6">Windows x64 with R 4.5 or 4.6<a class="anchor" aria-label="anchor" href="#windows-x64-with-r-4-5-or-4-6"></a>
+</h3>
 <ol style="list-style-type: decimal">
 <li>Install <a href="https://cran.r-project.org/bin/windows/base/" class="external-link">R for
-Windows from CRAN</a>.</li>
-<li>Install the open-source <a href="https://docs.posit.co/ide/user/download.html" class="external-link">RStudio Desktop for
-Windows</a>.</li>
-<li>For R 4.5 or 4.6, install <a href="https://cran.r-project.org/bin/windows/Rtools/rtools45/rtools.html" class="external-link">Rtools45</a>
-in its default location. Restart RStudio so it can find the C++
-compiler. For other R versions consult the <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">CRAN toolchain
-list</a>.</li>
+Windows</a> if needed.</li>
+<li>Install <a href="https://docs.posit.co/ide/user/download.html" class="external-link">RStudio Desktop</a>
+if you would like to use it.</li>
+<li>Start a fresh R session and paste the block below into the
+<strong>Console</strong>. <strong>No Rtools required.</strong>
+</li>
 </ol>
-<p>In the RStudio <strong>Console</strong>, run the following once. The
-same R commands install the packages on macOS or Linux with the R build
-tools available.</p>
+<p>R selects the matching Windows binaries for L0glm, logconNMF and
+GCMSprime. The command also installs the packages used below to read CDF
+files, export spreadsheets and search spectral libraries.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L0glm"</span>, <span class="st">"logconNMF"</span>, <span class="st">"GCMSprime"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>,</span>
+<span>    <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>, <span class="st">"jsonlite"</span><span class="op">)</span>,</span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://tomwenseleers.github.io/L0glm"</span>,</span>
+<span>            <span class="st">"https://tomwenseleers.github.io/logconNMF"</span>,</span>
+<span>            <span class="st">"https://tomwenseleers.github.io/GCMSprime"</span>,</span>
+<span>            <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"win.binary"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span></code></pre></div>
+<p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code>.</p>
+<p>If you already have the dependencies, you can also download GCMSprime
+0.1.0.9017 for manual installation. Choose the ZIP that matches your R
+version.</p>
+<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9017.zip" class="external-link">R
+4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9017.zip" class="external-link">R
+4.6.x ZIP</a></p>
+</div>
+<div class="section level3">
+<h3 id="building-from-source">Building from source<a class="anchor" aria-label="anchor" href="#building-from-source"></a>
+</h3>
+<p>Use this option on macOS or Linux with the R build tools installed,
+or to compile the development version on Windows. Windows source builds
+require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a>
+(Rtools45 for R 4.5 and 4.6).</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remotes"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>, <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>, <span class="st">"jsonlite"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"tomwenseleers/L0glm/L0glm"</span>,</span>
 <span>  <span class="st">"tomwenseleers/logconNMF/logconNMF"</span>,</span>
 <span>  <span class="st">"tomwenseleers/GCMSprime/GCMSprime"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="prepare-a-reference-library">Prepare a reference library<a class="anchor" aria-label="anchor" href="#prepare-a-reference-library"></a>
@@ -138,7 +166,7 @@ double-click the Agilent <code>.L</code> library folder or the Shimadzu
 </ol>
 <p>From the R working directory containing <code>library.msp</code>,
 import it once. SQLite is convenient for a full NIST library.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
 <span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readMSP.html">readMSP</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend <span class="op">=</span> <span class="st">"sqlite"</span>, db_file <span class="op">=</span> <span class="st">"library.sqlite"</span><span class="op">)</span></span></code></pre></div>
 <p>In a later session, run <code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code> and
@@ -157,7 +185,7 @@ working directory. Put any alkane standards in the reserved
 <span>  <span class="va">sample02.cdf</span></span>
 <span>  <span class="va">standards</span><span class="op">/</span></span>
 <span>    <span class="va">alkanes.cdf</span></span></code></pre>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"chromatograms"</span>, output_dir <span class="op">=</span> <span class="st">"results"</span><span class="op">)</span></span></code></pre></div>
 <p>GCMSprime orders samples by acquisition time and uses the nearest
 standard if several were run. If the CDFs lack acquisition dates, supply
@@ -180,7 +208,7 @@ corresponding phases. GCMSprime calibrates each sample against its
 standard, then takes the median RI across occurrences of each compound.
 The search returns up to five reference spectra within ±30 RI units on
 that phase.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">phase</span> <span class="op">&lt;-</span> <span class="st">"DB5"</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotateRI.html">annotateRI</a></span><span class="op">(</span><span class="va">fit</span>, phase <span class="op">=</span> <span class="va">phase</span><span class="op">)</span></span>
 <span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="va">lib</span>,</span>
@@ -188,14 +216,14 @@ that phase.</p>
 <span>  phase <span class="op">=</span> <span class="va">phase</span>, ri_tolerance <span class="op">=</span> <span class="fl">30</span>, n_matches <span class="op">=</span> <span class="fl">5L</span><span class="op">)</span></span></code></pre></div>
 <p>If you have no alkane standard or the library lacks RIs for your
 column, use this spectral-only search instead.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="va">lib</span>, ri_tolerance <span class="op">=</span> <span class="cn">Inf</span>, n_matches <span class="op">=</span> <span class="fl">5L</span><span class="op">)</span></span></code></pre></div>
 <p>Save the ranked candidates alongside the area table. The
 <code>compound</code> column identifies the fitted compound,
 <code>rank</code> orders its candidate matches, and
 <code>delta_RI</code> gives the library RI minus the measured RI when
 both are available.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span>, <span class="st">"results/library_matches.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

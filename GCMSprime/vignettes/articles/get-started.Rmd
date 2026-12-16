@@ -8,13 +8,36 @@ output: rmarkdown::html_document
 
 ## Install R, RStudio and GCMSprime
 
-On Windows, install the following in order.
+### Windows x64 with R 4.5 or 4.6
 
-1. Install [R for Windows from CRAN](https://cran.r-project.org/bin/windows/base/).
-2. Install the open-source [RStudio Desktop for Windows](https://docs.posit.co/ide/user/download.html).
-3. For R 4.5 or 4.6, install [Rtools45](https://cran.r-project.org/bin/windows/Rtools/rtools45/rtools.html) in its default location. Restart RStudio so it can find the C++ compiler. For other R versions consult the [CRAN toolchain list](https://cran.r-project.org/bin/windows/Rtools/).
+1. Install [R for Windows](https://cran.r-project.org/bin/windows/base/) if needed.
+2. Install [RStudio Desktop](https://docs.posit.co/ide/user/download.html) if you would like to use it.
+3. Start a fresh R session and paste the block below into the **Console**. **No Rtools required.**
 
-In the RStudio **Console**, run the following once. The same R commands install the packages on macOS or Linux with the R build tools available.
+R selects the matching Windows binaries for L0glm, logconNMF and GCMSprime. The command also installs the packages used below to read CDF files, export spreadsheets and search spectral libraries.
+
+```r
+install.packages(
+  c("L0glm", "logconNMF", "GCMSprime", "ncdf4", "openxlsx",
+    "DBI", "RSQLite", "jsonlite"),
+  repos = c("https://tomwenseleers.github.io/L0glm",
+            "https://tomwenseleers.github.io/logconNMF",
+            "https://tomwenseleers.github.io/GCMSprime",
+            "https://cloud.r-project.org"),
+  type = "win.binary"
+)
+library(GCMSprime)
+```
+
+In later sessions, just run `library(GCMSprime)`.
+
+If you already have the dependencies, you can also download GCMSprime 0.1.0.9017 for manual installation. Choose the ZIP that matches your R version.
+
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9017.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9017.zip)
+
+### Building from source
+
+Use this option on macOS or Linux with the R build tools installed, or to compile the development version on Windows. Windows source builds require [Rtools](https://cran.r-project.org/bin/windows/Rtools/) (Rtools45 for R 4.5 and 4.6).
 
 ```r
 install.packages(c("remotes", "ncdf4", "openxlsx", "DBI", "RSQLite", "jsonlite"))

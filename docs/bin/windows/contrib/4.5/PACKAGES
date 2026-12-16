@@ -1,0 +1,11 @@
+Package: GCMSprime
+Version: 0.1.0.9017
+Depends: R (>= 4.1.0)
+Imports: Rcpp, fastcluster, parallel, logconNMF (>= 0.1.0.9018), L0glm
+        (>= 0.2.0.9008), Matrix, methods, stats, graphics, grDevices,
+        utils
+LinkingTo: Rcpp
+Suggests: testthat (>= 3.0.0), knitr, rmarkdown, pkgdown, mgcv, ncdf4,
+        openxlsx, DBI, RSQLite, jsonlite
+License: GPL (>= 2)
+Archs: x64
