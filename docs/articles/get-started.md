@@ -97,20 +97,33 @@ In a later session, run
 
 ## Fit a batch of chromatograms
 
-Export each sample as an ANDI-MS (`.cdf`) file. Put at least two sample
-files under `chromatograms/` in the same working directory. Put any
-alkane standards in the reserved `standards/` subdirectory.
-
-``` text
-chromatograms/
-  sample01.cdf
-  sample02.cdf
-  standards/
-    alkanes.cdf
-```
+Run this command in the R console to see your current working directory.
 
 ``` r
+getwd()
+```
 
+Open the folder shown by `getwd()` in File Explorer (Windows) or Finder (macOS). Create a folder named `chromatograms` inside it. Export at least two samples as ANDI-MS (`.cdf`) files and put them directly in `chromatograms`. Keep your own filenames. If you have alkane standards, create a `standards` folder inside `chromatograms` and put the standard files there.
+
+**The list below shows an example folder structure. Do not copy it into R.**
+
+- **chromatograms**
+    - sample01.cdf
+    - sample02.cdf
+    - **standards** (optional)
+        - alkanes.cdf
+
+Back in the R console, check that R can see your sample files.
+
+``` r
+list.files("chromatograms")
+```
+
+If you see `character(0)`, check that `getwd()` points to the folder containing `chromatograms` and that the sample files are inside `chromatograms`.
+
+Once your sample filenames appear, run the following command. Keep the quotation marks around `"chromatograms"` so R treats it as a folder name.
+
+``` r
 fit <- gcmsDeco("chromatograms", output_dir = "results")
 ```
 

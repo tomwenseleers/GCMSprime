@@ -138,7 +138,7 @@ require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external
 (Rtools45 for R 4.5 and 4.6).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remotes"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>, <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>, <span class="st">"jsonlite"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/remotes/man/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"tomwenseleers/L0glm/L0glm"</span>,</span>
 <span>  <span class="st">"tomwenseleers/logconNMF/logconNMF"</span>,</span>
 <span>  <span class="st">"tomwenseleers/GCMSprime/GCMSprime"</span></span>
@@ -176,16 +176,44 @@ index.</p>
 <div class="section level2">
 <h2 id="fit-a-batch-of-chromatograms">Fit a batch of chromatograms<a class="anchor" aria-label="anchor" href="#fit-a-batch-of-chromatograms"></a>
 </h2>
-<p>Export each sample as an ANDI-MS (<code>.cdf</code>) file. Put at
-least two sample files under <code>chromatograms/</code> in the same
-working directory. Put any alkane standards in the reserved
-<code>standards/</code> subdirectory.</p>
-<pre class="text"><code><span><span class="va">chromatograms</span><span class="op">/</span></span>
-<span>  <span class="va">sample01.cdf</span></span>
-<span>  <span class="va">sample02.cdf</span></span>
-<span>  <span class="va">standards</span><span class="op">/</span></span>
-<span>    <span class="va">alkanes.cdf</span></span></code></pre>
+<p>Run this command in the R console to see your current working
+directory.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Open the folder shown by <code><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd()</a></code> in File Explorer
+(Windows) or Finder (macOS). Create a folder named
+<code>chromatograms</code> inside it. Export at least two samples as
+ANDI-MS (<code>.cdf</code>) files and put them directly in
+<code>chromatograms</code>. Keep your own filenames. If you have alkane
+standards, create a <code>standards</code> folder inside
+<code>chromatograms</code> and put the standard files there.</p>
+<p><strong>The list below shows an example folder structure. Do not copy
+it into R.</strong></p>
+<ul>
+<li>
+<strong>chromatograms</strong>
+<ul>
+<li>sample01.cdf</li>
+<li>sample02.cdf</li>
+<li>
+<strong>standards</strong> (optional)
+<ul>
+<li>alkanes.cdf</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>Back in the R console, check that R can see your sample files.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"chromatograms"</span><span class="op">)</span></span></code></pre></div>
+<p>If you see <code>character(0)</code>, check that <code><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd()</a></code>
+points to the folder containing <code>chromatograms</code> and that the
+sample files are inside <code>chromatograms</code>.</p>
+<p>Once your sample filenames appear, run the following command. Keep
+the quotation marks around <code>"chromatograms"</code> so R treats it
+as a folder name.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"chromatograms"</span>, output_dir <span class="op">=</span> <span class="st">"results"</span><span class="op">)</span></span></code></pre></div>
 <p>GCMSprime orders samples by acquisition time and uses the nearest
 standard if several were run. If the CDFs lack acquisition dates, supply
@@ -208,7 +236,7 @@ corresponding phases. GCMSprime calibrates each sample against its
 standard, then takes the median RI across occurrences of each compound.
 The search returns up to five reference spectra within ±30 RI units on
 that phase.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">phase</span> <span class="op">&lt;-</span> <span class="st">"DB5"</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotateRI.html">annotateRI</a></span><span class="op">(</span><span class="va">fit</span>, phase <span class="op">=</span> <span class="va">phase</span><span class="op">)</span></span>
 <span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="va">lib</span>,</span>
@@ -216,14 +244,14 @@ that phase.</p>
 <span>  phase <span class="op">=</span> <span class="va">phase</span>, ri_tolerance <span class="op">=</span> <span class="fl">30</span>, n_matches <span class="op">=</span> <span class="fl">5L</span><span class="op">)</span></span></code></pre></div>
 <p>If you have no alkane standard or the library lacks RIs for your
 column, use this spectral-only search instead.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="va">lib</span>, ri_tolerance <span class="op">=</span> <span class="cn">Inf</span>, n_matches <span class="op">=</span> <span class="fl">5L</span><span class="op">)</span></span></code></pre></div>
 <p>Save the ranked candidates alongside the area table. The
 <code>compound</code> column identifies the fitted compound,
 <code>rank</code> orders its candidate matches, and
 <code>delta_RI</code> gives the library RI minus the measured RI when
 both are available.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span>, <span class="st">"results/library_matches.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
