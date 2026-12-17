@@ -1,3 +1,14 @@
+# GCMSprime 0.1.0.9018
+
+- Use `importlib()` to combine MSP exports, MACE EI, GCMS-ID CSV and ICICLE
+  HDF5 predictions. Track each spectrum's source file, source record, identifiers
+  and origin in memory, SQLite, search results and annotated exports.
+- Select ICICLE rows by part, preserving connectivity keys separately from
+  full InChIKeys. Read GCMS-ID CSV batches directly without a temporary MSP.
+- Add `readMACE()` to download, verify and cache the optional MACE Release 9
+  EI library. Preserve contributor annotations and expose spectrum-specific
+  licence labels, SMILES and complete InChIKeys in the imported metadata.
+
 # GCMSprime 0.1.0.9017
 
 - Require the updated L0glm and logconNMF for reproducible single-sample

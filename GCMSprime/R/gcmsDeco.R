@@ -100,6 +100,13 @@ GCMS_write_msp <- function(model,time,mass,msp_file,compounds=NULL,ion_threshold
         compounds$match_score[index],compounds$match_delta_RI[index],
         if('match_ri_assumed'%in%names(compounds)&&isTRUE(compounds$match_ri_assumed[index]))
           paste0("; reference RI column assumed ",compounds$ri_phase[index]) else ""))
+    if ('match_source' %in% names(compounds) && !is.na(compounds$match_source[index])) {
+      for (field in c("source","source_file","source_id","source_record","origin")) {
+        value <- compounds[[paste0("match_",field)]][index]
+        if (length(value) && !is.na(value))
+          annotation <- c(annotation,paste0("Match_",field,": ",gsub("[\r\n]"," ",value)))
+      }
+    }
     coordinate<-if('retention_coordinate'%in%names(compounds)&&is.finite(compounds$retention_coordinate[index]))
       sprintf("; RI retention coordinate %.7g min (1%% onset plus half local narrow-peak width)",
         compounds$retention_coordinate[index])else ""

@@ -13,40 +13,43 @@
 #' @export
 readGCMSID <- function(file,backend=c("auto","memory","sqlite"),db_file=NULL,
                          batch_size=1000L,max_spectra=Inf) {
-  backend<-match.arg(backend)
-  if(!file.exists(file)) stop("CSV file does not exist.")
-  if(backend=="auto") {
-    backend<-if(file.info(file)$size>100e6) "sqlite" else "memory"
-    if(backend=="sqlite"&&is.null(db_file)) db_file<-paste0(file,".sqlite")
-  }
-  input<-file(file,"rt",encoding="UTF-8");on.exit(close(input))
-  header<-names(utils::read.csv(text=readLines(input,n=1L),check.names=FALSE))
-  needed<-c("compound_name","inchikey","compound_formula","retention_index_value","exact_mass","peak_list")
-  if(!all(needed%in%header)) stop("The GCMS-ID CSV schema is not recognized.")
-  if(length(batch_size)!=1L||!is.finite(batch_size)||batch_size<1||batch_size!=floor(batch_size)) stop("Use a positive integer batch_size.")
-  if(length(max_spectra)!=1L||is.na(max_spectra)||max_spectra<1||max_spectra!=floor(max_spectra)) stop("Use a positive max_spectra.")
-  tmp<-tempfile(fileext=".msp");on.exit(unlink(tmp),add=TRUE)
-  out<-file(tmp,"wt",encoding="UTF-8");on.exit(try(close(out),silent=TRUE),add=TRUE)
-  n<-0L
+  importlib(file, format="gcmsid", backend=match.arg(backend), db_file=db_file,
+            batch_size=batch_size, max_spectra=max_spectra)
+}
+
+gcmsid_columns <- c("compound_name","inchikey","compound_formula",
+                    "retention_index_value","exact_mass","peak_list")
+
+gcmsid_stream <- function(file, emit, batch_size, max_spectra) {
+  input <- file(file, "rt", encoding="UTF-8")
+  on.exit(close(input))
+  header <- gcmsid_header(readLines(input, n=1L))
+  if (!all(gcmsid_columns %in% header)) stop("The GCMS-ID CSV schema is not recognized.")
+  n <- 0L
   repeat {
     z<-tryCatch(utils::read.csv(input,header=FALSE,col.names=header,nrows=min(batch_size,max_spectra-n),
       check.names=FALSE,stringsAsFactors=FALSE,colClasses="character",na.strings=character()),
       error=function(e) if(grepl("no lines available",conditionMessage(e),fixed=TRUE)) data.frame() else stop(e))
     if(!nrow(z)) break
-    for(i in seq_len(nrow(z))) {
+    batch <- lapply(seq_len(nrow(z)), function(i) {
       phase<-if(grepl("_SemiStdNP$",z$compound_name[i])) "DB5" else
         if(grepl("_StdNP$",z$compound_name[i])) "DB1" else
         if(grepl("_StdPolar$",z$compound_name[i])) "DBWAX" else "unknown"
       peaks<-strsplit(z$peak_list[i],";",fixed=TRUE)[[1]];peaks<-trimws(peaks);peaks<-peaks[nzchar(peaks)]
-      fields<-c(paste0("Name: ",z$compound_name[i]),paste0("InChIKey: ",z$inchikey[i]),
-        paste0("Formula: ",z$compound_formula[i]),paste0("RI_",phase,": ",z$retention_index_value[i]),
-        paste0("Exact Mass: ",z$exact_mass[i]),paste0("Source ID: ",n+i),
-        paste0("GCMS-ID_",header,": ",as.character(z[i,])))
-      writeLines(c(fields,paste0("Num Peaks: ",length(peaks)),paste0(peaks,";"),""),out)
-    }
-    n<-n+nrow(z);if(n>=max_spectra) break
+      pairs <- strsplit(peaks, "[[:space:]:]+")
+      if (!length(pairs) || any(lengths(pairs) != 2L))
+        stop("Invalid GCMS-ID peak list at record ", n+i)
+      values <- as.numeric(unlist(pairs, use.names=FALSE))
+      if (any(!is.finite(values) | values < 0)) stop("Invalid GCMS-ID peak at record ", n+i)
+      list(tags=c("Name","InChIKey","Formula",paste0("RI_",phase),"Exact Mass",
+                  "Source ID",paste0("GCMS-ID_",header)),
+           values=c(z$compound_name[i],z$inchikey[i],z$compound_formula[i],
+                    z$retention_index_value[i],z$exact_mass[i],as.character(n+i),
+                    as.character(z[i,])),
+           mass=values[c(TRUE,FALSE)], intensity=values[c(FALSE,TRUE)], line=n+i+1L)
+    })
+    emit(batch)
+    n <- n + nrow(z)
+    if (n >= max_spectra) break
   }
-  close(out)
-  readMSP(tmp,backend=backend,db_file=db_file,batch_size=batch_size,
-    source=paste0("GCMS-ID: ",basename(file)),origin="predicted")
 }

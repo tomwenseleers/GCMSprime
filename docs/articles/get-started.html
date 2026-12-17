@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9017</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -123,10 +123,10 @@ files, export spreadsheets and search spectral libraries.</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span></code></pre></div>
 <p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code>.</p>
 <p>If you already have the dependencies, you can also download GCMSprime
-0.1.0.9017 for manual installation. Choose the ZIP that matches your R
+0.1.0.9018 for manual installation. Choose the ZIP that matches your R
 version.</p>
-<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9017.zip" class="external-link">R
-4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9017.zip" class="external-link">R
+<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9018.zip" class="external-link">R
+4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9018.zip" class="external-link">R
 4.6.x ZIP</a></p>
 </div>
 <div class="section level3">
@@ -138,7 +138,7 @@ require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external
 (Rtools45 for R 4.5 and 4.6).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remotes"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>, <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>, <span class="st">"jsonlite"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/remotes/man/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"tomwenseleers/L0glm/L0glm"</span>,</span>
 <span>  <span class="st">"tomwenseleers/logconNMF/logconNMF"</span>,</span>
 <span>  <span class="st">"tomwenseleers/GCMSprime/GCMSprime"</span></span>
@@ -168,8 +168,15 @@ double-click the Agilent <code>.L</code> library folder or the Shimadzu
 import it once. SQLite is convenient for a full NIST library.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
-<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readMSP.html">readMSP</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend <span class="op">=</span> <span class="st">"sqlite"</span>, db_file <span class="op">=</span> <span class="st">"library.sqlite"</span><span class="op">)</span></span></code></pre></div>
-<p>In a later session, run <code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code> and
+<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend <span class="op">=</span> <span class="st">"sqlite"</span>, db_file <span class="op">=</span> <span class="st">"library.sqlite"</span><span class="op">)</span></span></code></pre></div>
+<p>For a small reference library,
+<code>lib &lt;- importlib("MACE")</code> downloads the experimental EI
+spectra from <a href="https://doi.org/10.24355/dbbs.084-202608061011-0" class="external-link">MACE Release
+9</a>. The <a href="spectral-libraries.html">library import guide</a>
+also covers mixed libraries, GCMS-ID CSV and ICICLE HDF5
+predictions.</p>
+<p>For the SQLite example, in a later session run
+<code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code> and
 <code>lib &lt;- openLibrary("library.sqlite")</code> to reopen the
 index.</p>
 </div>

@@ -18,8 +18,8 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Spectral library import">
-<meta name="description" content="Convert Agilent and Shimadzu mass spectral libraries to MSP with OpenChrom and import them into GCMSprime.">
-<meta property="og:description" content="Convert Agilent and Shimadzu mass spectral libraries to MSP with OpenChrom and import them into GCMSprime.">
+<meta name="description" content="Import measured and predicted GC-EI-MS libraries, track their origins and search a combined SQLite index.">
+<meta property="og:description" content="Import measured and predicted GC-EI-MS libraries, track their origins and search a combined SQLite index.">
 <meta property="og:image" content="https://tomwenseleers.github.io/GCMSprime/reference/figures/logo.png">
 <meta property="og:image:alt" content="GCMSprime hex logo showing resolved chromatographic peaks and their mass spectra">
 </head>
@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9017</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,13 +87,182 @@
 
     
     
+<div class="section level2">
+<h2 id="combine-measured-and-predicted-spectra">Combine measured and predicted spectra<a class="anchor" aria-label="anchor" href="#combine-measured-and-predicted-spectra"></a>
+</h2>
+<p>Use <code><a href="../reference/importlib.html">importlib()</a></code> for a single library or a mixture of
+measured and predicted EI spectra. Supply file paths in a vector. The
+optional <code>"MACE"</code> entry downloads and caches the conventional
+EI library from TU Braunschweig.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
+<span><span class="va">mace</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MACE"</span><span class="op">)</span></span>
+<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MACE"</span>, <span class="st">"Golm.msp"</span>, <span class="st">"NP-Atlas.csv"</span><span class="op">)</span>,</span>
+<span>                 db_file <span class="op">=</span> <span class="st">"combined.sqlite"</span><span class="op">)</span></span>
+<span><span class="co"># In later sessions</span></span>
+<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readMSP.html">openLibrary</a></span><span class="op">(</span><span class="st">"combined.sqlite"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/libraryMetadata.html">libraryMetadata</a></span><span class="op">(</span><span class="va">lib</span>, which <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<p>GCMSprime records the source file, original record number,
+identifiers and experimental or predicted origin of each spectrum. A
+generic MSP export without evidence of origin is labelled
+<code>unknown</code>. Each spectrum remains searchable even when other
+sources contain the same compound.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Library or export</th>
+<th>Input</th>
+<th>Reference</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>NIST EI and OpenChrom exports</td>
+<td>MSP text</td>
+<td>
+<a href="https://www.nist.gov/srd/nist-standard-reference-database-1a" class="external-link">NIST
+SRD 1A</a>, <a href="https://www.openchrom.net/" class="external-link">OpenChrom</a>
+</td>
+</tr>
+<tr class="even">
+<td>Golm and MoNA</td>
+<td>GC-MS MSP text</td>
+<td>
+<a href="http://gmd.mpimp-golm.mpg.de/download/" class="external-link">Golm Metabolome
+Database</a>, <a href="https://mona.fiehnlab.ucdavis.edu/downloads" class="external-link">MoNA</a>
+</td>
+</tr>
+<tr class="odd">
+<td>MACE Release 9</td>
+<td>
+<code>"MACE"</code> or local EI .mspec</td>
+<td><a href="https://doi.org/10.24355/dbbs.084-202608061011-0" class="external-link">Schulz
+and Möllerke (2026)</a></td>
+</tr>
+<tr class="even">
+<td>GCMS-ID predictions</td>
+<td>Extracted CSV</td>
+<td>
+<a href="https://doi.org/10.1093/nar/gkae425" class="external-link">Paper</a>, <a href="https://gcms-id.ca/downloads" class="external-link">downloads</a>
+</td>
+</tr>
+<tr class="odd">
+<td>ICICLE predictions</td>
+<td>Local HDF5 parts, optional <code>hdf5r</code>
+</td>
+<td>
+<a href="https://doi.org/10.1021/acs.analchem.6c06136" class="external-link">Lederbauer et
+al. (2026)</a>, <a href="https://zenodo.org/records/22854374" class="external-link">Zenodo
+data</a>, <a href="https://github.com/coleygroup/icicle" class="external-link">code</a>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The combination of <code>source</code> and <code>source_record</code>
+locates an input spectrum. The global <code>id</code> is its position in
+the combined library. <code>source_id</code> holds the supplied
+identifier when available. <code>source_file</code> preserves the
+filename even if you assign a shorter display label. For example, use
+<code>importlib(c(Lab = "lab.msp", Atlas = "NP-Atlas.csv"), origin = c("experimental", "auto"))</code>.
+Use unique labels when importing files with the same basename.</p>
+<p>NIST and Golm EI exports are treated as experimental by default. File
+names such as <code>Golm.msp</code>, recognizable metadata and explicit
+spectrum origin tags help distinguish MSP sources. For ambiguous exports
+specify a known format or origin explicitly. OpenChrom identifies the
+converter, and a generic export may contain predictions. GCMS-ID and
+ICICLE are always predicted. The measured or predicted status of a
+spectrum is independent of the status of its retention index. Examine
+both in the ranked results.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="va">query</span>, <span class="va">lib</span>, ri_tolerance <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
+<span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"query"</span>, <span class="st">"rank"</span>, <span class="st">"name"</span>, <span class="st">"source"</span>, <span class="st">"source_record"</span>,</span>
+<span>                 <span class="st">"origin"</span>, <span class="st">"ri_origin"</span>, <span class="st">"score"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<p>Here <code>query</code> is a numeric matrix with one spectrum per row
+and nominal masses as column names. A high score gives a candidate
+identification. Predictions alone cannot confirm a compound’s
+identity.</p>
+</div>
+<div class="section level2">
+<h2 id="select-icicle-predictions-from-a-local-hdf5-part">Select ICICLE predictions from a local HDF5 part<a class="anchor" aria-label="anchor" href="#select-icicle-predictions-from-a-local-hdf5-part"></a>
+</h2>
+<p>The <a href="https://zenodo.org/records/22854374" class="external-link">ICICLE PubChem
+release</a> has 87,260,988 predictions in ten parts totalling about 100
+GB. Download only the parts you need. Install the optional CRAN package
+<code>hdf5r</code> for HDF5 input.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"hdf5r"</span><span class="op">)</span></span>
+<span><span class="va">part</span> <span class="op">&lt;-</span> <span class="st">"icicle_random_split_predictions_part00.hdf5"</span></span>
+<span><span class="va">preview</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="va">part</span>, icicle_rows <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">1000</span>, backend <span class="op">=</span> <span class="st">"memory"</span><span class="op">)</span></span>
+<span><span class="va">candidates</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MACE"</span>, <span class="va">part</span><span class="op">)</span>, icicle_rows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">23</span>, <span class="fl">100</span><span class="op">)</span>,</span>
+<span>                        db_file <span class="op">=</span> <span class="st">"candidates.sqlite"</span><span class="op">)</span></span>
+<span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="va">query</span>, <span class="va">candidates</span>, ri_tolerance <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span></code></pre></div>
+<p>Rows are one-based within each part. Supply increasing positions.
+<code>max_spectra</code> limits each input separately. Without a subset,
+importing a full part can take substantial time and use considerably
+more disk space than the compressed HDF5 file. SQLite stores nonzero
+peaks in batches. The 750 intensities correspond to nominal m/z 1
+through 750, following the <a href="https://huggingface.co/CRG-MIT/ICICLE" class="external-link">authors’ model
+documentation</a>. SMILES serves as the display name.
+<code>inchikey14</code> identifies connectivity, so stereoisomers cannot
+be distinguished by this key. The full <code>inchikey</code> is missing.
+Nominal molecular weight and fragment count are available via
+<code>libraryMetadata(preview, which = 1, raw = TRUE)</code>. ICICLE
+supplies no RI. A finite RI tolerance excludes these references.</p>
+</div>
+<div class="section level2">
+<h2 id="prepare-vendor-exports">Prepare vendor exports<a class="anchor" aria-label="anchor" href="#prepare-vendor-exports"></a>
+</h2>
 <p>GCMSprime can use <strong>Agilent ChemStation (<code>.L</code>) and
 Shimadzu MS Database (<code>.spc</code>)</strong> libraries, including
 vendor-formatted editions of NIST. First export the library from
 OpenChrom as a NIST text file (<code>.msp</code>), then import that file
-with <code><a href="../reference/readMSP.html">readMSP()</a></code>. If you already have an <code>.msp</code>
+with <code><a href="../reference/importlib.html">importlib()</a></code>. If you already have an <code>.msp</code>
 file, go straight to <a href="#import-the-msp-file-in-r">Import the MSP
 file in R</a>.</p>
+</div>
+<div class="section level2">
+<h2 id="download-the-mace-ei-library">Download the MACE EI library<a class="anchor" aria-label="anchor" href="#download-the-mace-ei-library"></a>
+</h2>
+<p><a href="https://doi.org/10.24355/dbbs.084-202608061011-0" class="external-link">Mass
+Spectra for Chemical Ecology, Release 9</a> by Stefan Schulz and Anton
+Möllerke (2026) covers natural products including terpenoids, pheromones
+and nonpolar lipids. Call <code>importlib("MACE")</code> to download
+only the conventional EI file (1.1 MB). Installation and package loading
+require no MACE download.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
+<span><span class="va">mace</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MACE"</span><span class="op">)</span></span>
+<span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/libraryMetadata.html">libraryMetadata</a></span><span class="op">(</span><span class="va">mace</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">inchikey</span><span class="op">)</span><span class="op">)</span>  <span class="co"># 794 distinct full keys across 803 spectra</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">license</span>, useNA <span class="op">=</span> <span class="st">"always"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="../reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">mace</span><span class="op">)</span><span class="op">$</span><span class="va">phase_class</span><span class="op">)</span></span></code></pre></div>
+<p>For offline use, the function checks the cached file against the
+repository MD5 checksum on every call. To prepopulate a cache, place the
+unmodified <a href="https://leopard.tu-braunschweig.de/api/v2/objects/dbbs_mods_00080193/derivates/dbbs_derivate_00058143/contents/04_MACE_r9.mspec" class="external-link">04_MACE_r9.mspec</a>
+in a directory and pass that directory to
+<code>importlib("MACE", cache_dir = "my-cache")</code>. If verification
+fails, move the suspect file aside and call the function again.</p>
+<p>Only 424 spectra have positive retention indices, including 376 in
+the DB5 class. For a first pass, search all spectra by setting
+<code>ri_tolerance = Inf</code>. For a DB5 analysis with calibrated
+query indices, a finite tolerance restricts the search to compatible
+references. Here <code>query</code> is a matrix with spectra in rows and
+nominal masses as column names.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="va">query</span>, <span class="va">mace</span>, ri_tolerance <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
+<span><span class="va">filtered</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="va">query</span>, <span class="va">mace</span>, ri <span class="op">=</span> <span class="va">query_ri</span>, phase <span class="op">=</span> <span class="st">"DB5"</span>,</span>
+<span>                          ri_tolerance <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></code></pre></div>
+<p>The repository lists CC BY-SA 4.0. The spectrum comments include 14
+CC BY-NC-SA labels and one record without a licence label. Review the
+original terms and contributor credits before reuse. Inspect the
+original fields with
+<code>libraryMetadata(mace, which = 1L, raw = TRUE)</code>. GCMSprime
+retains both InChIKey fields for one record with a truncated key and
+uses the complete key in <code>meta$inchikey</code>.</p>
+</div>
 <div class="section level2">
 <h2 id="convert-an-agilent-or-shimadzu-library-with-openchrom">Convert an Agilent or Shimadzu library with OpenChrom<a class="anchor" aria-label="anchor" href="#convert-an-agilent-or-shimadzu-library-with-openchrom"></a>
 </h2>
@@ -139,22 +308,22 @@ file, for example as <code>library.msp</code>.</li>
 <div class="section level2">
 <h2 id="import-the-msp-file-in-r">Import the MSP file in R<a class="anchor" aria-label="anchor" href="#import-the-msp-file-in-r"></a>
 </h2>
-<p>For a full NIST library, run <code><a href="../reference/readMSP.html">readMSP()</a></code> once to create a
-SQLite database. GCMSprime imports spectra in batches and keeps their
+<p>For a full NIST library, run <code><a href="../reference/importlib.html">importlib()</a></code> once to create
+a SQLite database. GCMSprime imports spectra in batches and keeps their
 raw peaks, chemical identifiers and retention-index annotations
 together.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
-<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readMSP.html">readMSP</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend <span class="op">=</span> <span class="st">"sqlite"</span>, db_file <span class="op">=</span> <span class="st">"library.sqlite"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend <span class="op">=</span> <span class="st">"sqlite"</span>, db_file <span class="op">=</span> <span class="st">"library.sqlite"</span><span class="op">)</span></span></code></pre></div>
 <p>In later sessions, reopen the database and inspect a spectrum and its
 available retention indices.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readMSP.html">openLibrary</a></span><span class="op">(</span><span class="st">"library.sqlite"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/libraryMetadata.html">libraryMetadata</a></span><span class="op">(</span><span class="va">lib</span>, which <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/spectra.html">spectra</a></span><span class="op">(</span><span class="va">lib</span>, which <span class="op">=</span> <span class="fl">1L</span>, nominal <span class="op">=</span> <span class="cn">TRUE</span>, normalize <span class="op">=</span> <span class="st">"l2"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">lib</span>, which <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></code></pre></div>
 <p>For a small MSP file,
-<code>readMSP("library.msp", backend = "memory")</code> keeps the
+<code>importlib("library.msp", backend = "memory")</code> keeps the
 library in memory. Matrix rows identify mass values and columns identify
 library spectra. Raw extraction with <code>format="list"</code>
 preserves the input mass/intensity arrays, including duplicate masses.
@@ -171,7 +340,7 @@ normalization are explicit choices.</p>
 <li>
 <a href="https://mona.fiehnlab.ucdavis.edu/downloads" class="external-link">MoNA</a>
 provides NIST-compatible MSP exports, including its GC-MS collection.
-Those exports use <code><a href="../reference/readMSP.html">readMSP()</a></code>.</li>
+Those exports use <code><a href="../reference/importlib.html">importlib()</a></code>.</li>
 <li>
 <a href="http://gmd.mpimp-golm.mpg.de/download/" class="external-link">Golm</a> MSP
 exports use the same interface. Source-specific annotations remain in
@@ -181,7 +350,7 @@ the library’s accompanying metadata.</li>
 <a href="https://gcms-id.ca/downloads" class="external-link">GCMS-ID</a> provides
 predicted spectra and retention indices as CSV archives. After
 extraction, use
-<code>readGCMSID("NP-Atlas.csv", backend="sqlite", db_file="NP-Atlas.sqlite")</code>.
+<code>importlib("NP-Atlas.csv", backend="sqlite", db_file="NP-Atlas.sqlite")</code>.
 Their predicted origin is recorded explicitly.</li>
 </ul>
 </div>

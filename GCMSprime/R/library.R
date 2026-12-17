@@ -46,7 +46,7 @@ library_record <- function(x,id,source,encoding,origin) {
   metadata<-data.frame(id=as.integer(id),name=field("NAME"),formula=field("FORMULA"),
     cas=field(c("CASNO","CAS","CASNUMBER")),inchi=field(c("INCHI","STDINCHI")),
     inchikey=field(c("INCHIKEY","STDINCHIKEY")),smiles=field(c("SMILES","CANONICALSMILES")),
-    license=field("LICENSE"),source=source,source_id=field(c("DB","ID","REFID","DBNUMBER","ACCESSION","SOURCEID")),
+    license=field("LICENSE"),source=source,source_id=field(c("DB","ID","REFID","DBNUMBER","NIST","NISTNO","ACCESSION","SOURCEID")),
     origin=origin,source_line=x$line,npeaks=length(x$mass),stringsAsFactors=FALSE)
   count<-suppressWarnings(as.numeric(field(c("PSEUDOCOUNT","IONTOTAL","TOTALIONCOUNT"))))
   metadata$pseudocount<-if(length(count)==1L&&is.finite(count)&&count>0) count else NA_real_
@@ -130,14 +130,17 @@ readMSP <- function(file,backend=c("auto","memory","sqlite"),db_file=NULL,
                      origin=c("unknown","experimental","predicted"),strict=TRUE,
                      max_spectra=Inf) {
   backend<-match.arg(backend);origin<-match.arg(origin)
-  if(!file.exists(file)||dir.exists(file)) stop("MSP file does not exist.")
-  if(length(batch_size)!=1L||!is.finite(batch_size)||batch_size<1||batch_size!=floor(batch_size)) stop("Use a positive integer batch_size.")
-  if(length(max_spectra)!=1L||is.na(max_spectra)||max_spectra<1||max_spectra!=floor(max_spectra)) stop("Use a positive max_spectra.")
-  if(backend=="auto") {
-    backend<-if(file.info(file)$size>100e6) "sqlite" else "memory"
-    if(backend=="sqlite"&&is.null(db_file)) db_file<-paste0(file,".sqlite")
-  }
-  handle<-msp_open_cpp(normalizePath(file,winslash="/",mustWork=TRUE));on.exit(msp_close_cpp(handle),add=TRUE);n<-0L;batches<-list();nb<-0L
+  importlib(file, format="msp", backend=backend, db_file=db_file,
+            batch_size=batch_size, source=source, encoding=encoding,
+            origin=origin, strict=strict, max_spectra=max_spectra)
+}
+
+# All input readers emit the same bounded batches. Publish only after every
+# reader succeeds, so a bad later file cannot leave a partial index.
+library_store <- function(inputs, backend, db_file, batch_size, encoding, strict) {
+  source <- paste(vapply(inputs, `[[`, "", "source"), collapse=" | ")
+  n <- nb <- 0L
+  batches <- list()
   if(backend=="sqlite") {
     library_require()
     if(is.null(db_file)||length(db_file)!=1L||file.exists(db_file)) stop("Supply a new db_file path.")
@@ -149,11 +152,14 @@ readMSP <- function(file,backend=c("auto","memory","sqlite"),db_file=NULL,
     DBI::dbExecute(con,"PRAGMA journal_mode=DELETE")
     DBI::dbExecute(con,"PRAGMA synchronous=OFF")
   }
-  repeat {
-    batch<-msp_read_cpp(handle,as.integer(min(batch_size,max_spectra-n)),isTRUE(strict))
-    if(!length(batch)) break
-    parsed<-lapply(seq_along(batch),function(i) library_record(batch[[i]],n+i,source,encoding,origin))
-    if(backend=="memory") {nb<-nb+1L;batches[[nb]]<-parsed} else {
+  append_batch <- function(parsed) {
+    parsed <- lapply(seq_along(parsed), function(i) {
+      z <- parsed[[i]]
+      z$metadata$id <- n + i
+      if (!is.null(z$indices)) z$indices$id <- n + i
+      z
+    })
+    if(backend=="memory") {nb<<-nb+1L;batches[[nb]]<<-parsed} else {
       meta<-do.call(rbind,lapply(parsed,`[[`,"metadata"))
       meta$fields<-vapply(parsed,function(x) jsonlite::toJSON(x$fields,auto_unbox=TRUE),"")
       meta$mass<-lapply(parsed,function(x) library_encode(x$mass))
@@ -164,7 +170,12 @@ readMSP <- function(file,backend=c("auto","memory","sqlite"),db_file=NULL,
         if(!is.null(ri)) {if(DBI::dbExistsTable(con,"retentionIndices")) DBI::dbAppendTable(con,"retentionIndices",ri) else DBI::dbWriteTable(con,"retentionIndices",ri)}
       })
     }
-    n<-n+length(parsed);if(n>=max_spectra) break
+    n <<- n + length(parsed)
+  }
+  for (input in inputs) {
+    before <- n
+    library_stream(input, append_batch, batch_size, encoding, strict)
+    if (before == n) stop("No spectra imported from ", input$source, call.=FALSE)
   }
   if(!n) stop("No spectra imported.")
   if(backend=="sqlite") {
@@ -176,7 +187,7 @@ readMSP <- function(file,backend=c("auto","memory","sqlite"),db_file=NULL,
       DBI::dbExecute(con,"CREATE INDEX retention_phase_value ON retentionIndices(phase_class,value,id)")
     }
     # Close before renaming on Windows; the on.exit handler is then replaced.
-    DBI::dbDisconnect(con);on.exit({msp_close_cpp(handle);if(file.exists(temporary)) unlink(temporary)},add=FALSE)
+    DBI::dbDisconnect(con);on.exit({if(file.exists(temporary)) unlink(temporary)},add=FALSE)
     if(!file.rename(temporary,db_file)) stop("Cannot finalize library database.")
     return(openLibrary(db_file))
   }

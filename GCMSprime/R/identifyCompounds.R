@@ -39,7 +39,7 @@ identifyCompounds <- function(x,library,...,msp_file=NULL,xlsx_file=NULL) {
   hits<-found$matches
   best<-hits[hits$method==found$settings$method[1L]&hits$rank==1,,drop=FALSE]
   at<-match(c$compound,best$compound)
-  for(field in c('name','cas','library_id','score','delta_RI','method','source','origin','ri_origin','ri_phase','ri_assumed')) {
+  for(field in c('name','cas','library_id','score','delta_RI','method','source','source_file','source_id','source_record','format','origin','ri_origin','ri_phase','ri_assumed')) {
     value<-best[[field]]
     c[[paste0('match_',field)]]<-if(is.null(value)) rep(NA,nrow(c)) else value[at]
   }

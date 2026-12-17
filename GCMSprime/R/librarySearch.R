@@ -218,13 +218,14 @@ librarySearch <- function(x,library,calibration=NULL,ri=NULL,phase=c("DB5","DB1"
   }
   hits<-list();grouped<-split(indices$value,indices$id)
   # Resolve library IDs once; repeated named-list lookup is quadratic in catalogue size.
-  position<-match(as.character(ids),names(grouped))
-  by_id<-lapply(position,function(k) if(is.na(k)) numeric() else as.numeric(grouped[[k]]))
+  position<-if(length(grouped)) match(as.character(ids),names(grouped)) else NULL
   for(at in seq.int(1L,max(1L,length(ids)),by=as.integer(batch_size))) {
     batch<-ids[seq.int(at,min(length(ids),at+batch_size-1L))]
     if(!length(ids)) break
     prepared<-search_matrix(library,con,batch,query$mass)
-    ris<-by_id[seq.int(at,min(length(ids),at+batch_size-1L))]
+    ris<-if(!length(grouped)) rep(list(numeric()),length(batch)) else
+      lapply(position[seq.int(at,length.out=length(batch))],
+             function(k) if(is.na(k)) numeric() else as.numeric(grouped[[k]]))
     out<-library_search_cpp(t(query$S),prepared$matrix,query$mass,ris,query$queries$query_RI,
       ri_tolerance,as.integer(n_matches),match(method,search_methods),as.integer(ncores),
       weights,prepared$count_known,match(reference_count,c("auto","query","library"))-1L,
@@ -245,10 +246,15 @@ librarySearch <- function(x,library,calibration=NULL,ri=NULL,phase=c("DB5","DB1"
     hits$rank<-ave(hits$query,paste(hits$query,hits$method),FUN=seq_along)
     hits<-hits[hits$rank<=n_matches,,drop=FALSE]
     kept<-unique(hits$library_id)
-    meta<-if(is.null(con)) library$metadata[match(kept,library$metadata$id),,drop=FALSE] else
-      DBI::dbGetQuery(con,paste0("SELECT id,name,cas,inchikey,source,source_id,origin FROM spectra WHERE id IN (",paste(kept,collapse=","),")"))
+    columns<-c("name","cas","inchikey","inchikey14","source","source_file",
+               "source_id","source_record","format","origin","license")
+    meta<-if(is.null(con)) library$metadata[match(kept,library$metadata$id),,drop=FALSE] else {
+      available<-intersect(columns,DBI::dbListFields(con,"spectra"))
+      DBI::dbGetQuery(con,paste0("SELECT id,",paste(available,collapse=","),
+        " FROM spectra WHERE id IN (",paste(kept,collapse=","),")"))
+    }
     a<-match(hits$library_id,meta$id)
-    for(nm in intersect(c("name","cas","inchikey","source","source_id","origin"),names(meta))) hits[[nm]]<-meta[[nm]][a]
+    for(nm in intersect(columns,names(meta))) hits[[nm]]<-meta[[nm]][a]
     nearest<-match(paste(hits$library_id,hits$library_RI),paste(indices$id,indices$value))
     hits$ri_phase<-indices$phase_class[nearest]
     hits$ri_assumed<-!is.na(hits$ri_phase)&hits$ri_phase=="unknown"&!is.null(unknown_phase)

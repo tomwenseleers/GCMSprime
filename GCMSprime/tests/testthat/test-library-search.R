@@ -48,11 +48,10 @@ test_that("RI phases, unknown indices, acquired masses and empty queries are han
 })
 test_that("SQLite batching agrees with memory search", {
   skip_if_not_installed("RSQLite")
-  a<-search_fixture();b<-search_fixture("sqlite")
+  a<-search_fixture();b<-list(lib=readMSP(a$file,backend="sqlite",db_file=tempfile()),q=a$q)
   z<-librarySearch(a$q,a$lib,ri=c(1000,1020),method="all",n_matches=2)
   zz<-librarySearch(b$q,b$lib,ri=c(1000,1020),method="all",n_matches=2,batch_size=1)
-  # Independently created temporary files have different source names.
-  z$matches$source<-zz$matches$source<-NULL;z$matches$ri_source<-zz$matches$ri_source<-NULL
+  expect_equal(unique(z$matches$source_file),basename(a$file))
   expect_equal(z$matches,zz$matches)
 })
 test_that("count deviance is symmetric and shape metrics ignore intensity scales", {
@@ -85,6 +84,8 @@ test_that("fit annotation preserves factors, orders compounds and exports all ma
   z<-identifyCompounds(x,a$lib,ri=c(1020,1000),n_matches=2,method="all",msp_file=out,xlsx_file=excel)
   expect_identical(z$model,x$model)
   expect_equal(z$compounds$match_library_id,c(2L,1L))
+  expect_true("Match_origin: unknown" %in% readLines(out))
+  expect_true(paste0("Match_source_file: ",basename(a$file)) %in% readLines(out))
   expect_equal(z$compounds$match_score,c(1000,1000),tolerance=1e-6)
   expect_equal(z$compounds$retention_index,c(1020,1000))
   expect_match(paste(readLines(out,warn=FALSE),collapse="\n"),"Retention_index: SemiStdNP=1020")

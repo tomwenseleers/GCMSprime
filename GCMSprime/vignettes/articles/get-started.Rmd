@@ -31,9 +31,9 @@ library(GCMSprime)
 
 In later sessions, just run `library(GCMSprime)`.
 
-If you already have the dependencies, you can also download GCMSprime 0.1.0.9017 for manual installation. Choose the ZIP that matches your R version.
+If you already have the dependencies, you can also download GCMSprime 0.1.0.9018 for manual installation. Choose the ZIP that matches your R version.
 
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9017.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9017.zip)
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9018.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9018.zip)
 
 ### Building from source
 
@@ -60,10 +60,15 @@ From the R working directory containing `library.msp`, import it once. SQLite is
 
 ```r
 library(GCMSprime)
-lib <- readMSP("library.msp", backend = "sqlite", db_file = "library.sqlite")
+lib <- importlib("library.msp", backend = "sqlite", db_file = "library.sqlite")
 ```
 
-In a later session, run `library(GCMSprime)` and `lib <- openLibrary("library.sqlite")` to reopen the index.
+For a small reference library, `lib <- importlib("MACE")` downloads the
+experimental EI spectra from [MACE Release 9](https://doi.org/10.24355/dbbs.084-202608061011-0).
+The [library import guide](spectral-libraries.html) also covers mixed libraries,
+GCMS-ID CSV and ICICLE HDF5 predictions.
+
+For the SQLite example, in a later session run `library(GCMSprime)` and `lib <- openLibrary("library.sqlite")` to reopen the index.
 
 ## Fit a batch of chromatograms
 

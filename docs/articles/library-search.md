@@ -14,7 +14,7 @@ reference spectra.
 ``` r
 
 library(GCMSprime)
-lib <- readMSP("library.msp", backend="sqlite", db_file="library.sqlite")
+lib <- importlib("library.msp", backend="sqlite", db_file="library.sqlite")
 cal <- calibrateRI("alkanes.cdf", carbon=7:23, psf=fit$psf_standard)
 weights <- libraryIonWeights(lib)  # compute once and reuse
 

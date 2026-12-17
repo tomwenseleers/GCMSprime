@@ -42,9 +42,9 @@ library(GCMSprime)
 
 In later sessions, just run `library(GCMSprime)`.
 
-If you already have the dependencies, you can also download GCMSprime 0.1.0.9017 for manual installation. Choose the ZIP that matches your R version.
+If you already have the dependencies, you can also download GCMSprime 0.1.0.9018 for manual installation. Choose the ZIP that matches your R version.
 
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9017.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9017.zip)
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9018.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9018.zip)
 
 ### Building from source
 
@@ -290,12 +290,41 @@ A separate 100-sample fit processed **550 million ion measurements** at the same
 
 ## Spectral library search
 
-**Open and commercial libraries can be imported.** MoNA and Golm MSP collections,
-GCMS-ID CSV predictions, and OpenChrom-exported Agilent or Shimadzu libraries
-are supported. Large catalogues can remain in indexed SQLite storage.
+Use `importlib()` for a single library or a mixture of measured and predicted
+EI spectra. Supply file paths in a vector. The optional `"MACE"` entry downloads
+and caches the conventional EI library from TU Braunschweig.
 
 ```r
-lib <- readMSP("library.msp", backend="sqlite", db_file="library.sqlite")
+library(GCMSprime)
+mace <- importlib("MACE")
+lib <- importlib(c("MACE", "Golm.msp", "NP-Atlas.csv"),
+                 db_file = "combined.sqlite")
+# In later sessions
+lib <- openLibrary("combined.sqlite")
+libraryMetadata(lib, which = 1:3)
+```
+
+GCMSprime records the source file, original record number, identifiers and
+experimental or predicted origin of each spectrum. A generic MSP export
+without evidence of origin is labelled `unknown`. Each spectrum remains
+searchable even when other sources contain the same compound.
+
+| Library or export | Input | Reference |
+| --- | --- | --- |
+| NIST EI and OpenChrom exports | MSP text | [NIST SRD 1A](https://www.nist.gov/srd/nist-standard-reference-database-1a), [OpenChrom](https://www.openchrom.net/) |
+| Golm and MoNA | GC-MS MSP text | [Golm Metabolome Database](http://gmd.mpimp-golm.mpg.de/download/), [MoNA](https://mona.fiehnlab.ucdavis.edu/downloads) |
+| MACE Release 9 | `"MACE"` or local EI .mspec | [Schulz and Möllerke (2026)](https://doi.org/10.24355/dbbs.084-202608061011-0) |
+| GCMS-ID predictions | Extracted CSV | [Paper](https://doi.org/10.1093/nar/gkae425), [downloads](https://gcms-id.ca/downloads) |
+| ICICLE predictions | Local HDF5 parts, optional `hdf5r` | [Lederbauer et al. (2026)](https://doi.org/10.1021/acs.analchem.6c06136), [Zenodo data](https://zenodo.org/records/22854374), [code](https://github.com/coleygroup/icicle) |
+
+MACE contains 803 spectra and 424 positive retention indices. Some entries
+carry noncommercial licence labels. Inspect `libraryMetadata(mace)$license`
+before reuse. ICICLE supplies no retention indices. Use
+`search = list(ri_tolerance = Inf)` in `gcmsDeco()` to include references
+without an index. The following example restricts candidates by DB5 index.
+
+```r
+lib <- importlib("library.msp", backend="sqlite", db_file="library.sqlite")
 identified <- gcmsDeco("sample.cdf", "identified.msp",
   xlsx_file="identified.xlsx", alkanes_file="alkanes.cdf", library=lib,
   search=list(phase="DB5", ri_tolerance=30, n_matches=5,

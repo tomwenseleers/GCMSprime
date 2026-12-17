@@ -1,10 +1,135 @@
 ---
 title: "Spectral library import"
-description: "Convert Agilent and Shimadzu mass spectral libraries to MSP with OpenChrom and import them into GCMSprime."
+description: "Import measured and predicted GC-EI-MS libraries, track their origins and search a combined SQLite index."
 output: rmarkdown::html_document
 ---
 
-GCMSprime can use **Agilent ChemStation (`.L`) and Shimadzu MS Database (`.spc`)** libraries, including vendor-formatted editions of NIST. First export the library from OpenChrom as a NIST text file (`.msp`), then import that file with `readMSP()`. If you already have an `.msp` file, go straight to [Import the MSP file in R](#import-the-msp-file-in-r).
+## Combine measured and predicted spectra
+
+Use `importlib()` for a single library or a mixture of measured and predicted
+EI spectra. Supply file paths in a vector. The optional `"MACE"` entry downloads
+and caches the conventional EI library from TU Braunschweig.
+
+```r
+library(GCMSprime)
+mace <- importlib("MACE")
+lib <- importlib(c("MACE", "Golm.msp", "NP-Atlas.csv"),
+                 db_file = "combined.sqlite")
+# In later sessions
+lib <- openLibrary("combined.sqlite")
+libraryMetadata(lib, which = 1:3)
+```
+
+GCMSprime records the source file, original record number, identifiers and
+experimental or predicted origin of each spectrum. A generic MSP export
+without evidence of origin is labelled `unknown`. Each spectrum remains
+searchable even when other sources contain the same compound.
+
+| Library or export | Input | Reference |
+| --- | --- | --- |
+| NIST EI and OpenChrom exports | MSP text | [NIST SRD 1A](https://www.nist.gov/srd/nist-standard-reference-database-1a), [OpenChrom](https://www.openchrom.net/) |
+| Golm and MoNA | GC-MS MSP text | [Golm Metabolome Database](http://gmd.mpimp-golm.mpg.de/download/), [MoNA](https://mona.fiehnlab.ucdavis.edu/downloads) |
+| MACE Release 9 | `"MACE"` or local EI .mspec | [Schulz and Möllerke (2026)](https://doi.org/10.24355/dbbs.084-202608061011-0) |
+| GCMS-ID predictions | Extracted CSV | [Paper](https://doi.org/10.1093/nar/gkae425), [downloads](https://gcms-id.ca/downloads) |
+| ICICLE predictions | Local HDF5 parts, optional `hdf5r` | [Lederbauer et al. (2026)](https://doi.org/10.1021/acs.analchem.6c06136), [Zenodo data](https://zenodo.org/records/22854374), [code](https://github.com/coleygroup/icicle) |
+
+The combination of `source` and `source_record` locates an input spectrum.
+The global `id` is its position in the combined library. `source_id` holds
+the supplied identifier when available. `source_file` preserves the filename
+even if you assign a shorter display label. For example, use
+`importlib(c(Lab = "lab.msp", Atlas = "NP-Atlas.csv"), origin = c("experimental", "auto"))`.
+Use unique labels when importing files with the same basename.
+
+NIST and Golm EI exports are treated as experimental by default. File names
+such as `Golm.msp`, recognizable metadata and explicit spectrum origin tags
+help distinguish MSP sources. For ambiguous exports specify a known format
+or origin explicitly. OpenChrom identifies the converter, and a generic
+export may contain predictions. GCMS-ID and ICICLE are always predicted.
+The measured or predicted status of a spectrum is independent of the status
+of its retention index. Examine both in the ranked results.
+
+```r
+hits <- librarySearch(query, lib, ri_tolerance = Inf)
+hits$matches[, c("query", "rank", "name", "source", "source_record",
+                 "origin", "ri_origin", "score")]
+```
+
+Here `query` is a numeric matrix with one spectrum per row and nominal
+masses as column names. A high score gives a candidate identification.
+Predictions alone cannot confirm a compound's identity.
+
+## Select ICICLE predictions from a local HDF5 part
+
+The [ICICLE PubChem release](https://zenodo.org/records/22854374) has
+87,260,988 predictions in ten parts totalling about 100 GB. Download only
+the parts you need. Install the optional CRAN package `hdf5r` for HDF5 input.
+
+```r
+install.packages("hdf5r")
+part <- "icicle_random_split_predictions_part00.hdf5"
+preview <- importlib(part, icicle_rows = 1:1000, backend = "memory")
+candidates <- importlib(c("MACE", part), icicle_rows = c(5, 23, 100),
+                        db_file = "candidates.sqlite")
+hits <- librarySearch(query, candidates, ri_tolerance = Inf)
+```
+
+Rows are one-based within each part. Supply increasing positions.
+`max_spectra` limits each input separately. Without a subset, importing
+a full part can take substantial time and use considerably more disk
+space than the compressed HDF5 file. SQLite stores nonzero peaks in batches.
+The 750 intensities correspond to nominal m/z 1 through 750, following the
+[authors' model documentation](https://huggingface.co/CRG-MIT/ICICLE).
+SMILES serves as the display name. `inchikey14` identifies connectivity,
+so stereoisomers cannot be distinguished by this key. The full `inchikey`
+is missing. Nominal molecular weight and fragment count are available via
+`libraryMetadata(preview, which = 1, raw = TRUE)`. ICICLE supplies no RI.
+A finite RI tolerance excludes these references.
+
+## Prepare vendor exports
+
+GCMSprime can use **Agilent ChemStation (`.L`) and Shimadzu MS Database (`.spc`)** libraries, including vendor-formatted editions of NIST. First export the library from OpenChrom as a NIST text file (`.msp`), then import that file with `importlib()`. If you already have an `.msp` file, go straight to [Import the MSP file in R](#import-the-msp-file-in-r).
+
+## Download the MACE EI library
+
+[Mass Spectra for Chemical Ecology, Release 9](https://doi.org/10.24355/dbbs.084-202608061011-0)
+by Stefan Schulz and Anton Möllerke (2026) covers natural products including
+terpenoids, pheromones and nonpolar lipids. Call `importlib("MACE")` to download only
+the conventional EI file (1.1 MB). Installation and package loading require
+no MACE download.
+
+```r
+library(GCMSprime)
+mace <- importlib("MACE")
+meta <- libraryMetadata(mace)
+length(unique(meta$inchikey))  # 794 distinct full keys across 803 spectra
+table(meta$license, useNA = "always")
+table(retentionIndices(mace)$phase_class)
+```
+
+For offline use, the function checks the cached file against the repository
+MD5 checksum on every call. To prepopulate a cache, place the unmodified
+[04_MACE_r9.mspec](https://leopard.tu-braunschweig.de/api/v2/objects/dbbs_mods_00080193/derivates/dbbs_derivate_00058143/contents/04_MACE_r9.mspec)
+in a directory and pass that directory to `importlib("MACE", cache_dir = "my-cache")`.
+If verification fails, move the suspect file aside and call the function again.
+
+Only 424 spectra have positive retention indices, including 376 in the DB5
+class. For a first pass, search all spectra by setting `ri_tolerance = Inf`.
+For a DB5 analysis with calibrated query indices, a finite tolerance restricts
+the search to compatible references. Here `query` is a matrix with spectra
+in rows and nominal masses as column names.
+
+```r
+hits <- librarySearch(query, mace, ri_tolerance = Inf)
+filtered <- librarySearch(query, mace, ri = query_ri, phase = "DB5",
+                          ri_tolerance = 30)
+```
+
+The repository lists CC BY-SA 4.0. The spectrum comments include 14
+CC BY-NC-SA labels and one record without a licence label. Review the
+original terms and contributor credits before reuse. Inspect the original
+fields with `libraryMetadata(mace, which = 1L, raw = TRUE)`. GCMSprime
+retains both InChIKey fields for one record with a truncated key and uses
+the complete key in `meta$inchikey`.
 
 ## Convert an Agilent or Shimadzu library with OpenChrom
 
@@ -23,11 +148,11 @@ Install OpenChrom from the [OpenChrom download page](https://www.openchrom.net/d
 
 ## Import the MSP file in R
 
-For a full NIST library, run `readMSP()` once to create a SQLite database. GCMSprime imports spectra in batches and keeps their raw peaks, chemical identifiers and retention-index annotations together.
+For a full NIST library, run `importlib()` once to create a SQLite database. GCMSprime imports spectra in batches and keeps their raw peaks, chemical identifiers and retention-index annotations together.
 
 ```r
 library(GCMSprime)
-lib <- readMSP("library.msp", backend = "sqlite", db_file = "library.sqlite")
+lib <- importlib("library.msp", backend = "sqlite", db_file = "library.sqlite")
 ```
 
 In later sessions, reopen the database and inspect a spectrum and its available retention indices.
@@ -39,14 +164,14 @@ spectra(lib, which = 1L, nominal = TRUE, normalize = "l2")
 retentionIndices(lib, which = 1L)
 ```
 
-For a small MSP file, `readMSP("library.msp", backend = "memory")` keeps the library in memory. Matrix rows identify mass values and columns identify library spectra. Raw extraction with `format="list"` preserves the input mass/intensity arrays, including duplicate masses. Sparse extraction sums duplicate masses. Nominal binning and normalization are explicit choices.
+For a small MSP file, `importlib("library.msp", backend = "memory")` keeps the library in memory. Matrix rows identify mass values and columns identify library spectra. Raw extraction with `format="list"` preserves the input mass/intensity arrays, including duplicate masses. Sparse extraction sums duplicate masses. Nominal binning and normalization are explicit choices.
 
 ## Source formats
 
 * For MSP files exported by OpenChrom, repeated `Synon` and `Comments` tags and unknown fields remain available with `libraryMetadata(lib, raw=TRUE)`.
-* [MoNA](https://mona.fiehnlab.ucdavis.edu/downloads) provides NIST-compatible MSP exports, including its GC-MS collection. Those exports use `readMSP()`.
+* [MoNA](https://mona.fiehnlab.ucdavis.edu/downloads) provides NIST-compatible MSP exports, including its GC-MS collection. Those exports use `importlib()`.
 * [Golm](http://gmd.mpimp-golm.mpg.de/download/) MSP exports use the same interface. Source-specific annotations remain in the raw metadata; column and index conventions should be verified from the library's accompanying metadata.
-* [GCMS-ID](https://gcms-id.ca/downloads) provides predicted spectra and retention indices as CSV archives. After extraction, use `readGCMSID("NP-Atlas.csv", backend="sqlite", db_file="NP-Atlas.sqlite")`. Their predicted origin is recorded explicitly.
+* [GCMS-ID](https://gcms-id.ca/downloads) provides predicted spectra and retention indices as CSV archives. After extraction, use `importlib("NP-Atlas.csv", backend="sqlite", db_file="NP-Atlas.sqlite")`. Their predicted origin is recorded explicitly.
 
 ## Retention indices and chemical information
 

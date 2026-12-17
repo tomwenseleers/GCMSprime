@@ -40,10 +40,14 @@
 
 ## Import and inspect spectral libraries
 
+- [`importlib()`](https://tomwenseleers.github.io/GCMSprime/reference/importlib.md)
+  : Import one or more GC-EI-MS reference libraries
 - [`readMSP()`](https://tomwenseleers.github.io/GCMSprime/reference/readMSP.md)
   [`openLibrary()`](https://tomwenseleers.github.io/GCMSprime/reference/readMSP.md)
   [`print(`*`<GCMSlibrary>`*`)`](https://tomwenseleers.github.io/GCMSprime/reference/readMSP.md)
   : Import a mass spectral library
+- [`readMACE()`](https://tomwenseleers.github.io/GCMSprime/reference/readMACE.md)
+  : Download and import the MACE EI reference library
 - [`readGCMSID()`](https://tomwenseleers.github.io/GCMSprime/reference/readGCMSID.md)
   : Import a GCMS-ID predicted spectral library
 - [`libraryMetadata()`](https://tomwenseleers.github.io/GCMSprime/reference/libraryMetadata.md)
