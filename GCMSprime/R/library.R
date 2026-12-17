@@ -52,6 +52,14 @@ library_record <- function(x,id,source,encoding,origin) {
   metadata$pseudocount<-if(length(count)==1L&&is.finite(count)&&count>0) count else NA_real_
   ri<-which(keys%in%c("RI","RETENTIONINDEX","KOVATSRI","KOVATSINDEX","RIUNKNOWN","SEMISTDNP","STDNP","STDPOLAR")|
     grepl("^(RETENTIONINDEX|KOVATS|RI(DB|STANDARD|SEMI))",keys))
+  # An RI source can itself contain digits. Metadata must never generate index values.
+  ri<-ri[!grepl("(ORIGIN|SOURCE)$",keys[ri])]
+  ri_field<-function(phase, suffix) {
+    prefix<-c("RI","RETENTIONINDEX")
+    specific<-keys %in% paste0(prefix,phase,suffix)
+    idx<-if(any(specific)) specific else keys %in% paste0(prefix,suffix)
+    unique(trimws(values[idx]))
+  }
   # A single NIST retention-index line may describe more than one phase.
   # Keep the original line in raw_fields, splitting only the parsed values.
   if (length(ri)) {
@@ -82,11 +90,19 @@ library_record <- function(x,id,source,encoding,origin) {
         if(grepl("DB5|SEMISTANDARDNONPOLAR|SEMISTDNP|5MS",compact)) "DB5" else
         if(grepl("DB1|STANDARDNONPOLAR|STDNP",compact)) "DB1" else "unknown"
     }
+    status<-tolower(ri_field(phase,"ORIGIN"))
+    status[status %in% c("measured","observed")]<-"experimental"
+    status[status %in% c("computed","in silico","in-silico","simulated","theoretical")]<-"predicted"
+    status<-unique(status)
+    ri_origin<-if(length(status)) {
+      if(length(status)==1L && status %in% c("predicted","experimental")) status else "unknown"
+    } else if (grepl("PREDICT",label,ignore.case=TRUE) || origin=="predicted") "predicted" else "unknown"
+    provenance<-ri_field(phase,"SOURCE")
+    ri_source<-if(length(provenance)==1L && nzchar(provenance)) provenance else source
     data.frame(id=as.integer(id),value=number,phase_class=phase,
       column=if(is.na(column)) tags[i] else paste(tags[i],column,sep="; "),
       convention=if(grepl("KOVATS",compact)) "Kovats" else "unknown",
-      origin=if(grepl("PREDICT",compact)||origin=="predicted") "predicted" else "unknown",
-      source=source,raw=values[i],stringsAsFactors=FALSE)
+      origin=ri_origin,source=ri_source,raw=values[i],stringsAsFactors=FALSE)
   })
   list(metadata=metadata,fields=raw_fields,
     indices=do.call(rbind,indices),mass=x$mass,intensity=x$intensity)

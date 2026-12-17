@@ -122,15 +122,21 @@ Use
 to inspect source, source_file, source_record (one-based within each
 file), source_id, format and origin. Repeated compounds are retained.
 The origin of a spectrum is separate from the origin of its retention
-index. GCMS-ID and ICICLE are predictions. For ICICLE import, install
-hdf5r. Select remote parts or supply local HDF5. MACE and ICICLE files
-are checked against repository MD5 values. Other files are checked
-against local checksums recorded on first use. The 750 bins correspond
-to nominal masses 1 to 750. The 14-character connectivity key is stored
-in inchikey14, never as a full InChIKey. The ICICLE release contains no
-RI. The authors used separate AIRI predictions for RI filtering. Use
-ri_tolerance = Inf for an unrestricted search. Individual MACE licence
-labels vary, including CC BY-NC-SA.
+index. GCMS-ID and ICICLE are predictions. In MSP files, use `RI Origin`
+and `RI Source` to describe the index independently of the spectrum. For
+example, a predicted spectrum may have an experimental index. Fields
+such as `RI DB5 Origin` and `RI DB5 Source` take precedence for that
+phase. Without an explicit RI origin, a predicted spectrum retains the
+default predicted index status. Other unlabelled indices remain of
+unknown origin. For ICICLE import, install hdf5r. Select remote parts or
+supply local HDF5. MACE and ICICLE files are checked against repository
+MD5 values. Other files are checked against local checksums recorded on
+first use. The 750 bins correspond to nominal masses 1 to 750. The
+14-character connectivity key is stored in inchikey14, never as a full
+InChIKey. The ICICLE release contains no RI. The authors used separate
+AIRI predictions for RI filtering. Use ri_tolerance = Inf for an
+unrestricted search. Individual MACE licence labels vary, including CC
+BY-NC-SA.
 
 ## References
 
@@ -163,10 +169,10 @@ lib <- importlib(c(Standards = f), origin = "experimental")
 libraryMetadata(lib)
 #>   id    name formula  cas inchi inchikey smiles license    source source_id
 #> 1  1 example    <NA> <NA>  <NA>     <NA>   <NA>    <NA> Standards      <NA>
-#>         origin source_line npeaks pseudocount         source_file source_record
-#> 1 experimental           1      2          NA file5ed86fdb8d3.msp             1
-#>   format inchikey14
-#> 1    msp       <NA>
+#>         origin source_line npeaks pseudocount          source_file
+#> 1 experimental           1      2          NA file447c700d2be4.msp
+#>   source_record format inchikey14
+#> 1             1    msp       <NA>
 if (FALSE) { # \dontrun{
 importlib("MoNA", max_spectra = 100)
 paths <- importlib("ICICLE", icicle_parts = c(0,3), download_only = TRUE)

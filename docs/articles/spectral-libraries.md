@@ -51,6 +51,32 @@ always predicted. The measured or predicted status of a spectrum is
 independent of the status of its retention index. Examine both in the
 ranked results.
 
+In an MSP file, use `RI Origin` and `RI Source` when you know how an
+index was obtained. A predicted EI spectrum can carry a measured RI. For
+example, the following synthetic record includes two phases.
+
+``` text
+Name: Demonstration
+Spectrum Origin: predicted
+RI_DB5: 1200
+RI_DBWAX: 1700
+RI DB5 Origin: experimental
+RI DB5 Source: Standard mixture
+RI DBWAX Origin: predicted
+RI DBWAX Source: Example model
+Num Peaks: 2
+43 100; 57 70;
+```
+
+A phase-specific field overrides a record-wide RI field. An explicit
+`unknown` or conflicting origin labels leave the RI origin unknown. With
+no RI origin field, indices on predicted spectra default to predicted.
+Other unlabelled indices have unknown origin.
+[`libraryMetadata()`](https://tomwenseleers.github.io/GCMSprime/reference/libraryMetadata.md)
+reports the spectrum source and
+[`retentionIndices()`](https://tomwenseleers.github.io/GCMSprime/reference/retentionIndices.md)
+reports the RI source.
+
 ``` r
 
 hits <- librarySearch(query, lib, ri_tolerance = Inf)

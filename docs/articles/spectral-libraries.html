@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9020</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9021</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -179,7 +179,27 @@ converter, and a generic export may contain predictions. GCMS-ID and
 ICICLE are always predicted. The measured or predicted status of a
 spectrum is independent of the status of its retention index. Examine
 both in the ranked results.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>In an MSP file, use <code>RI Origin</code> and <code>RI Source</code>
+when you know how an index was obtained. A predicted EI spectrum can
+carry a measured RI. For example, the following synthetic record
+includes two phases.</p>
+<pre class="text"><code>Name: Demonstration
+Spectrum Origin: predicted
+RI_DB5: 1200
+RI_DBWAX: 1700
+RI DB5 Origin: experimental
+RI DB5 Source: Standard mixture
+RI DBWAX Origin: predicted
+RI DBWAX Source: Example model
+Num Peaks: 2
+43 100; 57 70;</code></pre>
+<p>A phase-specific field overrides a record-wide RI field. An explicit
+<code>unknown</code> or conflicting origin labels leave the RI origin
+unknown. With no RI origin field, indices on predicted spectra default
+to predicted. Other unlabelled indices have unknown origin.
+<code><a href="../reference/libraryMetadata.html">libraryMetadata()</a></code> reports the spectrum source and
+<code><a href="../reference/retentionIndices.html">retentionIndices()</a></code> reports the RI source.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="va">query</span>, <span class="va">lib</span>, ri_tolerance <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"query"</span>, <span class="st">"rank"</span>, <span class="st">"name"</span>, <span class="st">"source"</span>, <span class="st">"source_record"</span>,</span>
 <span>                 <span class="st">"origin"</span>, <span class="st">"ri_origin"</span>, <span class="st">"score"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
@@ -191,7 +211,7 @@ identity.</p>
 <div class="section level2">
 <h2 id="download-selected-collections">Download selected collections<a class="anchor" aria-label="anchor" href="#download-selected-collections"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mona</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MoNA"</span>, max_spectra <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="va">golm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"Golm"</span>, golm_column <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"VAR5"</span>, <span class="st">"MDN35"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">csv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"GCMS-ID"</span>, gcmsid_sets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HMDB"</span>, <span class="st">"NP-Atlas"</span><span class="op">)</span>,</span>
@@ -223,7 +243,7 @@ file.</p>
 release</a> has 87,260,988 predictions in ten parts totalling about 100
 GB. Download only the parts you need. Install the optional CRAN package
 <code>hdf5r</code> for HDF5 input.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"hdf5r"</span><span class="op">)</span></span>
 <span><span class="co"># Downloads two complete parts, about 20 GB in total</span></span>
 <span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"ICICLE"</span>, icicle_parts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span>, download_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -276,7 +296,7 @@ Möllerke (2026) covers natural products including terpenoids, pheromones
 and nonpolar lipids. Call <code>importlib("MACE")</code> to download
 only the conventional EI file (1.1 MB). Installation and package loading
 require no MACE download.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
 <span><span class="va">mace</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MACE"</span><span class="op">)</span></span>
 <span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/libraryMetadata.html">libraryMetadata</a></span><span class="op">(</span><span class="va">mace</span><span class="op">)</span></span>
@@ -297,7 +317,7 @@ on multi-index lines. For a first pass, search all spectra by setting
 query indices, a finite tolerance restricts the search to compatible
 references. Here <code>query</code> is a matrix with spectra in rows and
 nominal masses as column names.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="va">query</span>, <span class="va">mace</span>, ri_tolerance <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span><span class="va">filtered</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="va">query</span>, <span class="va">mace</span>, ri <span class="op">=</span> <span class="va">query_ri</span>, phase <span class="op">=</span> <span class="st">"DB5"</span>,</span>
 <span>                          ri_tolerance <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></code></pre></div>
@@ -358,12 +378,12 @@ file, for example as <code>library.msp</code>.</li>
 a SQLite database. GCMSprime imports spectra in batches and keeps their
 raw peaks, chemical identifiers and retention-index annotations
 together.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
 <span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend <span class="op">=</span> <span class="st">"sqlite"</span>, db_file <span class="op">=</span> <span class="st">"library.sqlite"</span><span class="op">)</span></span></code></pre></div>
 <p>In later sessions, reopen the database and inspect a spectrum and its
 available retention indices.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readMSP.html">openLibrary</a></span><span class="op">(</span><span class="st">"library.sqlite"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/libraryMetadata.html">libraryMetadata</a></span><span class="op">(</span><span class="va">lib</span>, which <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/spectra.html">spectra</a></span><span class="op">(</span><span class="va">lib</span>, which <span class="op">=</span> <span class="fl">1L</span>, nominal <span class="op">=</span> <span class="cn">TRUE</span>, normalize <span class="op">=</span> <span class="st">"l2"</span><span class="op">)</span></span>
@@ -411,7 +431,7 @@ pages and creates an indexed SQLite file in the user cache. Use
 <code>refresh = TRUE</code> to replace the public snapshot. Use
 <code><a href="../reference/importRI.html">openRI()</a></code> to reopen a database without accessing the
 network.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importRI.html">importRI</a></span><span class="op">(</span>source <span class="op">=</span> <span class="st">"pubchem"</span>, db_file <span class="op">=</span> <span class="st">"indices.sqlite"</span><span class="op">)</span></span>
 <span><span class="va">ri</span><span class="op">$</span><span class="va">sources</span></span>
 <span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importRI.html">openRI</a></span><span class="op">(</span><span class="st">"indices.sqlite"</span><span class="op">)</span></span>
@@ -431,7 +451,7 @@ CLASS, INCHIKEY or StdInChIKey and the available experimental metadata.
 This example appends two phases to the same database. Repeating the
 import skips phases already stored for that file. A changed input
 requires a new label or a complete refresh.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importRI.html">importRI</a></span><span class="op">(</span>sdf <span class="op">=</span> <span class="st">"observations.sdf"</span>, label <span class="op">=</span> <span class="st">"Local measurements"</span>,</span>
 <span>               db_file <span class="op">=</span> <span class="va">ri</span><span class="op">$</span><span class="va">path</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span></span>
 <span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importRI.html">importRI</a></span><span class="op">(</span>sdf <span class="op">=</span> <span class="st">"observations.sdf"</span>, label <span class="op">=</span> <span class="st">"Local measurements"</span>,</span>
@@ -444,7 +464,7 @@ using one database to evaluate a model trained on another.</p>
 <div class="section level2">
 <h2 id="add-external-measurements-to-spectra">Add external measurements to spectra<a class="anchor" aria-label="anchor" href="#add-external-measurements-to-spectra"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MACE"</span><span class="op">)</span></span>
 <span><span class="va">augmented</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotateLibraryRI.html">annotateLibraryRI</a></span><span class="op">(</span><span class="va">lib</span>, <span class="va">ri</span>, source <span class="op">=</span> <span class="st">"PubChem"</span>,</span>
 <span>                               phase <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DB1"</span>, <span class="st">"DB5"</span>, <span class="st">"DBWAX"</span><span class="op">)</span><span class="op">)</span></span>
@@ -459,7 +479,7 @@ independent evidence. The public heading does not always specify the RI
 convention. Explicitly labelled Lee indices and scale definitions are
 excluded from annotation. For temperature-programmed capillary data,
 select appropriate methods from the original SDF.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotateLibraryRI.html">annotateLibraryRI</a></span><span class="op">(</span><span class="va">lib</span>, <span class="va">ri</span>, source <span class="op">=</span> <span class="st">"Local measurements"</span>,</span>
 <span>                         phase <span class="op">=</span> <span class="st">"DB5"</span>, column_type <span class="op">=</span> <span class="st">"Capillary"</span>,</span>
 <span>                         program <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ramp"</span>, <span class="st">"Complex"</span><span class="op">)</span>,</span>

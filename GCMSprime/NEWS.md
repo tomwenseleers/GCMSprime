@@ -1,3 +1,10 @@
+# GCMSprime 0.1.0.9021
+
+- Preserve explicit MSP retention-index origins and sources for each phase.
+  A predicted spectrum can carry a measured index, and a measured spectrum
+  can carry a predicted index. Reimport files with these fields to update
+  existing spectral indexes.
+
 # GCMSprime 0.1.0.9020
 
 - Add `importRI()` and `openRI()` for a common SQLite database of PubChem

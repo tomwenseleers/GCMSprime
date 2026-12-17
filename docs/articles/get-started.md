@@ -41,13 +41,13 @@ In later sessions, just run
 [`library(GCMSprime)`](https://tomwenseleers.github.io/GCMSprime/).
 
 If you already have the dependencies, you can also download GCMSprime
-0.1.0.9020 for manual installation. Choose the ZIP that matches your R
+0.1.0.9021 for manual installation. Choose the ZIP that matches your R
 version.
 
 [R 4.5.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9020.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9021.zip)
 · [R 4.6.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9020.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9021.zip)
 
 ### Building from source
 

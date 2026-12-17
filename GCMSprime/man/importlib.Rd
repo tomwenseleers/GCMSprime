@@ -82,6 +82,13 @@ Use \code{\link{libraryMetadata}} to inspect source, source_file,
   source_record (one-based within each file), source_id, format and origin.
   Repeated compounds are retained. The origin of a spectrum is separate from
   the origin of its retention index. GCMS-ID and ICICLE are predictions.
+  In MSP files, use \code{RI Origin} and \code{RI Source} to describe
+  the index independently of the spectrum. For example, a predicted
+  spectrum may have an experimental index. Fields such as
+  \code{RI DB5 Origin} and \code{RI DB5 Source} take precedence for that
+  phase. Without an explicit RI origin, a predicted spectrum retains
+  the default predicted index status. Other unlabelled indices remain
+  of unknown origin.
   For ICICLE import, install hdf5r. Select remote parts or supply local HDF5.
   MACE and ICICLE files are checked against repository MD5 values. Other
   files are checked against local checksums recorded on first use.
