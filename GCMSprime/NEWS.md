@@ -1,3 +1,13 @@
+# GCMSprime 0.1.0.9020
+
+- Add `importRI()` and `openRI()` for a common SQLite database of PubChem
+  and local SDF observations. Preserve duplicate measurements and keep
+  PubChem CID links separate from observations.
+- Add `annotateLibraryRI()` to match indices to memory and SQLite spectra.
+  Search results retain the RI source, matched key, match type and sample size.
+- Parse each labelled phase on multi-index MSP lines. Reimport older
+  spectral indices to recover any previously missed phase values.
+
 # GCMSprime 0.1.0.9019
 
 - Download and cache MoNA GC-MS, Golm alkane-index libraries, GCMS-ID

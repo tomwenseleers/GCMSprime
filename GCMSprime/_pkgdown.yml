@@ -84,7 +84,7 @@ reference:
   - title: Simulate sample series
     contents: [simulateGCMSSamples]
   - title: Import and inspect spectral libraries
-    contents: [importlib, readMSP, readMACE, readGCMSID, libraryMetadata, spectra, retentionIndices]
+    contents: [importlib, importRI, annotateLibraryRI, readMSP, readMACE, readGCMSID, libraryMetadata, spectra, retentionIndices]
   - title: Calibrate retention indices and identify compounds
     contents: [calibrateRI, annotateRI, librarySearch, librarySearchEvidence, libraryIonWeights, identifyCompounds]
   - title: Shared tools and package overview

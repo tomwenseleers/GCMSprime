@@ -32,10 +32,11 @@ mismatched file is left untouched. Move it aside or choose a new
 directory. For offline installation, copy the original file into
 `cache_dir`.
 
-The 803 experimental spectra have 794 distinct full InChIKeys and 424
-positive retention indices. The normalized metadata use the complete key
-for one record with two InChIKey fields. Original fields and contributor
-credits remain available via `libraryMetadata(x, raw = TRUE)`.
+The 803 experimental spectra have 794 distinct full InChIKeys. The 424
+spectra with positive indices supply 469 phase-specific entries. The
+normalized metadata use the complete key for one record with two
+InChIKey fields. Original fields and contributor credits remain
+available via `libraryMetadata(x, raw = TRUE)`.
 
 The repository lists CC BY-SA 4.0. Individual spectrum labels vary,
 including CC BY-NC-SA. Check the original terms before reuse.

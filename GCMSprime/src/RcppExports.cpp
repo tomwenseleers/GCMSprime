@@ -81,6 +81,40 @@ BEGIN_RCPP
     return R_NilValue;
 END_RCPP
 }
+// ri_sdf_open_cpp
+SEXP ri_sdf_open_cpp(std::string path, Rcpp::CharacterVector tags);
+RcppExport SEXP _GCMSprime_ri_sdf_open_cpp(SEXP pathSEXP, SEXP tagsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type tags(tagsSEXP);
+    rcpp_result_gen = Rcpp::wrap(ri_sdf_open_cpp(path, tags));
+    return rcpp_result_gen;
+END_RCPP
+}
+// ri_sdf_read_cpp
+Rcpp::CharacterMatrix ri_sdf_read_cpp(SEXP handle, int count);
+RcppExport SEXP _GCMSprime_ri_sdf_read_cpp(SEXP handleSEXP, SEXP countSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type handle(handleSEXP);
+    Rcpp::traits::input_parameter< int >::type count(countSEXP);
+    rcpp_result_gen = Rcpp::wrap(ri_sdf_read_cpp(handle, count));
+    return rcpp_result_gen;
+END_RCPP
+}
+// ri_sdf_close_cpp
+void ri_sdf_close_cpp(SEXP handle);
+RcppExport SEXP _GCMSprime_ri_sdf_close_cpp(SEXP handleSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type handle(handleSEXP);
+    ri_sdf_close_cpp(handle);
+    return R_NilValue;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_GCMSprime_library_search_cpp", (DL_FUNC) &_GCMSprime_library_search_cpp, 14},
@@ -88,6 +122,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_GCMSprime_msp_open_cpp", (DL_FUNC) &_GCMSprime_msp_open_cpp, 1},
     {"_GCMSprime_msp_read_cpp", (DL_FUNC) &_GCMSprime_msp_read_cpp, 3},
     {"_GCMSprime_msp_close_cpp", (DL_FUNC) &_GCMSprime_msp_close_cpp, 1},
+    {"_GCMSprime_ri_sdf_open_cpp", (DL_FUNC) &_GCMSprime_ri_sdf_open_cpp, 2},
+    {"_GCMSprime_ri_sdf_read_cpp", (DL_FUNC) &_GCMSprime_ri_sdf_read_cpp, 2},
+    {"_GCMSprime_ri_sdf_close_cpp", (DL_FUNC) &_GCMSprime_ri_sdf_close_cpp, 1},
     {NULL, NULL, 0}
 };
 

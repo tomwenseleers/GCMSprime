@@ -11,8 +11,8 @@
 #'   A mismatched file is left untouched. Move it aside or choose a new directory.
 #'   For offline installation, copy the original file into \code{cache_dir}.
 #'
-#'   The 803 experimental spectra have 794 distinct full InChIKeys and 424
-#'   positive retention indices. The normalized metadata use the complete key
+#'   The 803 experimental spectra have 794 distinct full InChIKeys. The 424
+#'   spectra with positive indices supply 469 phase-specific entries. The normalized metadata use the complete key
 #'   for one record with two InChIKey fields. Original fields and contributor
 #'   credits remain available via \code{libraryMetadata(x, raw = TRUE)}.
 #'

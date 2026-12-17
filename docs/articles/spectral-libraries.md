@@ -171,8 +171,10 @@ in a directory and pass that directory to
 `importlib("MACE", cache_dir = "my-cache")`. If verification fails, move
 the suspect file aside and call the function again.
 
-Only 424 spectra have positive retention indices, including 376 in the
-DB5 class. For a first pass, search all spectra by setting
+The 424 spectra with positive RIs have 469 phase-specific values,
+including 376 in the DB5 class. Import the original file again if you
+indexed it with a version older than 0.1.0.9020, which could miss phases
+on multi-index lines. For a first pass, search all spectra by setting
 `ri_tolerance = Inf`. For a DB5 analysis with calibrated query indices,
 a finite tolerance restricts the search to compatible references. Here
 `query` is a matrix with spectra in rows and nominal masses as column
@@ -265,6 +267,95 @@ normalization are explicit choices.
   retention indices as CSV archives. After extraction, use
   `importlib("NP-Atlas.csv", backend="sqlite", db_file="NP-Atlas.sqlite")`.
   Their predicted origin is recorded explicitly.
+
+## Import a common retention-index database
+
+Install `DBI`, `RSQLite` and `jsonlite`. Without arguments,
+[`importRI()`](https://tomwenseleers.github.io/GCMSprime/reference/importRI.md)
+retrieves every page of the [PubChem Kovats Retention Index
+heading](https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1).
+The first call caches the public pages and creates an indexed SQLite
+file in the user cache. Use `refresh = TRUE` to replace the public
+snapshot. Use
+[`openRI()`](https://tomwenseleers.github.io/GCMSprime/reference/importRI.md)
+to reopen a database without accessing the network.
+
+``` r
+
+ri <- importRI(source = "pubchem", db_file = "indices.sqlite")
+ri$sources
+ri <- openRI("indices.sqlite")
+head(retentionIndices(ri, phase = "DB5"))
+```
+
+The public snapshot checked on 17 December 2026 contained 387,463
+numeric observations for 79,969 source InChIKeys across 80 pages. The
+importer preserves the source key, including annotations without a
+linked CID. The SQLite table `ri_values` holds each observation once.
+Join `ri_cids` by `source` and `source_record` when you need the PubChem
+links. There can be several measurements per compound and multiple links
+per annotation. A CID join can change row counts.
+
+The [NIST retention-index
+database](https://chemdata.nist.gov/dokuwiki/doku.php?id=chemdata:ridatabase)
+uses several index conventions. The SDF reader streams one record per
+measurement and reads KOVATS INDEX, COLUMN CLASS, INCHIKEY or
+StdInChIKey and the available experimental metadata. This example
+appends two phases to the same database. Repeating the import skips
+phases already stored for that file. A changed input requires a new
+label or a complete refresh.
+
+``` r
+
+ri <- importRI(sdf = "observations.sdf", label = "Local measurements",
+               db_file = ri$path, phase = "DB5")
+ri <- importRI(sdf = "observations.sdf", label = "Local measurements",
+               db_file = ri$path, phase = "DBWAX")
+```
+
+A local SDF import runs offline. Keep the RI database, annotated spectra
+and downstream reports local when the inputs are confidential. Sources
+can overlap. Compare provenance before combining observations or using
+one database to evaluate a model trained on another.
+
+## Add external measurements to spectra
+
+``` r
+
+lib <- importlib("MACE")
+augmented <- annotateLibraryRI(lib, ri, source = "PubChem",
+                               phase = c("DB1", "DB5", "DBWAX"))
+idx <- retentionIndices(augmented)
+table(idx$source, idx$phase_class)
+```
+
+The default uses a median for each full InChIKey, source and phase.
+`ri_n` counts observations, including repeats. Use `method = "all"` for
+individual measurements or `missing_only = TRUE` to fill absent phases.
+The original indices stay in the library. Source-specific medians do not
+guarantee independent evidence. The public heading does not always
+specify the RI convention. Explicitly labelled Lee indices and scale
+definitions are excluded from annotation. For temperature-programmed
+capillary data, select appropriate methods from the original SDF.
+
+``` r
+
+lab <- annotateLibraryRI(lib, ri, source = "Local measurements",
+                         phase = "DB5", column_type = "Capillary",
+                         program = c("Ramp", "Complex"),
+                         convention = c("Linear RI", "Normal alkane RI"))
+```
+
+Full keys provide the strictest available match. The optional
+`match = "connectivity"` also uses 14-character keys such as ICICLE’s.
+It accepts a partial match only when the eligible RI records have a
+single full key for that connectivity. An unlisted stereoisomer can
+still have a different RI. Check `ri_match` and `ri_key` in the results.
+
+For SQLite spectra, use `db_file = "annotated.sqlite"` for a new
+persistent copy. The default makes a temporary copy. Use
+`in_place = TRUE` explicitly to update the existing spectral file
+transactionally. Keep the spectral file separate from the RI database.
 
 ## Retention indices and chemical information
 

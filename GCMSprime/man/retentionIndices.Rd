@@ -7,9 +7,9 @@
 retentionIndices(x, which = NULL, phase = NULL)
 }
 \arguments{
-\item{x}{A GCMSlibrary object.}
+\item{x}{A GCMSlibrary or GCMSri object. See \code{\link{importRI}}.}
 
-\item{which}{Spectrum indices.}
+\item{which}{Spectrum indices, or observation IDs for a GCMSri database.}
 
 \item{phase}{Optional DB1, DB5, DBWAX or unknown phase filter.}
 }

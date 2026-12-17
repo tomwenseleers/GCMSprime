@@ -260,6 +260,7 @@ librarySearch <- function(x,library,calibration=NULL,ri=NULL,phase=c("DB5","DB1"
     hits$ri_assumed<-!is.na(hits$ri_phase)&hits$ri_phase=="unknown"&!is.null(unknown_phase)
     hits$ri_origin<-if('origin'%in%names(indices)) indices$origin[nearest] else NA_character_
     hits$ri_source<-if('source'%in%names(indices)) indices$source[nearest] else NA_character_
+    for(nm in intersect(c("ri_match","ri_key","ri_n"),names(indices))) hits[[nm]]<-indices[[nm]][nearest]
     hits$query_total<-query$queries$query_total[hits$query]
     hits$compound<-query$queries$compound[hits$query]
     hits$score<-1000*ifelse(hits$method%in%c(1L,2L),1-hits$distance,

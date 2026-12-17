@@ -21,3 +21,15 @@ msp_close_cpp <- function(handle) {
     invisible(.Call(`_GCMSprime_msp_close_cpp`, handle))
 }
 
+ri_sdf_open_cpp <- function(path, tags) {
+    .Call(`_GCMSprime_ri_sdf_open_cpp`, path, tags)
+}
+
+ri_sdf_read_cpp <- function(handle, count) {
+    .Call(`_GCMSprime_ri_sdf_read_cpp`, handle, count)
+}
+
+ri_sdf_close_cpp <- function(handle) {
+    invisible(.Call(`_GCMSprime_ri_sdf_close_cpp`, handle))
+}
+

@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9019</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9020</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -289,8 +289,10 @@ unmodified <a href="https://leopard.tu-braunschweig.de/api/v2/objects/dbbs_mods_
 in a directory and pass that directory to
 <code>importlib("MACE", cache_dir = "my-cache")</code>. If verification
 fails, move the suspect file aside and call the function again.</p>
-<p>Only 424 spectra have positive retention indices, including 376 in
-the DB5 class. For a first pass, search all spectra by setting
+<p>The 424 spectra with positive RIs have 469 phase-specific values,
+including 376 in the DB5 class. Import the original file again if you
+indexed it with a version older than 0.1.0.9020, which could miss phases
+on multi-index lines. For a first pass, search all spectra by setting
 <code>ri_tolerance = Inf</code>. For a DB5 analysis with calibrated
 query indices, a finite tolerance restricts the search to compatible
 references. Here <code>query</code> is a matrix with spectra in rows and
@@ -397,6 +399,82 @@ extraction, use
 <code>importlib("NP-Atlas.csv", backend="sqlite", db_file="NP-Atlas.sqlite")</code>.
 Their predicted origin is recorded explicitly.</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="import-a-common-retention-index-database">Import a common retention-index database<a class="anchor" aria-label="anchor" href="#import-a-common-retention-index-database"></a>
+</h2>
+<p>Install <code>DBI</code>, <code>RSQLite</code> and
+<code>jsonlite</code>. Without arguments, <code><a href="../reference/importRI.html">importRI()</a></code>
+retrieves every page of the <a href="https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1" class="external-link">PubChem
+Kovats Retention Index heading</a>. The first call caches the public
+pages and creates an indexed SQLite file in the user cache. Use
+<code>refresh = TRUE</code> to replace the public snapshot. Use
+<code><a href="../reference/importRI.html">openRI()</a></code> to reopen a database without accessing the
+network.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importRI.html">importRI</a></span><span class="op">(</span>source <span class="op">=</span> <span class="st">"pubchem"</span>, db_file <span class="op">=</span> <span class="st">"indices.sqlite"</span><span class="op">)</span></span>
+<span><span class="va">ri</span><span class="op">$</span><span class="va">sources</span></span>
+<span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importRI.html">openRI</a></span><span class="op">(</span><span class="st">"indices.sqlite"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">ri</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The public snapshot checked on 17 December 2026 contained 387,463
+numeric observations for 79,969 source InChIKeys across 80 pages. The
+importer preserves the source key, including annotations without a
+linked CID. The SQLite table <code>ri_values</code> holds each
+observation once. Join <code>ri_cids</code> by <code>source</code> and
+<code>source_record</code> when you need the PubChem links. There can be
+several measurements per compound and multiple links per annotation. A
+CID join can change row counts.</p>
+<p>The <a href="https://chemdata.nist.gov/dokuwiki/doku.php?id=chemdata:ridatabase" class="external-link">NIST
+retention-index database</a> uses several index conventions. The SDF
+reader streams one record per measurement and reads KOVATS INDEX, COLUMN
+CLASS, INCHIKEY or StdInChIKey and the available experimental metadata.
+This example appends two phases to the same database. Repeating the
+import skips phases already stored for that file. A changed input
+requires a new label or a complete refresh.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importRI.html">importRI</a></span><span class="op">(</span>sdf <span class="op">=</span> <span class="st">"observations.sdf"</span>, label <span class="op">=</span> <span class="st">"Local measurements"</span>,</span>
+<span>               db_file <span class="op">=</span> <span class="va">ri</span><span class="op">$</span><span class="va">path</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span></span>
+<span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importRI.html">importRI</a></span><span class="op">(</span>sdf <span class="op">=</span> <span class="st">"observations.sdf"</span>, label <span class="op">=</span> <span class="st">"Local measurements"</span>,</span>
+<span>               db_file <span class="op">=</span> <span class="va">ri</span><span class="op">$</span><span class="va">path</span>, phase <span class="op">=</span> <span class="st">"DBWAX"</span><span class="op">)</span></span></code></pre></div>
+<p>A local SDF import runs offline. Keep the RI database, annotated
+spectra and downstream reports local when the inputs are confidential.
+Sources can overlap. Compare provenance before combining observations or
+using one database to evaluate a model trained on another.</p>
+</div>
+<div class="section level2">
+<h2 id="add-external-measurements-to-spectra">Add external measurements to spectra<a class="anchor" aria-label="anchor" href="#add-external-measurements-to-spectra"></a>
+</h2>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MACE"</span><span class="op">)</span></span>
+<span><span class="va">augmented</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotateLibraryRI.html">annotateLibraryRI</a></span><span class="op">(</span><span class="va">lib</span>, <span class="va">ri</span>, source <span class="op">=</span> <span class="st">"PubChem"</span>,</span>
+<span>                               phase <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DB1"</span>, <span class="st">"DB5"</span>, <span class="st">"DBWAX"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">augmented</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">idx</span><span class="op">$</span><span class="va">source</span>, <span class="va">idx</span><span class="op">$</span><span class="va">phase_class</span><span class="op">)</span></span></code></pre></div>
+<p>The default uses a median for each full InChIKey, source and phase.
+<code>ri_n</code> counts observations, including repeats. Use
+<code>method = "all"</code> for individual measurements or
+<code>missing_only = TRUE</code> to fill absent phases. The original
+indices stay in the library. Source-specific medians do not guarantee
+independent evidence. The public heading does not always specify the RI
+convention. Explicitly labelled Lee indices and scale definitions are
+excluded from annotation. For temperature-programmed capillary data,
+select appropriate methods from the original SDF.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotateLibraryRI.html">annotateLibraryRI</a></span><span class="op">(</span><span class="va">lib</span>, <span class="va">ri</span>, source <span class="op">=</span> <span class="st">"Local measurements"</span>,</span>
+<span>                         phase <span class="op">=</span> <span class="st">"DB5"</span>, column_type <span class="op">=</span> <span class="st">"Capillary"</span>,</span>
+<span>                         program <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ramp"</span>, <span class="st">"Complex"</span><span class="op">)</span>,</span>
+<span>                         convention <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Linear RI"</span>, <span class="st">"Normal alkane RI"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Full keys provide the strictest available match. The optional
+<code>match = "connectivity"</code> also uses 14-character keys such as
+ICICLE’s. It accepts a partial match only when the eligible RI records
+have a single full key for that connectivity. An unlisted stereoisomer
+can still have a different RI. Check <code>ri_match</code> and
+<code>ri_key</code> in the results.</p>
+<p>For SQLite spectra, use <code>db_file = "annotated.sqlite"</code> for
+a new persistent copy. The default makes a temporary copy. Use
+<code>in_place = TRUE</code> explicitly to update the existing spectral
+file transactionally. Keep the spectral file separate from the RI
+database.</p>
 </div>
 <div class="section level2">
 <h2 id="retention-indices-and-chemical-information">Retention indices and chemical information<a class="anchor" aria-label="anchor" href="#retention-indices-and-chemical-information"></a>

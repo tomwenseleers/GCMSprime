@@ -52,6 +52,21 @@ library_record <- function(x,id,source,encoding,origin) {
   metadata$pseudocount<-if(length(count)==1L&&is.finite(count)&&count>0) count else NA_real_
   ri<-which(keys%in%c("RI","RETENTIONINDEX","KOVATSRI","KOVATSINDEX","RIUNKNOWN","SEMISTDNP","STDNP","STDPOLAR")|
     grepl("^(RETENTIONINDEX|KOVATS|RI(DB|STANDARD|SEMI))",keys))
+  # A single NIST retention-index line may describe more than one phase.
+  # Keep the original line in raw_fields, splitting only the parsed values.
+  if (length(ri)) {
+    pattern <- "(?i)\\b(?:SemiStdNP|StdNP|StdPolar|User)\\s*=\\s*[0-9][^[:space:];,\"]*"
+    pieces <- regmatches(values[ri],gregexpr(pattern,values[ri],perl=TRUE))
+    multi <- lengths(pieces)>1L
+    if (any(multi)) {
+      idx <- rep(ri[multi],lengths(pieces)[multi])
+      prior <- length(values)
+      values <- c(values,unlist(pieces[multi],use.names=FALSE))
+      tags <- c(tags,tags[idx])
+      keys <- c(keys,keys[idx])
+      ri <- c(ri[!multi],prior+seq_along(idx))
+    }
+  }
   ri<-ri[!duplicated(paste(keys[ri],trimws(values[ri]),sep="\r"))]
   indices<-lapply(ri,function(i) {
     number<-suppressWarnings(as.numeric(sub("^.*?([0-9]+(?:\\.[0-9]+)?).*$","\\1",values[i],perl=TRUE)))
@@ -289,12 +304,13 @@ spectra <- function(x,which=NULL,format=c("matrix","list"),nominal=FALSE,
 }
 
 #' Extract retention indices and their provenance
-#' @param x A GCMSlibrary object.
-#' @param which Spectrum indices.
+#' @param x A GCMSlibrary or GCMSri object. See \code{\link{importRI}}.
+#' @param which Spectrum indices, or observation IDs for a GCMSri database.
 #' @param phase Optional DB1, DB5, DBWAX or unknown phase filter.
 #' @return A long data frame with one row per recorded index.
 #' @export
 retentionIndices <- function(x,which=NULL,phase=NULL) {
+  if(inherits(x,"GCMSri")) return(ri_get(x,which,phase))
   ids<-library_ids(x,which)
   if(x$backend=="memory") {
     z<-x$indices
@@ -303,12 +319,13 @@ retentionIndices <- function(x,which=NULL,phase=NULL) {
     con<-library_connect(x);on.exit(DBI::dbDisconnect(con))
     table <- library_ri_table(con)
     z<-if(!is.null(table)&&length(ids)) DBI::dbGetQuery(con,
-      paste0("SELECT * FROM ",DBI::dbQuoteIdentifier(con,table)," WHERE id IN (",paste(unique(ids),collapse=","),")")) else NULL
+      paste0("SELECT * FROM ",DBI::dbQuoteIdentifier(con,table),
+             if(is.null(which)) " ORDER BY id" else paste0(" WHERE id IN (",paste(unique(ids),collapse=","),")"))) else NULL
   }
   if(is.null(z)) return(data.frame(id=integer(),value=numeric(),phase_class=character(),
     column=character(),convention=character(),origin=character(),source=character(),raw=character()))
   if(!is.null(phase)) z<-z[z$phase_class%in%phase,,drop=FALSE]
-  z[order(match(z$id,ids)),,drop=FALSE]
+  if(is.null(which)) z[order(z$id),,drop=FALSE] else z[order(match(z$id,ids)),,drop=FALSE]
 }
 
 #' @rdname readMSP

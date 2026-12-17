@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9019</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9020</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,12 @@
       <small>Source: <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.0.9020" id="gcmsprime-0109020">GCMSprime 0.1.0.9020<a class="anchor" aria-label="anchor" href="#gcmsprime-0109020"></a></h2>
+<ul><li>Add <code><a href="../reference/importRI.html">importRI()</a></code> and <code><a href="../reference/importRI.html">openRI()</a></code> for a common SQLite database of PubChem and local SDF observations. Preserve duplicate measurements and keep PubChem CID links separate from observations.</li>
+<li>Add <code><a href="../reference/annotateLibraryRI.html">annotateLibraryRI()</a></code> to match indices to memory and SQLite spectra. Search results retain the RI source, matched key, match type and sample size.</li>
+<li>Parse each labelled phase on multi-index MSP lines. Reimport older spectral indices to recover any previously missed phase values.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0.9019" id="gcmsprime-0109019">GCMSprime 0.1.0.9019<a class="anchor" aria-label="anchor" href="#gcmsprime-0109019"></a></h2>
 <ul><li>Download and cache MoNA GC-MS, Golm alkane-index libraries, GCMS-ID collections and selected ICICLE parts through <code><a href="../reference/importlib.html">importlib()</a></code>.</li>

@@ -42,6 +42,12 @@
 
 - [`importlib()`](https://tomwenseleers.github.io/GCMSprime/reference/importlib.md)
   : Import one or more GC-EI-MS reference libraries
+- [`importRI()`](https://tomwenseleers.github.io/GCMSprime/reference/importRI.md)
+  [`openRI()`](https://tomwenseleers.github.io/GCMSprime/reference/importRI.md)
+  [`print(`*`<GCMSri>`*`)`](https://tomwenseleers.github.io/GCMSprime/reference/importRI.md)
+  : Import and combine retention indices in SQLite
+- [`annotateLibraryRI()`](https://tomwenseleers.github.io/GCMSprime/reference/annotateLibraryRI.md)
+  : Add external retention indices to reference spectra
 - [`readMSP()`](https://tomwenseleers.github.io/GCMSprime/reference/readMSP.md)
   [`openLibrary()`](https://tomwenseleers.github.io/GCMSprime/reference/readMSP.md)
   [`print(`*`<GCMSlibrary>`*`)`](https://tomwenseleers.github.io/GCMSprime/reference/readMSP.md)

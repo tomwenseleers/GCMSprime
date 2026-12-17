@@ -52,9 +52,9 @@ library(GCMSprime)
 
 In later sessions, just run `library(GCMSprime)`.
 
-If you already have the dependencies, you can also download GCMSprime 0.1.0.9019 for manual installation. Choose the ZIP that matches your R version.
+If you already have the dependencies, you can also download GCMSprime 0.1.0.9020 for manual installation. Choose the ZIP that matches your R version.
 
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9019.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9019.zip)
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9020.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9020.zip)
 
 ### Building from source
 
@@ -305,7 +305,21 @@ Each part is approximately 9–11 GB. Row limits only affect import.
 For GCMS-ID the default is all five collections. Use `gcmsid_sets`
 to restrict the download.
 
-MACE contains 803 spectra and 424 positive retention indices. Some entries
+### Add retention indices by molecular identity
+
+```r
+ri <- importRI()                     # all PubChem RI annotations
+lib <- annotateLibraryRI(importlib("MACE"), ri, phase = "DB5")
+table(retentionIndices(lib)$source)
+```
+
+`importRI(sdf = "observations.sdf", db_file = ri$path)` adds local
+NIST-style observations to the same SQLite database. Local import does
+not contact PubChem. Keep any database containing private measurements local.
+The [library guide](https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.html)
+explains phase selection, matching and repeated measurements.
+
+Of the 803 MACE spectra, 424 supply 469 positive retention indices. Some entries
 carry noncommercial licence labels. Inspect `libraryMetadata(mace)$license`
 before reuse. ICICLE supplies no retention indices. Use
 `search = list(ri_tolerance = Inf)` in `gcmsDeco()` to include references
@@ -358,7 +372,7 @@ appreciate a citation to the package:
 
 Wenseleers T, Vanderaa C (2026).
 *GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R*.
-R package version 0.1.0.9019,
+R package version 0.1.0.9020,
 <https://tomwenseleers.github.io/GCMSprime/>.
 
 The [Authors and Citation page](authors.html#citation) also provides the

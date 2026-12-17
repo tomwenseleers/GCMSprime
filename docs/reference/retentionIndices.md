@@ -12,11 +12,12 @@ retentionIndices(x, which = NULL, phase = NULL)
 
 - x:
 
-  A GCMSlibrary object.
+  A GCMSlibrary or GCMSri object. See
+  [`importRI`](https://tomwenseleers.github.io/GCMSprime/reference/importRI.md).
 
 - which:
 
-  Spectrum indices.
+  Spectrum indices, or observation IDs for a GCMSri database.
 
 - phase:
 
