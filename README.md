@@ -42,9 +42,9 @@ library(GCMSprime)
 
 In later sessions, just run `library(GCMSprime)`.
 
-If you already have the dependencies, you can also download GCMSprime 0.1.0.9018 for manual installation. Choose the ZIP that matches your R version.
+If you already have the dependencies, you can also download GCMSprime 0.1.0.9019 for manual installation. Choose the ZIP that matches your R version.
 
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9018.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9018.zip)
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9019.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9019.zip)
 
 ### Building from source
 
@@ -291,13 +291,15 @@ A separate 100-sample fit processed **550 million ion measurements** at the same
 ## Spectral library search
 
 Use `importlib()` for a single library or a mixture of measured and predicted
-EI spectra. Supply file paths in a vector. The optional `"MACE"` entry downloads
-and caches the conventional EI library from TU Braunschweig.
+EI spectra. Combine file paths and download names in one vector. GCMSprime
+caches the original spectral files for offline use. The recognized downloads
+are `"MACE"`, `"MoNA"`, `"Golm"`, `"GCMS-ID"` and `"ICICLE"`.
 
 ```r
 library(GCMSprime)
 mace <- importlib("MACE")
-lib <- importlib(c("MACE", "Golm.msp", "NP-Atlas.csv"),
+lib <- importlib(c("MACE", "MoNA", "Golm", "GCMS-ID"),
+                 gcmsid_sets = "NP-Atlas", golm_column = "VAR5",
                  db_file = "combined.sqlite")
 # In later sessions
 lib <- openLibrary("combined.sqlite")
@@ -312,10 +314,16 @@ searchable even when other sources contain the same compound.
 | Library or export | Input | Reference |
 | --- | --- | --- |
 | NIST EI and OpenChrom exports | MSP text | [NIST SRD 1A](https://www.nist.gov/srd/nist-standard-reference-database-1a), [OpenChrom](https://www.openchrom.net/) |
-| Golm and MoNA | GC-MS MSP text | [Golm Metabolome Database](http://gmd.mpimp-golm.mpg.de/download/), [MoNA](https://mona.fiehnlab.ucdavis.edu/downloads) |
+| Golm and MoNA | Automatic download or GC-MS MSP text | [Golm Metabolome Database](http://gmd.mpimp-golm.mpg.de/download/), [MoNA](https://mona.fiehnlab.ucdavis.edu/downloads) |
 | MACE Release 9 | `"MACE"` or local EI .mspec | [Schulz and Möllerke (2026)](https://doi.org/10.24355/dbbs.084-202608061011-0) |
-| GCMS-ID predictions | Extracted CSV | [Paper](https://doi.org/10.1093/nar/gkae425), [downloads](https://gcms-id.ca/downloads) |
-| ICICLE predictions | Local HDF5 parts, optional `hdf5r` | [Lederbauer et al. (2026)](https://doi.org/10.1021/acs.analchem.6c06136), [Zenodo data](https://zenodo.org/records/22854374), [code](https://github.com/coleygroup/icicle) |
+| GCMS-ID predictions | Selected downloads or extracted CSV | [Paper](https://doi.org/10.1093/nar/gkae425), [downloads](https://gcms-id.ca/downloads) |
+| ICICLE predictions | Selected or local HDF5 parts, optional `hdf5r` | [Lederbauer et al. (2026)](https://doi.org/10.1021/acs.analchem.6c06136), [Zenodo data](https://zenodo.org/records/22854374), [code](https://github.com/coleygroup/icicle) |
+
+For ICICLE select the parts explicitly, for example
+`importlib("ICICLE", icicle_parts = c(0, 3), download_only = TRUE)`.
+Each part is approximately 9–11 GB. Row limits only affect import.
+For GCMS-ID the default is all five collections. Use `gcmsid_sets`
+to restrict the download.
 
 MACE contains 803 spectra and 424 positive retention indices. Some entries
 carry noncommercial licence labels. Inspect `libraryMetadata(mace)$license`

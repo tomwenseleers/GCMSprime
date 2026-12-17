@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9019</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,8 +120,8 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span></code></pre></div>
 <p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code>.</p>
-<p>If you already have the dependencies, you can also download GCMSprime 0.1.0.9018 for manual installation. Choose the ZIP that matches your R version.</p>
-<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9018.zip" class="external-link">R 4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9018.zip" class="external-link">R 4.6.x ZIP</a></p>
+<p>If you already have the dependencies, you can also download GCMSprime 0.1.0.9019 for manual installation. Choose the ZIP that matches your R version.</p>
+<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9019.zip" class="external-link">R 4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9019.zip" class="external-link">R 4.6.x ZIP</a></p>
 </div>
 <div class="section level3">
 <h3 id="building-from-source">Building from source<a class="anchor" aria-label="anchor" href="#building-from-source"></a>
@@ -524,11 +524,12 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <div class="section level2">
 <h2 id="spectral-library-search">Spectral library search<a class="anchor" aria-label="anchor" href="#spectral-library-search"></a>
 </h2>
-<p>Use <code><a href="reference/importlib.html">importlib()</a></code> for a single library or a mixture of measured and predicted EI spectra. Supply file paths in a vector. The optional <code>"MACE"</code> entry downloads and caches the conventional EI library from TU Braunschweig.</p>
+<p>Use <code><a href="reference/importlib.html">importlib()</a></code> for a single library or a mixture of measured and predicted EI spectra. Combine file paths and download names in one vector. GCMSprime caches the original spectral files for offline use. The recognized downloads are <code>"MACE"</code>, <code>"MoNA"</code>, <code>"Golm"</code>, <code>"GCMS-ID"</code> and <code>"ICICLE"</code>.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
 <span><span class="va">mace</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MACE"</span><span class="op">)</span></span>
-<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MACE"</span>, <span class="st">"Golm.msp"</span>, <span class="st">"NP-Atlas.csv"</span><span class="op">)</span>,</span>
+<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MACE"</span>, <span class="st">"MoNA"</span>, <span class="st">"Golm"</span>, <span class="st">"GCMS-ID"</span><span class="op">)</span>,</span>
+<span>                 gcmsid_sets <span class="op">=</span> <span class="st">"NP-Atlas"</span>, golm_column <span class="op">=</span> <span class="st">"VAR5"</span>,</span>
 <span>                 db_file <span class="op">=</span> <span class="st">"combined.sqlite"</span><span class="op">)</span></span>
 <span><span class="co"># In later sessions</span></span>
 <span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/readMSP.html">openLibrary</a></span><span class="op">(</span><span class="st">"combined.sqlite"</span><span class="op">)</span></span>
@@ -555,7 +556,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 </tr>
 <tr>
 <td>Golm and MoNA</td>
-<td>GC-MS MSP text</td>
+<td>Automatic download or GC-MS MSP text</td>
 <td>
 <a href="http://gmd.mpimp-golm.mpg.de/download/" class="external-link">Golm Metabolome Database</a>, <a href="https://mona.fiehnlab.ucdavis.edu/downloads" class="external-link">MoNA</a>
 </td>
@@ -568,14 +569,14 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 </tr>
 <tr>
 <td>GCMS-ID predictions</td>
-<td>Extracted CSV</td>
+<td>Selected downloads or extracted CSV</td>
 <td>
 <a href="https://doi.org/10.1093/nar/gkae425" class="external-link">Paper</a>, <a href="https://gcms-id.ca/downloads" class="external-link">downloads</a>
 </td>
 </tr>
 <tr>
 <td>ICICLE predictions</td>
-<td>Local HDF5 parts, optional <code>hdf5r</code>
+<td>Selected or local HDF5 parts, optional <code>hdf5r</code>
 </td>
 <td>
 <a href="https://doi.org/10.1021/acs.analchem.6c06136" class="external-link">Lederbauer et al. (2026)</a>, <a href="https://zenodo.org/records/22854374" class="external-link">Zenodo data</a>, <a href="https://github.com/coleygroup/icicle" class="external-link">code</a>
@@ -583,6 +584,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 </tr>
 </tbody>
 </table>
+<p>For ICICLE select the parts explicitly, for example <code>importlib("ICICLE", icicle_parts = c(0, 3), download_only = TRUE)</code>. Each part is approximately 9–11 GB. Row limits only affect import. For GCMS-ID the default is all five collections. Use <code>gcmsid_sets</code> to restrict the download.</p>
 <p>MACE contains 803 spectra and 424 positive retention indices. Some entries carry noncommercial licence labels. Inspect <code>libraryMetadata(mace)$license</code> before reuse. ICICLE supplies no retention indices. Use <code>search = list(ri_tolerance = Inf)</code> in <code><a href="reference/gcmsDeco.html">gcmsDeco()</a></code> to include references without an index. The following example restricts candidates by DB5 index.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend<span class="op">=</span><span class="st">"sqlite"</span>, db_file<span class="op">=</span><span class="st">"library.sqlite"</span><span class="op">)</span></span>
@@ -625,7 +627,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>An article describing the methods implemented in GCMSprime is in preparation. If you use the package before the article is formally published, we would appreciate a citation to the package:</p>
-<p>Wenseleers T, Vanderaa C (2026). <em>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R</em>. R package version 0.1.0.9018, <a href="https://tomwenseleers.github.io/GCMSprime/" class="uri">https://tomwenseleers.github.io/GCMSprime/</a>.</p>
+<p>Wenseleers T, Vanderaa C (2026). <em>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R</em>. R package version 0.1.0.9019, <a href="https://tomwenseleers.github.io/GCMSprime/" class="uri">https://tomwenseleers.github.io/GCMSprime/</a>.</p>
 <p>The <a href="authors.html#citation">Authors and Citation page</a> also provides the citation in BibTeX format. Please also cite the methodological sources linked in the help pages where relevant.</p>
 </div>
 <div class="section level2">

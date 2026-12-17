@@ -7,13 +7,15 @@ output: rmarkdown::html_document
 ## Combine measured and predicted spectra
 
 Use `importlib()` for a single library or a mixture of measured and predicted
-EI spectra. Supply file paths in a vector. The optional `"MACE"` entry downloads
-and caches the conventional EI library from TU Braunschweig.
+EI spectra. Combine file paths and download names in one vector. GCMSprime
+caches the original spectral files for offline use. The recognized downloads
+are `"MACE"`, `"MoNA"`, `"Golm"`, `"GCMS-ID"` and `"ICICLE"`.
 
 ```r
 library(GCMSprime)
 mace <- importlib("MACE")
-lib <- importlib(c("MACE", "Golm.msp", "NP-Atlas.csv"),
+lib <- importlib(c("MACE", "MoNA", "Golm", "GCMS-ID"),
+                 gcmsid_sets = "NP-Atlas", golm_column = "VAR5",
                  db_file = "combined.sqlite")
 # In later sessions
 lib <- openLibrary("combined.sqlite")
@@ -28,10 +30,10 @@ searchable even when other sources contain the same compound.
 | Library or export | Input | Reference |
 | --- | --- | --- |
 | NIST EI and OpenChrom exports | MSP text | [NIST SRD 1A](https://www.nist.gov/srd/nist-standard-reference-database-1a), [OpenChrom](https://www.openchrom.net/) |
-| Golm and MoNA | GC-MS MSP text | [Golm Metabolome Database](http://gmd.mpimp-golm.mpg.de/download/), [MoNA](https://mona.fiehnlab.ucdavis.edu/downloads) |
+| Golm and MoNA | Automatic download or GC-MS MSP text | [Golm Metabolome Database](http://gmd.mpimp-golm.mpg.de/download/), [MoNA](https://mona.fiehnlab.ucdavis.edu/downloads) |
 | MACE Release 9 | `"MACE"` or local EI .mspec | [Schulz and Möllerke (2026)](https://doi.org/10.24355/dbbs.084-202608061011-0) |
-| GCMS-ID predictions | Extracted CSV | [Paper](https://doi.org/10.1093/nar/gkae425), [downloads](https://gcms-id.ca/downloads) |
-| ICICLE predictions | Local HDF5 parts, optional `hdf5r` | [Lederbauer et al. (2026)](https://doi.org/10.1021/acs.analchem.6c06136), [Zenodo data](https://zenodo.org/records/22854374), [code](https://github.com/coleygroup/icicle) |
+| GCMS-ID predictions | Selected downloads or extracted CSV | [Paper](https://doi.org/10.1093/nar/gkae425), [downloads](https://gcms-id.ca/downloads) |
+| ICICLE predictions | Selected or local HDF5 parts, optional `hdf5r` | [Lederbauer et al. (2026)](https://doi.org/10.1021/acs.analchem.6c06136), [Zenodo data](https://zenodo.org/records/22854374), [code](https://github.com/coleygroup/icicle) |
 
 The combination of `source` and `source_record` locates an input spectrum.
 The global `id` is its position in the combined library. `source_id` holds
@@ -58,7 +60,33 @@ Here `query` is a numeric matrix with one spectrum per row and nominal
 masses as column names. A high score gives a candidate identification.
 Predictions alone cannot confirm a compound's identity.
 
-## Select ICICLE predictions from a local HDF5 part
+## Download selected collections
+
+```r
+mona <- importlib("MoNA", max_spectra = 100)
+golm <- importlib("Golm", golm_column = c("VAR5", "MDN35"))
+csv <- importlib("GCMS-ID", gcmsid_sets = c("HMDB", "NP-Atlas"),
+                 download_only = TRUE)
+```
+
+MoNA uses the GC-MS MSP export listed in its current catalogue. Install
+`jsonlite` for the first lookup. Golm defaults to VAR5 with alkane indices.
+MDN35 indices keep their column label and have no automatic DB5 assignment.
+GCMS-ID downloads all five sets by default. Select any combination of
+`NIST20`, `HMDB`, `NP-MRD_Plants`, `NP-Atlas` and `NSLE`. When one name
+expands to multiple files, each file retains its own source label.
+
+`download_only = TRUE` returns the local paths without building a library.
+The cache defaults to `tools::R_user_dir("GCMSprime", "cache")`. Supply a
+different `cache_dir` for a fresh snapshot. GCMSprime verifies MACE and
+ICICLE against published MD5 values. For changing releases, it records a
+local checksum after the first successful extraction and checks it on reuse.
+If a server is unavailable, pass a trusted local file directly or copy
+the extracted file into the cache using the filename given in the error.
+For a reusable SQLite index specify a new `db_file`. Automatic SQLite
+storage for downloads otherwise uses a temporary file.
+
+## Select ICICLE predictions for download or local import
 
 The [ICICLE PubChem release](https://zenodo.org/records/22854374) has
 87,260,988 predictions in ten parts totalling about 100 GB. Download only
@@ -66,13 +94,19 @@ the parts you need. Install the optional CRAN package `hdf5r` for HDF5 input.
 
 ```r
 install.packages("hdf5r")
-part <- "icicle_random_split_predictions_part00.hdf5"
+# Downloads two complete parts, about 20 GB in total
+paths <- importlib("ICICLE", icicle_parts = c(0, 3), download_only = TRUE)
+part <- paths[1]
 preview <- importlib(part, icicle_rows = 1:1000, backend = "memory")
 candidates <- importlib(c("MACE", part), icicle_rows = c(5, 23, 100),
                         db_file = "candidates.sqlite")
 hits <- librarySearch(query, candidates, ri_tolerance = Inf)
 ```
 
+Parts are numbered 0 through 9. Use `icicle_parts = 0:9` for all parts.
+Omitting the selector stops before the download. For a direct import,
+`importlib("ICICLE", icicle_parts = 0, icicle_rows = 1:1000, backend = "memory")`
+downloads or reuses part 00 and imports its first thousand rows.
 Rows are one-based within each part. Supply increasing positions.
 `max_spectra` limits each input separately. Without a subset, importing
 a full part can take substantial time and use considerably more disk
@@ -83,7 +117,12 @@ SMILES serves as the display name. `inchikey14` identifies connectivity,
 so stereoisomers cannot be distinguished by this key. The full `inchikey`
 is missing. Nominal molecular weight and fragment count are available via
 `libraryMetadata(preview, which = 1, raw = TRUE)`. ICICLE supplies no RI.
-A finite RI tolerance excludes these references.
+A finite RI tolerance excludes these references. The authors'
+[retrieval configuration](https://github.com/coleygroup/icicle/blob/7d8a63180d7afc157fb8490bf352ce3a7c13fe85/examples/configs/pubchem_retrieval/default.yaml)
+points to a separate Parquet file of AIRI predictions. The
+[Zenodo release](https://zenodo.org/records/22854374) does not include that
+file. To include ICICLE candidates use `ri_tolerance = Inf`. For predicted
+spectra with column-specific RIs, see the [GCMS-ID downloads](https://gcms-id.ca/downloads).
 
 ## Prepare vendor exports
 

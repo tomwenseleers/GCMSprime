@@ -1,5 +1,14 @@
 # Changelog
 
+## GCMSprime 0.1.0.9019
+
+- Download and cache MoNA GC-MS, Golm alkane-index libraries, GCMS-ID
+  collections and selected ICICLE parts through
+  [`importlib()`](https://tomwenseleers.github.io/GCMSprime/reference/importlib.md).
+- Use `download_only = TRUE` to prepare an offline cache. Parse Golm
+  analyte names, InChIKeys and retention indices from repeated Synon
+  fields.
+
 ## GCMSprime 0.1.0.9018
 
 - Use

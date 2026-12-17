@@ -1,8 +1,8 @@
 # Import one or more GC-EI-MS reference libraries
 
-Combine local spectral files and the optional MACE EI download in input
-order. Each spectrum receives a global ID while retaining its source and
-original record.
+Combine local spectral files and optional downloads in input order. Each
+spectrum receives a global ID while retaining its source and original
+record.
 
 ## Usage
 
@@ -19,7 +19,11 @@ importlib(
   icicle_rows = NULL,
   cache_dir = tools::R_user_dir("GCMSprime", "cache"),
   encoding = "UTF-8",
-  strict = TRUE
+  strict = TRUE,
+  icicle_parts = NULL,
+  gcmsid_sets = "all",
+  golm_column = "VAR5",
+  download_only = FALSE
 )
 ```
 
@@ -27,9 +31,8 @@ importlib(
 
 - files:
 
-  Character vector of paths. Use `"MACE"` to retrieve the
-  checksum-verified conventional EI release. Names can label individual
-  inputs.
+  Paths or download names `MACE`, `MoNA`, `Golm`, `GCMS-ID` and
+  `ICICLE`. Vector names label individual inputs.
 
 - format:
 
@@ -56,7 +59,8 @@ importlib(
 - db_file:
 
   Path for a new SQLite library. Defaults to the first local input path
-  with .sqlite appended. Reopen with
+  with .sqlite appended for local files. With downloads the default is a
+  temporary SQLite file. Reopen persistent indices with
   [`openLibrary`](https://tomwenseleers.github.io/GCMSprime/reference/readMSP.md).
 
 - batch_size:
@@ -74,8 +78,8 @@ importlib(
 
 - cache_dir:
 
-  MACE download directory, see
-  [`readMACE`](https://tomwenseleers.github.io/GCMSprime/reference/readMACE.md).
+  Directory for reusable downloads. Use a new directory to refresh a
+  snapshot. MoNA catalogue lookup requires jsonlite.
 
 - encoding:
 
@@ -85,9 +89,28 @@ importlib(
 
   Check declared MSP peak counts.
 
+- icicle_parts:
+
+  Required for the ICICLE download. Choose distinct part numbers from 0
+  to 9, e.g. `c(0,3)`. Each part is about 9 to 11 GB.
+
+- gcmsid_sets:
+
+  Collections to download. Default `"all"` selects NIST20, HMDB,
+  NP-MRD_Plants, NP-Atlas and NSLE. Use a subset for previews.
+
+- golm_column:
+
+  Golm alkane-index library, VAR5 (default), MDN35 or both.
+
+- download_only:
+
+  If TRUE, return resolved file paths without importing. Row limits
+  affect import only. Downloads always contain whole files.
+
 ## Value
 
-A `GCMSlibrary` for
+File paths for download_only, otherwise a `GCMSlibrary` for
 [`librarySearch`](https://tomwenseleers.github.io/GCMSprime/reference/librarySearch.md)
 or
 [`gcmsDeco`](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.md).
@@ -99,10 +122,13 @@ Use
 to inspect source, source_file, source_record (one-based within each
 file), source_id, format and origin. Repeated compounds are retained.
 The origin of a spectrum is separate from the origin of its retention
-index. GCMS-ID and ICICLE are predictions. For ICICLE, install the hdf5r
-package and supply local HDF5 parts. The 750 bins correspond to nominal
-masses 1 to 750. The 14-character connectivity key is stored in
-inchikey14, never as a full InChIKey. No RI is supplied. Use
+index. GCMS-ID and ICICLE are predictions. For ICICLE import, install
+hdf5r. Select remote parts or supply local HDF5. MACE and ICICLE files
+are checked against repository MD5 values. Other files are checked
+against local checksums recorded on first use. The 750 bins correspond
+to nominal masses 1 to 750. The 14-character connectivity key is stored
+in inchikey14, never as a full InChIKey. The ICICLE release contains no
+RI. The authors used separate AIRI predictions for RI filtering. Use
 ri_tolerance = Inf for an unrestricted search. Individual MACE licence
 labels vary, including CC BY-NC-SA.
 
@@ -126,6 +152,7 @@ Lederbauer, Wang and Coley (2026), ICICLE.
 [doi:10.1021/acs.analchem.6c06136](https://doi.org/10.1021/acs.analchem.6c06136)
 . Predicted PubChem spectra:
 [doi:10.5281/zenodo.22854374](https://doi.org/10.5281/zenodo.22854374) .
+Retrieval workflow: <https://github.com/coleygroup/icicle>.
 
 ## Examples
 
@@ -137,11 +164,13 @@ libraryMetadata(lib)
 #>   id    name formula  cas inchi inchikey smiles license    source source_id
 #> 1  1 example    <NA> <NA>  <NA>     <NA>   <NA>    <NA> Standards      <NA>
 #>         origin source_line npeaks pseudocount         source_file source_record
-#> 1 experimental           1      2          NA file9b6c50f5566.msp             1
+#> 1 experimental           1      2          NA file5ed86fdb8d3.msp             1
 #>   format inchikey14
 #> 1    msp       <NA>
 if (FALSE) { # \dontrun{
-mix <- importlib(c("MACE", "Golm.msp", "NP-Atlas.csv"),
+importlib("MoNA", max_spectra = 100)
+paths <- importlib("ICICLE", icicle_parts = c(0,3), download_only = TRUE)
+mix <- importlib(c("MACE", "Golm", "GCMS-ID"), gcmsid_sets = "NP-Atlas",
                  db_file = "combined.sqlite")
 subset <- importlib("icicle_random_split_predictions_part00.hdf5",
                     icicle_rows = 1:1000, backend = "memory")

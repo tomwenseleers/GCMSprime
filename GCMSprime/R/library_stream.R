@@ -19,6 +19,7 @@ library_stream <- function(input, append_batch, batch_size, encoding, strict) {
               (type=="mona" && any(nzchar(instrument) & !grepl("unknown|predicted|in.silico",instrument,ignore.case=TRUE)))) "experimental" else "unknown"
       }
       rec <- library_record(x,row,input$source,if (type=="gcmsid") "UTF-8" else encoding,origin)
+      if (type=="golm") rec <- golm_record(rec,basename(file))
       rec$metadata$source_file <- basename(file)
       rec$metadata$source_record <- as.integer(row)
       rec$metadata$format <- type

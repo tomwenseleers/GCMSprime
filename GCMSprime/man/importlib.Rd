@@ -16,12 +16,16 @@ importlib(
   icicle_rows = NULL,
   cache_dir = tools::R_user_dir("GCMSprime", "cache"),
   encoding = "UTF-8",
-  strict = TRUE
+  strict = TRUE,
+  icicle_parts = NULL,
+  gcmsid_sets = "all",
+  golm_column = "VAR5",
+  download_only = FALSE
 )
 }
 \arguments{
-\item{files}{Character vector of paths. Use \code{"MACE"} to retrieve the
-checksum-verified conventional EI release. Names can label individual inputs.}
+\item{files}{Paths or download names \code{MACE}, \code{MoNA}, \code{Golm},
+\code{GCMS-ID} and \code{ICICLE}. Vector names label individual inputs.}
 
 \item{format}{One format or one per input. \code{"auto"} detects MSP (including
 NIST, OpenChrom, MoNA and Golm exports), MACE, GCMS-ID CSV and ICICLE HDF5.
@@ -38,7 +42,8 @@ and explicit spectrum origin tags. Unlabelled generic MSP remains unknown.}
 Auto selects SQLite for inputs totalling over 100 MB or when db_file is given.}
 
 \item{db_file}{Path for a new SQLite library. Defaults to the first local
-input path with .sqlite appended. Reopen with \code{\link{openLibrary}}.}
+input path with .sqlite appended for local files. With downloads the
+default is a temporary SQLite file. Reopen persistent indices with \code{\link{openLibrary}}.}
 
 \item{batch_size}{Number of spectra processed at a time.}
 
@@ -47,17 +52,29 @@ input path with .sqlite appended. Reopen with \code{\link{openLibrary}}.}
 \item{icicle_rows}{Optional positive, increasing, one-based row numbers
 within each ICICLE part. Subsetting precedes max_spectra.}
 
-\item{cache_dir}{MACE download directory, see \code{\link{readMACE}}.}
+\item{cache_dir}{Directory for reusable downloads. Use a new directory to
+refresh a snapshot. MoNA catalogue lookup requires jsonlite.}
 
 \item{encoding}{Character encoding for MSP text.}
 
 \item{strict}{Check declared MSP peak counts.}
+
+\item{icicle_parts}{Required for the ICICLE download. Choose distinct part
+numbers from 0 to 9, e.g. \code{c(0,3)}. Each part is about 9 to 11 GB.}
+
+\item{gcmsid_sets}{Collections to download. Default \code{"all"} selects
+NIST20, HMDB, NP-MRD_Plants, NP-Atlas and NSLE. Use a subset for previews.}
+
+\item{golm_column}{Golm alkane-index library, VAR5 (default), MDN35 or both.}
+
+\item{download_only}{If TRUE, return resolved file paths without importing.
+Row limits affect import only. Downloads always contain whole files.}
 }
 \value{
-A \code{GCMSlibrary} for \code{\link{librarySearch}} or \code{\link{gcmsDeco}}.
+File paths for download_only, otherwise a \code{GCMSlibrary} for \code{\link{librarySearch}} or \code{\link{gcmsDeco}}.
 }
 \description{
-Combine local spectral files and the optional MACE EI download in input order.
+Combine local spectral files and optional downloads in input order.
 Each spectrum receives a global ID while retaining its source and original record.
 }
 \details{
@@ -65,10 +82,13 @@ Use \code{\link{libraryMetadata}} to inspect source, source_file,
   source_record (one-based within each file), source_id, format and origin.
   Repeated compounds are retained. The origin of a spectrum is separate from
   the origin of its retention index. GCMS-ID and ICICLE are predictions.
-  For ICICLE, install the hdf5r package and supply local HDF5 parts.
+  For ICICLE import, install hdf5r. Select remote parts or supply local HDF5.
+  MACE and ICICLE files are checked against repository MD5 values. Other
+  files are checked against local checksums recorded on first use.
   The 750 bins correspond to nominal masses 1 to 750. The 14-character
   connectivity key is stored in inchikey14, never as a full InChIKey.
-  No RI is supplied. Use ri_tolerance = Inf for an unrestricted search.
+  The ICICLE release contains no RI. The authors used separate AIRI
+  predictions for RI filtering. Use ri_tolerance = Inf for an unrestricted search.
   Individual MACE licence labels vary, including CC BY-NC-SA.
 }
 \examples{
@@ -77,7 +97,9 @@ writeLines(c("Name: example", "Num Peaks: 2", "43 100; 57 20;"), f)
 lib <- importlib(c(Standards = f), origin = "experimental")
 libraryMetadata(lib)
 \dontrun{
-mix <- importlib(c("MACE", "Golm.msp", "NP-Atlas.csv"),
+importlib("MoNA", max_spectra = 100)
+paths <- importlib("ICICLE", icicle_parts = c(0,3), download_only = TRUE)
+mix <- importlib(c("MACE", "Golm", "GCMS-ID"), gcmsid_sets = "NP-Atlas",
                  db_file = "combined.sqlite")
 subset <- importlib("icicle_random_split_predictions_part00.hdf5",
                     icicle_rows = 1:1000, backend = "memory")
@@ -95,4 +117,5 @@ GCMS-ID (2024). \doi{10.1093/nar/gkae425}. \url{https://gcms-id.ca/downloads}
 
 Lederbauer, Wang and Coley (2026), ICICLE. \doi{10.1021/acs.analchem.6c06136}.
 Predicted PubChem spectra: \doi{10.5281/zenodo.22854374}.
+Retrieval workflow: \url{https://github.com/coleygroup/icicle}.
 }
