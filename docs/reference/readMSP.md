@@ -14,7 +14,7 @@ readMSP(
   batch_size = 1000L,
   source = basename(file),
   encoding = "UTF-8",
-  origin = c("unknown", "experimental", "predicted"),
+  origin = c("auto", "unknown", "experimental", "predicted"),
   strict = TRUE,
   max_spectra = Inf
 )
@@ -54,7 +54,8 @@ print(x, ...)
 
 - origin:
 
-  Whether spectra are experimental, predicted or of unknown origin.
+  By default read explicit spectrum origin tags and leave unlabelled
+  spectra unknown. Supply a single origin to override the tags.
 
 - strict:
 
@@ -119,12 +120,14 @@ lib
 #> 1 spectra; memory library
 libraryMetadata(lib)
 #>   id    name formula  cas inchi inchikey smiles license               source
-#> 1  1 example   C2H6O <NA>  <NA>     <NA>   <NA>    <NA> file5a843f96219c.msp
-#>   source_id  origin source_line npeaks pseudocount
-#> 1      <NA> unknown           1      3          NA
+#> 1  1 example   C2H6O <NA>  <NA>     <NA>   <NA>    <NA> fileed1833504ecc.msp
+#>   source_id  origin source_line npeaks pseudocount          source_file
+#> 1      <NA> unknown           1      3          NA fileed1833504ecc.msp
+#>   source_record format inchikey14
+#> 1             1    msp       <NA>
 retentionIndices(lib)
 #>   id value phase_class column convention  origin               source raw
-#> 1  1   560         DB5 RI_DB5    unknown unknown file5a843f96219c.msp 560
+#> 1  1   560         DB5 RI_DB5    unknown unknown fileed1833504ecc.msp 560
 spectra(lib)
 #> 3 x 1 sparse Matrix of class "dgCMatrix"
 #>      1

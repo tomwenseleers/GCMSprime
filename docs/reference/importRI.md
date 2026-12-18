@@ -113,8 +113,8 @@ if (all(vapply(c("DBI", "RSQLite", "jsonlite"), requireNamespace,
   ri <- importRI(sdf = f, db_file = db)
   retentionIndices(ri, phase = "DB5")
 }
-#>   id             source source_record source_id observation provider name
-#> 1  1 filea2d4672abf.sdf             1      <NA>           1      SDF <NA>
+#>   id               source source_record source_id observation provider name
+#> 1  1 fileed185c413bc0.sdf             1      <NA>           1      SDF <NA>
 #>   inchikey reported_key key_status value            column_class phase_class
 #> 1     <NA>         <NA>    missing  1050 Semi-standard non-polar         DB5
 #>    convention column column_type program       origin

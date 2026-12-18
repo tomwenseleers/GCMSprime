@@ -6,8 +6,6 @@
 \alias{GCMSprime-package}
 \title{Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R}
 \description{
-\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
-
 Chromatogram deconvolution, compound spectra, integrated areas and reproducible reports, built on sparse log-concave matrix factorization. Spectral library tools preserve chemical metadata and retention-index provenance.
 }
 \details{
@@ -20,6 +18,11 @@ Use \code{\link{calibrateRI}} to estimate retention indices from alkane
 standards and \code{\link{identifyCompounds}} to rank candidates from
 a reference library. A ranked match records spectral and retention-index
 agreement for inspection.
+
+\code{\link{importlib}} combines spectral libraries, including an offline
+library of predicted methylalkane spectra. Use \code{\link{importRI}} for
+public PubChem observations and \code{\link{predictRI}} for structure-based
+predictions. \code{\link{annotateLibraryRI}} retains the origin of each index.
 }
 \seealso{
 Useful links:

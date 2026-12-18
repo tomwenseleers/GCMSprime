@@ -1,9 +1,11 @@
 #' Import one or more GC-EI-MS reference libraries
 #'
-#' Combine local spectral files and optional downloads in input order.
+#' Combine local spectral files, the bundled methylalkane library and
+#' optional downloads in input order.
 #' Each spectrum receives a global ID while retaining its source and original record.
 #'
-#' @param files Paths or download names \code{MACE}, \code{MoNA}, \code{Golm},
+#' @param files Paths, \code{"methylalkanes"} for the bundled MSP, or the
+#'   download names \code{MACE}, \code{MoNA}, \code{Golm},
 #'   \code{GCMS-ID} and \code{ICICLE}. Vector names label individual inputs.
 #' @param icicle_parts Required for the ICICLE download. Choose distinct part
 #'   numbers from 0 to 9, e.g. \code{c(0,3)}. Each part is about 9 to 11 GB.
@@ -23,7 +25,7 @@
 #' @param backend Storage type, \code{auto}, \code{memory} or \code{sqlite}.
 #'   Auto selects SQLite for inputs totalling over 100 MB or when db_file is given.
 #' @param db_file Path for a new SQLite library. Defaults to the first local
-#'   input path with .sqlite appended for local files. With downloads the
+#'   input path with .sqlite appended for local files. With bundled files or downloads the
 #'   default is a temporary SQLite file. Reopen persistent indices with \code{\link{openLibrary}}.
 #' @param batch_size Number of spectra processed at a time.
 #' @param max_spectra Positive limit per input, or one limit per file.
@@ -38,6 +40,19 @@
 #'   source_record (one-based within each file), source_id, format and origin.
 #'   Repeated compounds are retained. The origin of a spectrum is separate from
 #'   the origin of its retention index. GCMS-ID and ICICLE are predictions.
+#'
+#'   \code{importlib("methylalkanes")} reads 541 predicted EI spectra offline.
+#'   Use \code{download_only = TRUE} to obtain the installed MSP path.
+#'   The 304 monomethylalkanes (8 to 38 total carbons) and 237 dimethylalkanes
+#'   (8 to 25 total carbons) have DB1 and DB5 class indices. These are medians
+#'   of checked experimental PubChem observations or in silico predictions
+#'   from a separate model fitted to PubChem indices for methylalkanes.
+#'   DBWAX indices are included only for 47 compounds with accepted observations.
+#'   Use \code{\link{retentionIndices}} to inspect each value's origin and source.
+#'   The library is intended for ranking candidates. Isomers can be hard to
+#'   distinguish and the names leave stereochemistry unspecified.
+#'   See \code{\link{predictRI}} for prediction on other structures.
+#'
 #'   In MSP files, use \code{RI Origin} and \code{RI Source} to describe
 #'   the index independently of the spectrum. For example, a predicted
 #'   spectrum may have an experimental index. Fields such as
@@ -54,6 +69,9 @@
 #'   predictions for RI filtering. Use ri_tolerance = Inf for an unrestricted search.
 #'   Individual MACE licence labels vary, including CC BY-NC-SA.
 #' @references
+#' PubChem Kovats Retention Index annotations.
+#' \url{https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats\%20Retention\%20Index/JSON?page=1}
+#'
 #' \url{https://www.nist.gov/srd/nist-standard-reference-database-1a}
 #'
 #' \url{https://www.openchrom.net/}, \url{https://mona.fiehnlab.ucdavis.edu/downloads},
@@ -71,6 +89,8 @@
 #' writeLines(c("Name: example", "Num Peaks: 2", "43 100; 57 20;"), f)
 #' lib <- importlib(c(Standards = f), origin = "experimental")
 #' libraryMetadata(lib)
+#' branched <- importlib("methylalkanes", max_spectra = 3)
+#' retentionIndices(branched, phase = "DB5")
 #' \dontrun{
 #' importlib("MoNA", max_spectra = 100)
 #' paths <- importlib("ICICLE", icicle_parts = c(0,3), download_only = TRUE)
@@ -117,6 +137,27 @@ importlib <- function(files, format="auto", source=names(files), origin="auto",
       !nzchar(trimws(cache_dir))) stop("Supply a single cache directory.")
   key <- tolower(sub("^gcms-id$","gcmsid",files,ignore.case=TRUE))
   remote <- key %in% c("mace","mona","golm","gcmsid","icicle")
+  bundled <- key %in% c("methylalkanes","methylalkane")
+  # A path returned by download_only also points inside the installation.
+  # It must never become the default location of a new SQLite database.
+  same_name <- tolower(basename(files)) == "methylalkanes.msp" & file.exists(files)
+  if (any(same_name)) {
+    installed <- system.file("extdata", "methylalkanes.msp", package="GCMSprime")
+    if (nzchar(installed)) bundled[same_name] <-
+      normalizePath(files[same_name]) == normalizePath(installed)
+  }
+  if (any(bundled)) {
+    if (any(!format[bundled] %in% c("auto","msp")))
+      stop("The methylalkane library uses MSP format.")
+    if (any(!origin[bundled] %in% c("auto","predicted")))
+      stop("Methylalkane EI spectra are predicted.")
+    if (is.null(source)) source <- rep("", count)
+    source[bundled & !nzchar(source)] <- "GCMSprime methylalkanes v1"
+    files[bundled] <- system.file("extdata", "methylalkanes.msp",
+                                  package="GCMSprime", mustWork=TRUE)
+    format[bundled] <- "msp"
+    origin[bundled] <- "predicted"
+  }
   if (!is.null(icicle_parts) && !any(key=="icicle"))
     stop("icicle_parts requires the ICICLE download name.")
   if (any(remote)) {
@@ -177,7 +218,7 @@ importlib <- function(files, format="auto", source=names(files), origin="auto",
   if (backend=="auto")
     backend <- if (!is.null(db_file) || sum(file.size(files))>1e8) "sqlite" else "memory"
   if (backend=="sqlite" && is.null(db_file))
-    db_file <- if (any(remote)) tempfile(fileext=".sqlite") else paste0(files[1],".sqlite")
+    db_file <- if (any(remote | bundled)) tempfile(fileext=".sqlite") else paste0(files[1],".sqlite")
   library_store(inputs,backend,db_file,batch_size,encoding,strict)
 }
 

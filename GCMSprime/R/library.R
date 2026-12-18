@@ -120,7 +120,8 @@ library_record <- function(x,id,source,encoding,origin) {
 #' @param batch_size Number of records buffered per transaction.
 #' @param source Library provenance, defaulting to the input filename.
 #' @param encoding Text encoding; UTF-8 input with Windows-1252 fallback is supported.
-#' @param origin Whether spectra are experimental, predicted or of unknown origin.
+#' @param origin By default read explicit spectrum origin tags and leave
+#'   unlabelled spectra unknown. Supply a single origin to override the tags.
 #' @param strict Check the declared number of peaks against the parsed pairs.
 #' @param max_spectra Optional import limit, useful for previews.
 #' @return A GCMSlibrary object. Memory objects contain sparse spectra;
@@ -158,7 +159,7 @@ library_record <- function(x,id,source,encoding,origin) {
 #' @export
 readMSP <- function(file,backend=c("auto","memory","sqlite"),db_file=NULL,
                      batch_size=1000L,source=basename(file),encoding="UTF-8",
-                     origin=c("unknown","experimental","predicted"),strict=TRUE,
+                     origin=c("auto","unknown","experimental","predicted"),strict=TRUE,
                      max_spectra=Inf) {
   backend<-match.arg(backend);origin<-match.arg(origin)
   importlib(file, format="msp", backend=backend, db_file=db_file,

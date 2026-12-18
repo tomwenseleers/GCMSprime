@@ -42,9 +42,9 @@ library(GCMSprime)
 
 In later sessions, just run `library(GCMSprime)`.
 
-If you already have the dependencies, you can also download GCMSprime 0.1.0.9021 for manual installation. Choose the ZIP that matches your R version.
+If you already have the dependencies, you can also download GCMSprime 0.1.0.9022 for manual installation. Choose the ZIP that matches your R version.
 
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9021.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9021.zip)
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9022.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9022.zip)
 
 ### Building from source
 
@@ -318,12 +318,44 @@ searchable even when other sources contain the same compound.
 | MACE Release 9 | `"MACE"` or local EI .mspec | [Schulz and Möllerke (2026)](https://doi.org/10.24355/dbbs.084-202608061011-0) |
 | GCMS-ID predictions | Selected downloads or extracted CSV | [Paper](https://doi.org/10.1093/nar/gkae425), [downloads](https://gcms-id.ca/downloads) |
 | ICICLE predictions | Selected or local HDF5 parts, optional `hdf5r` | [Lederbauer et al. (2026)](https://doi.org/10.1021/acs.analchem.6c06136), [Zenodo data](https://zenodo.org/records/22854374), [code](https://github.com/coleygroup/icicle) |
+| GCMSprime methylalkanes | `"methylalkanes"` or [bundled MSP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/GCMSprime/inst/extdata/methylalkanes.msp) | Predicted EI spectra. Checked [PubChem RI annotations](https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1) and phase-specific estimates |
 
 For ICICLE select the parts explicitly, for example
 `importlib("ICICLE", icicle_parts = c(0, 3), download_only = TRUE)`.
 Each part is approximately 9–11 GB. Row limits only affect import.
 For GCMS-ID the default is all five collections. Use `gcmsid_sets`
 to restrict the download.
+
+### Search predicted methylalkane spectra offline
+
+```r
+branched <- importlib("methylalkanes")
+idx <- retentionIndices(branched)
+table(idx$phase_class, idx$origin)
+```
+
+The [bundled MSP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/GCMSprime/inst/extdata/methylalkanes.msp) contains 304 monomethylalkanes and
+237 dimethylalkanes. All EI spectra are predicted. Each DB1 and DB5 index
+is either an experimental [PubChem](https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1) median or an in silico estimate
+from a methylalkane model fitted to public indices. The 47 DBWAX values
+are all experimental. Library import requires neither Python nor a network
+connection.
+
+### Predict retention indices from structures
+
+```r
+setupRI()     # once per user cache, only for structure-based prediction
+p <- predictRI(smiles = c("CCCCCCCC", "CC(=O)C"), DB5 = c(800, NA))
+p[, c("DB5_pred", "DB1_pred", "DB1_method", "DBWAX_pred")]
+```
+
+The optional CPU predictor accepts SMILES and InChIs. It uses an experimental
+DB5 input for DB1 and DBWAX transfer when available. Otherwise it estimates
+each phase directly from the structure. `setupRI()` uses Python 3.10–3.12,
+installs NumPy and RDKit in a separate environment and caches the 72.3 MB
+[model file](https://github.com/tomwenseleers/GCMSprime/releases/download/v0.1.0.9022/GCMSprime-PubChem-v1.npz). Prediction runs offline. See the
+[prediction guide](https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction.html)
+for installation, validation and uncertainty.
 
 ### Add retention indices by molecular identity
 

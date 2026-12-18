@@ -1,5 +1,25 @@
 # Changelog
 
+## GCMSprime 0.1.0.9022
+
+- `importlib("methylalkanes")` opens 541 predicted EI spectra offline.
+  The bundled MSP distinguishes experimental PubChem medians from
+  predicted retention indices for each column class.
+- [`setupRI()`](https://tomwenseleers.github.io/GCMSprime/reference/setupRI.md)
+  prepares an optional CPU predictor.
+  [`predictRI()`](https://tomwenseleers.github.io/GCMSprime/reference/predictRI.md)
+  accepts SMILES and InChIs and estimates DB5, DB1 and DBWAX indices. A
+  supplied DB5 measurement enables phase transfer. The usual
+  installation and spectral library import have no new R dependencies.
+- [`annotateLibraryRI()`](https://tomwenseleers.github.io/GCMSprime/reference/annotateLibraryRI.md)
+  accepts prediction tables and fills missing phases by default for
+  these tables.
+  [`asPredictedRI()`](https://tomwenseleers.github.io/GCMSprime/reference/asPredictedRI.md)
+  saves estimates to a separate SQLite database.
+- [`readMSP()`](https://tomwenseleers.github.io/GCMSprime/reference/readMSP.md)
+  now uses explicit spectrum origin tags by default. Spectra with no
+  such tags retain unknown origin.
+
 ## GCMSprime 0.1.0.9021
 
 - Preserve explicit MSP retention-index origins and sources for each

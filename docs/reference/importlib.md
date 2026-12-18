@@ -1,8 +1,8 @@
 # Import one or more GC-EI-MS reference libraries
 
-Combine local spectral files and optional downloads in input order. Each
-spectrum receives a global ID while retaining its source and original
-record.
+Combine local spectral files, the bundled methylalkane library and
+optional downloads in input order. Each spectrum receives a global ID
+while retaining its source and original record.
 
 ## Usage
 
@@ -31,8 +31,9 @@ importlib(
 
 - files:
 
-  Paths or download names `MACE`, `MoNA`, `Golm`, `GCMS-ID` and
-  `ICICLE`. Vector names label individual inputs.
+  Paths, `"methylalkanes"` for the bundled MSP, or the download names
+  `MACE`, `MoNA`, `Golm`, `GCMS-ID` and `ICICLE`. Vector names label
+  individual inputs.
 
 - format:
 
@@ -59,8 +60,8 @@ importlib(
 - db_file:
 
   Path for a new SQLite library. Defaults to the first local input path
-  with .sqlite appended for local files. With downloads the default is a
-  temporary SQLite file. Reopen persistent indices with
+  with .sqlite appended for local files. With bundled files or downloads
+  the default is a temporary SQLite file. Reopen persistent indices with
   [`openLibrary`](https://tomwenseleers.github.io/GCMSprime/reference/readMSP.md).
 
 - batch_size:
@@ -122,23 +123,42 @@ Use
 to inspect source, source_file, source_record (one-based within each
 file), source_id, format and origin. Repeated compounds are retained.
 The origin of a spectrum is separate from the origin of its retention
-index. GCMS-ID and ICICLE are predictions. In MSP files, use `RI Origin`
-and `RI Source` to describe the index independently of the spectrum. For
-example, a predicted spectrum may have an experimental index. Fields
-such as `RI DB5 Origin` and `RI DB5 Source` take precedence for that
-phase. Without an explicit RI origin, a predicted spectrum retains the
-default predicted index status. Other unlabelled indices remain of
-unknown origin. For ICICLE import, install hdf5r. Select remote parts or
-supply local HDF5. MACE and ICICLE files are checked against repository
-MD5 values. Other files are checked against local checksums recorded on
-first use. The 750 bins correspond to nominal masses 1 to 750. The
-14-character connectivity key is stored in inchikey14, never as a full
-InChIKey. The ICICLE release contains no RI. The authors used separate
-AIRI predictions for RI filtering. Use ri_tolerance = Inf for an
-unrestricted search. Individual MACE licence labels vary, including CC
-BY-NC-SA.
+index. GCMS-ID and ICICLE are predictions.
+
+`importlib("methylalkanes")` reads 541 predicted EI spectra offline. Use
+`download_only = TRUE` to obtain the installed MSP path. The 304
+monomethylalkanes (8 to 38 total carbons) and 237 dimethylalkanes (8 to
+25 total carbons) have DB1 and DB5 class indices. These are medians of
+checked experimental PubChem observations or in silico predictions from
+a separate model fitted to PubChem indices for methylalkanes. DBWAX
+indices are included only for 47 compounds with accepted observations.
+Use
+[`retentionIndices`](https://tomwenseleers.github.io/GCMSprime/reference/retentionIndices.md)
+to inspect each value's origin and source. The library is intended for
+ranking candidates. Isomers can be hard to distinguish and the names
+leave stereochemistry unspecified. See
+[`predictRI`](https://tomwenseleers.github.io/GCMSprime/reference/predictRI.md)
+for prediction on other structures.
+
+In MSP files, use `RI Origin` and `RI Source` to describe the index
+independently of the spectrum. For example, a predicted spectrum may
+have an experimental index. Fields such as `RI DB5 Origin` and
+`RI DB5 Source` take precedence for that phase. Without an explicit RI
+origin, a predicted spectrum retains the default predicted index status.
+Other unlabelled indices remain of unknown origin. For ICICLE import,
+install hdf5r. Select remote parts or supply local HDF5. MACE and ICICLE
+files are checked against repository MD5 values. Other files are checked
+against local checksums recorded on first use. The 750 bins correspond
+to nominal masses 1 to 750. The 14-character connectivity key is stored
+in inchikey14, never as a full InChIKey. The ICICLE release contains no
+RI. The authors used separate AIRI predictions for RI filtering. Use
+ri_tolerance = Inf for an unrestricted search. Individual MACE licence
+labels vary, including CC BY-NC-SA.
 
 ## References
+
+PubChem Kovats Retention Index annotations.
+<https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1>
 
 <https://www.nist.gov/srd/nist-standard-reference-database-1a>
 
@@ -170,9 +190,19 @@ libraryMetadata(lib)
 #>   id    name formula  cas inchi inchikey smiles license    source source_id
 #> 1  1 example    <NA> <NA>  <NA>     <NA>   <NA>    <NA> Standards      <NA>
 #>         origin source_line npeaks pseudocount          source_file
-#> 1 experimental           1      2          NA file447c700d2be4.msp
+#> 1 experimental           1      2          NA fileed18343845f9.msp
 #>   source_record format inchikey14
 #> 1             1    msp       <NA>
+branched <- importlib("methylalkanes", max_spectra = 3)
+retentionIndices(branched, phase = "DB5")
+#>   id value phase_class column convention       origin
+#> 1  1 765.0         DB5 RI_DB5    unknown experimental
+#> 4  2 772.8         DB5 RI_DB5    unknown experimental
+#> 7  3 767.0         DB5 RI_DB5    unknown experimental
+#>                               source   raw
+#> 1 PubChem ANID 304027 (median, n=65)   765
+#> 4 PubChem ANID 303932 (median, n=66) 772.8
+#> 7 PubChem ANID 303924 (median, n=64)   767
 if (FALSE) { # \dontrun{
 importlib("MoNA", max_spectra = 100)
 paths <- importlib("ICICLE", icicle_parts = c(0,3), download_only = TRUE)

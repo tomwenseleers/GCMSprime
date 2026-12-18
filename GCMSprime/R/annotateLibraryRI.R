@@ -143,7 +143,9 @@ ri_annotate_sqlite <- function(x,ri,match,missing_only,db_file,in_place,batch_si
 #' preserving the original spectra, their provenance and any existing indices.
 #'
 #' @param x A GCMSlibrary created by \code{\link{importlib}} or \code{\link{openLibrary}}.
-#' @param ri A GCMSri object or the path to its SQLite file.
+#' @param ri A GCMSri object, the path to its SQLite file, or the result
+#'   of \code{\link{predictRI}}. Use \code{\link{asPredictedRI}} to save
+#'   predictions for reuse.
 #' @param phase Column classes to add. Unknown phases are excluded by default.
 #' @param source Optional source labels from \code{ri$sources}.
 #' @param match Match complete InChIKeys by default. With \code{"connectivity"}
@@ -151,6 +153,7 @@ ri_annotate_sqlite <- function(x,ri,match,missing_only,db_file,in_place,batch_si
 #'   key exists for the block. Such matches cannot resolve stereochemistry.
 #' @param method Use the median per key, phase and source or retain all values.
 #' @param missing_only Only add phases absent from a spectrum before this call.
+#'   Defaults to TRUE for a prediction data frame and FALSE for an RI database.
 #' @param convention,program,column_type Optional exact filters on the stored
 #'   method fields, particularly useful for local SDF observations.
 #' @param db_file For a disk-backed spectral library, a new output file.
@@ -180,6 +183,8 @@ annotateLibraryRI <- function(x,ri,phase=c("DB1","DB5","DBWAX"),source=NULL,
                               missing_only=FALSE,convention=NULL,program=NULL,column_type=NULL,
                               db_file=NULL,in_place=FALSE,batch_size=50000L) {
   if (!inherits(x,"GCMSlibrary")) stop("Supply a GCMSlibrary.")
+  predicted <- inherits(ri,"GCMSriPrediction")
+  if (predicted && missing(missing_only)) missing_only <- TRUE
   if (inherits(ri,"GCMSri")) ri <- ri$path
   match <- match.arg(match)
   method <- match.arg(method)
@@ -189,8 +194,9 @@ annotateLibraryRI <- function(x,ri,phase=c("DB1","DB5","DBWAX"),source=NULL,
       batch_size<1 || batch_size>1e6 || batch_size!=floor(batch_size)) stop("Invalid batch_size.")
   if (x$backend=="memory" && (!is.null(db_file) || in_place))
     stop("db_file and in_place apply to disk-backed spectral libraries.")
-  con <- ri_connection(ri)
+  con <- if (predicted) ri_connection(":memory:",write=TRUE) else ri_connection(ri)
   on.exit(DBI::dbDisconnect(con))
+  if (predicted) ri_write_predictions(con, ri_prediction_values(ri))
   ri_prepare(con,phase,source,convention,program,column_type,method,match)
   if (x$backend=="sqlite")
     return(ri_annotate_sqlite(x,con,match,missing_only,db_file,in_place,batch_size))

@@ -11,6 +11,11 @@
 #' a reference library. A ranked match records spectral and retention-index
 #' agreement for inspection.
 #'
+#' \code{\link{importlib}} combines spectral libraries, including an offline
+#' library of predicted methylalkane spectra. Use \code{\link{importRI}} for
+#' public PubChem observations and \code{\link{predictRI}} for structure-based
+#' predictions. \code{\link{annotateLibraryRI}} retains the origin of each index.
+#'
 #' @keywords internal
 #' @import L0glm
 #' @import logconNMF

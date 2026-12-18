@@ -24,7 +24,8 @@ importlib(
 )
 }
 \arguments{
-\item{files}{Paths or download names \code{MACE}, \code{MoNA}, \code{Golm},
+\item{files}{Paths, \code{"methylalkanes"} for the bundled MSP, or the
+download names \code{MACE}, \code{MoNA}, \code{Golm},
 \code{GCMS-ID} and \code{ICICLE}. Vector names label individual inputs.}
 
 \item{format}{One format or one per input. \code{"auto"} detects MSP (including
@@ -42,7 +43,7 @@ and explicit spectrum origin tags. Unlabelled generic MSP remains unknown.}
 Auto selects SQLite for inputs totalling over 100 MB or when db_file is given.}
 
 \item{db_file}{Path for a new SQLite library. Defaults to the first local
-input path with .sqlite appended for local files. With downloads the
+input path with .sqlite appended for local files. With bundled files or downloads the
 default is a temporary SQLite file. Reopen persistent indices with \code{\link{openLibrary}}.}
 
 \item{batch_size}{Number of spectra processed at a time.}
@@ -74,7 +75,8 @@ Row limits affect import only. Downloads always contain whole files.}
 File paths for download_only, otherwise a \code{GCMSlibrary} for \code{\link{librarySearch}} or \code{\link{gcmsDeco}}.
 }
 \description{
-Combine local spectral files and optional downloads in input order.
+Combine local spectral files, the bundled methylalkane library and
+optional downloads in input order.
 Each spectrum receives a global ID while retaining its source and original record.
 }
 \details{
@@ -82,6 +84,19 @@ Use \code{\link{libraryMetadata}} to inspect source, source_file,
   source_record (one-based within each file), source_id, format and origin.
   Repeated compounds are retained. The origin of a spectrum is separate from
   the origin of its retention index. GCMS-ID and ICICLE are predictions.
+
+  \code{importlib("methylalkanes")} reads 541 predicted EI spectra offline.
+  Use \code{download_only = TRUE} to obtain the installed MSP path.
+  The 304 monomethylalkanes (8 to 38 total carbons) and 237 dimethylalkanes
+  (8 to 25 total carbons) have DB1 and DB5 class indices. These are medians
+  of checked experimental PubChem observations or in silico predictions
+  from a separate model fitted to PubChem indices for methylalkanes.
+  DBWAX indices are included only for 47 compounds with accepted observations.
+  Use \code{\link{retentionIndices}} to inspect each value's origin and source.
+  The library is intended for ranking candidates. Isomers can be hard to
+  distinguish and the names leave stereochemistry unspecified.
+  See \code{\link{predictRI}} for prediction on other structures.
+
   In MSP files, use \code{RI Origin} and \code{RI Source} to describe
   the index independently of the spectrum. For example, a predicted
   spectrum may have an experimental index. Fields such as
@@ -103,6 +118,8 @@ f <- tempfile(fileext = ".msp")
 writeLines(c("Name: example", "Num Peaks: 2", "43 100; 57 20;"), f)
 lib <- importlib(c(Standards = f), origin = "experimental")
 libraryMetadata(lib)
+branched <- importlib("methylalkanes", max_spectra = 3)
+retentionIndices(branched, phase = "DB5")
 \dontrun{
 importlib("MoNA", max_spectra = 100)
 paths <- importlib("ICICLE", icicle_parts = c(0,3), download_only = TRUE)
@@ -113,6 +130,9 @@ subset <- importlib("icicle_random_split_predictions_part00.hdf5",
 }
 }
 \references{
+PubChem Kovats Retention Index annotations.
+\url{https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats\%20Retention\%20Index/JSON?page=1}
+
 \url{https://www.nist.gov/srd/nist-standard-reference-database-1a}
 
 \url{https://www.openchrom.net/}, \url{https://mona.fiehnlab.ucdavis.edu/downloads},

@@ -33,6 +33,7 @@ remains searchable even when other sources contain the same compound.
 | MACE Release 9 | `"MACE"` or local EI .mspec | [Schulz and Möllerke (2026)](https://doi.org/10.24355/dbbs.084-202608061011-0) |
 | GCMS-ID predictions | Selected downloads or extracted CSV | [Paper](https://doi.org/10.1093/nar/gkae425), [downloads](https://gcms-id.ca/downloads) |
 | ICICLE predictions | Selected or local HDF5 parts, optional `hdf5r` | [Lederbauer et al. (2026)](https://doi.org/10.1021/acs.analchem.6c06136), [Zenodo data](https://zenodo.org/records/22854374), [code](https://github.com/coleygroup/icicle) |
+| GCMSprime methylalkanes | `"methylalkanes"` or [bundled MSP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/GCMSprime/inst/extdata/methylalkanes.msp) | Predicted EI spectra. Checked [PubChem RI annotations](https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1) and phase-specific estimates |
 
 The combination of `source` and `source_record` locates an input
 spectrum. The global `id` is its position in the combined library.
@@ -87,6 +88,113 @@ hits$matches[, c("query", "rank", "name", "source", "source_record",
 Here `query` is a numeric matrix with one spectrum per row and nominal
 masses as column names. A high score gives a candidate identification.
 Predictions alone cannot confirm a compound’s identity.
+
+## Search the bundled methylalkane library
+
+``` r
+
+library(GCMSprime)
+branched <- importlib("methylalkanes")
+meta <- libraryMetadata(branched)
+indices <- retentionIndices(branched)
+table(meta$origin)
+table(indices$phase_class, indices$origin)
+
+# Combine the predictions with your standards or locate the installed MSP
+mixed <- importlib(c(Standards = "lab.msp", Branched = "methylalkanes"))
+path <- importlib("methylalkanes", download_only = TRUE)
+```
+
+The [MSP
+file](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/GCMSprime/inst/extdata/methylalkanes.msp)
+ships with GCMSprime. It contains 304 monomethylalkanes with 8–38 total
+carbon atoms and 237 dimethylalkanes with 8–25. The selection covers a
+subset of the possible branch positions. All 541 EI spectra are **in
+silico predictions**. No download or Python installation is needed to
+search them.
+
+| Phase class | Experimental PubChem medians | Predicted indices | Missing |
+|----|---:|---:|---:|
+| DB1, standard nonpolar | 311 | 230 | 0 |
+| DB5, semistandard nonpolar | 243 | 298 | 0 |
+| DBWAX, standard polar | 47 | 0 | 494 |
+
+The experimental values are medians of 3,578 observations in the
+[PubChem Kovats Retention Index
+annotations](https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1).
+Each experimental RI source gives the public annotation identifier
+(ANID) and observation count. The match requires the full InChIKey with
+unspecified stereochemistry and a consistent compound name or verified
+synonym. The screen also checks the RI against the parent-chain and
+total carbon counts and excludes discordant pairs. These classes pool
+measurements from different columns and temperature programs.
+
+For missing DB1 and DB5 values, a separate methylalkane model fitted to
+PubChem estimates the deviation from 100 times the parent-chain carbon
+count. The estimate is the median of a robust regression, a boosted-tree
+model and an additive model of branch effects. There were too few
+suitable polar observations to estimate missing DBWAX values reliably.
+The MSP fields `RI DB5 Origin` and `RI DB5 Source`, and their
+counterparts for the other phases, keep the evidence for each RI
+separate from the EI prediction.
+
+For the library members with a checked experimental index, the following
+errors were obtained by withholding entire carbon counts. The reported
+errors compare estimates with PubChem medians in RI units. These are
+cross-validation results used to compare models. Accuracy for compounds
+without an experimental RI is less certain, especially for
+dimethylalkanes.
+
+| Phase | Branches | Compounds | Median absolute error | Mean absolute error |
+|-------|----------|----------:|----------------------:|--------------------:|
+| DB1   | One      |       262 |                   1.0 |                 1.3 |
+| DB1   | Two      |        49 |                   2.6 |                 3.5 |
+| DB5   | One      |       208 |                   1.5 |                 2.4 |
+| DB5   | Two      |        35 |                   2.9 |                 6.2 |
+
+### Compare two positional isomers
+
+The DB5 indices for 9-methylnonacosane and 10-methylnonacosane differ by
+just 0.9 units. The first is a PubChem median, the second a prediction.
+This difference is smaller than the typical prediction error. In the
+predicted spectra the most informative pairs move from m/z 140/141 and
+308/309 to 154/155 and 294/295 when the branch moves one carbon along
+the chain. The mirror plot shows the same mass range for the two
+spectra.
+
+![Mirror plot of two predicted methylalkane EI spectra with nearly equal
+DB5 indices and different branch-specific
+ions.](spectral-libraries_files/figure-html/methylalkane-isomers-1.png)
+
+### What the spectra can distinguish
+
+The EI model predicts relative ion intensities from carbon count, branch
+positions, possible bond cleavages and neutral losses. It restores
+isotope envelopes at nominal mass resolution. Peaks span m/z 41 through
+M+2 and are retained from 0.1 on a base-peak scale of 1,000. The
+molecular structures used to generate the names and keys have
+unspecified stereochemistry.
+
+In five-fold cross-validation, all isomers with the same total number of
+carbons were held out together. For 162 reference spectra the median
+cosine of square-root intensities was 0.985. Weighting each transformed
+intensity by `(m/z)^1.5` gave a median cosine of 0.966. For the 139
+queries with a checked DB5 measurement, EI alone placed the correct
+candidate first in 122 searches across 541 candidates. Adding RI raised
+this to 134 of 139. The analogous DB1 results were 129 and 142 of 146.
+
+In this comparison every candidate RI was predicted without fitting on
+the query’s carbon count. The joint score was 50s - 2\log\[1+(\Delta
+RI/10)^2/3\], with s the weighted cosine. This benchmark used a fixed
+score for methylalkanes. The scale of 10 RI units is specific to this
+comparison. In a standard
+[`librarySearch()`](https://tomwenseleers.github.io/GCMSprime/reference/librarySearch.md)
+call, `ri_tolerance` filters candidates before spectral ranking. Treat a
+high-ranking isomer as a candidate and confirm branch placement
+independently where possible.
+
+For other chemical classes, see [Predict retention indices from
+structures](https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction.md).
 
 ## Download selected collections
 
@@ -156,9 +264,11 @@ RI. A finite RI tolerance excludes these references. The authors’
 configuration](https://github.com/coleygroup/icicle/blob/7d8a63180d7afc157fb8490bf352ce3a7c13fe85/examples/configs/pubchem_retrieval/default.yaml)
 points to a separate Parquet file of AIRI predictions. The [Zenodo
 release](https://zenodo.org/records/22854374) does not include that
-file. To include ICICLE candidates use `ri_tolerance = Inf`. For
-predicted spectra with column-specific RIs, see the [GCMS-ID
-downloads](https://gcms-id.ca/downloads).
+file. To include candidates without an RI use `ri_tolerance = Inf`. To
+add estimates from ICICLE SMILES, see the [local prediction
+example](https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction.html#icicle-and-partial-identifiers).
+The [GCMS-ID downloads](https://gcms-id.ca/downloads) include
+predictions with column-specific RIs.
 
 ## Prepare vendor exports
 

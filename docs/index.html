@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9021</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9022</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,7 @@
 <li><a class="dropdown-item" href="articles/gcms-deconvolution.html">GC/MS deconvolution for single samples</a></li>
     <li><a class="dropdown-item" href="articles/multisample.html">GC/MS deconvolution for large multi-sample batches</a></li>
     <li><a class="dropdown-item" href="articles/spectral-libraries.html">Spectral library import</a></li>
+    <li><a class="dropdown-item" href="articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="articles/library-search.html">Retention indices and library search</a></li>
   </ul>
 </li>
@@ -120,8 +121,8 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span></code></pre></div>
 <p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code>.</p>
-<p>If you already have the dependencies, you can also download GCMSprime 0.1.0.9021 for manual installation. Choose the ZIP that matches your R version.</p>
-<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9021.zip" class="external-link">R 4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9021.zip" class="external-link">R 4.6.x ZIP</a></p>
+<p>If you already have the dependencies, you can also download GCMSprime 0.1.0.9022 for manual installation. Choose the ZIP that matches your R version.</p>
+<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9022.zip" class="external-link">R 4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9022.zip" class="external-link">R 4.6.x ZIP</a></p>
 </div>
 <div class="section level3">
 <h3 id="building-from-source">Building from source<a class="anchor" aria-label="anchor" href="#building-from-source"></a>
@@ -582,19 +583,44 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <a href="https://doi.org/10.1021/acs.analchem.6c06136" class="external-link">Lederbauer et al. (2026)</a>, <a href="https://zenodo.org/records/22854374" class="external-link">Zenodo data</a>, <a href="https://github.com/coleygroup/icicle" class="external-link">code</a>
 </td>
 </tr>
+<tr>
+<td>GCMSprime methylalkanes</td>
+<td>
+<code>"methylalkanes"</code> or <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/GCMSprime/inst/extdata/methylalkanes.msp" class="external-link">bundled MSP</a>
+</td>
+<td>Predicted EI spectra. Checked <a href="https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1" class="external-link">PubChem RI annotations</a> and phase-specific estimates</td>
+</tr>
 </tbody>
 </table>
 <p>For ICICLE select the parts explicitly, for example <code>importlib("ICICLE", icicle_parts = c(0, 3), download_only = TRUE)</code>. Each part is approximately 9–11 GB. Row limits only affect import. For GCMS-ID the default is all five collections. Use <code>gcmsid_sets</code> to restrict the download.</p>
 <div class="section level3">
-<h3 id="add-retention-indices-by-molecular-identity">Add retention indices by molecular identity<a class="anchor" aria-label="anchor" href="#add-retention-indices-by-molecular-identity"></a>
+<h3 id="search-predicted-methylalkane-spectra-offline">Search predicted methylalkane spectra offline<a class="anchor" aria-label="anchor" href="#search-predicted-methylalkane-spectra-offline"></a>
 </h3>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">branched</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"methylalkanes"</span><span class="op">)</span></span>
+<span><span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">branched</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">idx</span><span class="op">$</span><span class="va">phase_class</span>, <span class="va">idx</span><span class="op">$</span><span class="va">origin</span><span class="op">)</span></span></code></pre></div>
+<p>The <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/GCMSprime/inst/extdata/methylalkanes.msp" class="external-link">bundled MSP</a> contains 304 monomethylalkanes and 237 dimethylalkanes. All EI spectra are predicted. Each DB1 and DB5 index is either an experimental <a href="https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1" class="external-link">PubChem</a> median or an in silico estimate from a methylalkane model fitted to public indices. The 47 DBWAX values are all experimental. Library import requires neither Python nor a network connection.</p>
+</div>
+<div class="section level3">
+<h3 id="predict-retention-indices-from-structures">Predict retention indices from structures<a class="anchor" aria-label="anchor" href="#predict-retention-indices-from-structures"></a>
+</h3>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/setupRI.html">setupRI</a></span><span class="op">(</span><span class="op">)</span>     <span class="co"># once per user cache, only for structure-based prediction</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/predictRI.html">predictRI</a></span><span class="op">(</span>smiles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CCCCCCCC"</span>, <span class="st">"CC(=O)C"</span><span class="op">)</span>, DB5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">800</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DB5_pred"</span>, <span class="st">"DB1_pred"</span>, <span class="st">"DB1_method"</span>, <span class="st">"DBWAX_pred"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<p>The optional CPU predictor accepts SMILES and InChIs. It uses an experimental DB5 input for DB1 and DBWAX transfer when available. Otherwise it estimates each phase directly from the structure. <code><a href="reference/setupRI.html">setupRI()</a></code> uses Python 3.10–3.12, installs NumPy and RDKit in a separate environment and caches the 72.3 MB <a href="https://github.com/tomwenseleers/GCMSprime/releases/download/v0.1.0.9022/GCMSprime-PubChem-v1.npz" class="external-link">model file</a>. Prediction runs offline. See the <a href="https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction.html">prediction guide</a> for installation, validation and uncertainty.</p>
+</div>
+<div class="section level3">
+<h3 id="add-retention-indices-by-molecular-identity">Add retention indices by molecular identity<a class="anchor" aria-label="anchor" href="#add-retention-indices-by-molecular-identity"></a>
+</h3>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importRI.html">importRI</a></span><span class="op">(</span><span class="op">)</span>                     <span class="co"># all PubChem RI annotations</span></span>
 <span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/annotateLibraryRI.html">annotateLibraryRI</a></span><span class="op">(</span><span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MACE"</span><span class="op">)</span>, <span class="va">ri</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">lib</span><span class="op">)</span><span class="op">$</span><span class="va">source</span><span class="op">)</span></span></code></pre></div>
 <p><code>importRI(sdf = "observations.sdf", db_file = ri$path)</code> adds local NIST-style observations to the same SQLite database. Local import does not contact PubChem. Keep any database containing private measurements local. The <a href="https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.html">library guide</a> explains phase selection, matching and repeated measurements.</p>
 <p>Of the 803 MACE spectra, 424 supply 469 positive retention indices. Some entries carry noncommercial licence labels. Inspect <code>libraryMetadata(mace)$license</code> before reuse. ICICLE supplies no retention indices. Use <code>search = list(ri_tolerance = Inf)</code> in <code><a href="reference/gcmsDeco.html">gcmsDeco()</a></code> to include references without an index. The following example restricts candidates by DB5 index.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend<span class="op">=</span><span class="st">"sqlite"</span>, db_file<span class="op">=</span><span class="st">"library.sqlite"</span><span class="op">)</span></span>
 <span><span class="va">identified</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"sample.cdf"</span>, <span class="st">"identified.msp"</span>,</span>
 <span>  xlsx_file<span class="op">=</span><span class="st">"identified.xlsx"</span>, alkanes_file<span class="op">=</span><span class="st">"alkanes.cdf"</span>, library<span class="op">=</span><span class="va">lib</span>,</span>
@@ -636,7 +662,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>An article describing the methods implemented in GCMSprime is in preparation. If you use the package before the article is formally published, we would appreciate a citation to the package:</p>
-<p>Wenseleers T, Vanderaa C (2026). <em>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R</em>. R package version 0.1.0.9021, <a href="https://tomwenseleers.github.io/GCMSprime/" class="uri">https://tomwenseleers.github.io/GCMSprime/</a>.</p>
+<p>Wenseleers T, Vanderaa C (2026). <em>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R</em>. R package version 0.1.0.9022, <a href="https://tomwenseleers.github.io/GCMSprime/" class="uri">https://tomwenseleers.github.io/GCMSprime/</a>.</p>
 <p>The <a href="authors.html#citation">Authors and Citation page</a> also provides the citation in BibTeX format. Please also cite the methodological sources linked in the help pages where relevant.</p>
 </div>
 <div class="section level2">

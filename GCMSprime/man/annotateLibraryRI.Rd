@@ -23,7 +23,9 @@ annotateLibraryRI(
 \arguments{
 \item{x}{A GCMSlibrary created by \code{\link{importlib}} or \code{\link{openLibrary}}.}
 
-\item{ri}{A GCMSri object or the path to its SQLite file.}
+\item{ri}{A GCMSri object, the path to its SQLite file, or the result
+of \code{\link{predictRI}}. Use \code{\link{asPredictedRI}} to save
+predictions for reuse.}
 
 \item{phase}{Column classes to add. Unknown phases are excluded by default.}
 
@@ -35,7 +37,8 @@ key exists for the block. Such matches cannot resolve stereochemistry.}
 
 \item{method}{Use the median per key, phase and source or retain all values.}
 
-\item{missing_only}{Only add phases absent from a spectrum before this call.}
+\item{missing_only}{Only add phases absent from a spectrum before this call.
+Defaults to TRUE for a prediction data frame and FALSE for an RI database.}
 
 \item{convention, program, column_type}{Optional exact filters on the stored
 method fields, particularly useful for local SDF observations.}

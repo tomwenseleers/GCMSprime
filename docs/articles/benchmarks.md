@@ -765,12 +765,11 @@ benchmarkNMFWindow(2, "MCR-ALS", rank = 8, unimodal = TRUE)$summary
 ```
 
 To use the authors’ SVD or EFA workflow interactively, export the
-observed matrices with
-[`writeMCRProject()`](https://rdrr.io/pkg/NMFbenchmarks/man/writeMCRProject.html)
-and open the generated script in MATLAB. The companion package also
-includes the original flexible PARAFAC2 adapter, the nonnegative CP
-control, supplied PSF starts and scripts for the full comparison.
-GCMSbenchmark accepts all four methods for user-supplied ANDI-MS files.
+observed matrices with `writeMCRProject()` and open the generated script
+in MATLAB. The companion package also includes the original flexible
+PARAFAC2 adapter, the nonnegative CP control, supplied PSF starts and
+scripts for the full comparison. GCMSbenchmark accepts all four methods
+for user-supplied ANDI-MS files.
 [NMFbenchmarks](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks)
 ·
 [GCMSbenchmark](https://github.com/tomwenseleers/GCMSprime/tree/master/GCMSbenchmark)

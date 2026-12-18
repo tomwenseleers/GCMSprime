@@ -36,7 +36,11 @@ annotateLibraryRI(
 
 - ri:
 
-  A GCMSri object or the path to its SQLite file.
+  A GCMSri object, the path to its SQLite file, or the result of
+  [`predictRI`](https://tomwenseleers.github.io/GCMSprime/reference/predictRI.md).
+  Use
+  [`asPredictedRI`](https://tomwenseleers.github.io/GCMSprime/reference/asPredictedRI.md)
+  to save predictions for reuse.
 
 - phase:
 
@@ -58,7 +62,8 @@ annotateLibraryRI(
 
 - missing_only:
 
-  Only add phases absent from a spectrum before this call.
+  Only add phases absent from a spectrum before this call. Defaults to
+  TRUE for a prediction data frame and FALSE for an RI database.
 
 - convention, program, column_type:
 

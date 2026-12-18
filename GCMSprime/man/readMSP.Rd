@@ -13,7 +13,7 @@ readMSP(
   batch_size = 1000L,
   source = basename(file),
   encoding = "UTF-8",
-  origin = c("unknown", "experimental", "predicted"),
+  origin = c("auto", "unknown", "experimental", "predicted"),
   strict = TRUE,
   max_spectra = Inf
 )
@@ -36,7 +36,8 @@ uses a new file beside the MSP when this is omitted.}
 
 \item{encoding}{Text encoding; UTF-8 input with Windows-1252 fallback is supported.}
 
-\item{origin}{Whether spectra are experimental, predicted or of unknown origin.}
+\item{origin}{By default read explicit spectrum origin tags and leave
+unlabelled spectra unknown. Supply a single origin to override the tags.}
 
 \item{strict}{Check the declared number of peaks against the parsed pairs.}
 

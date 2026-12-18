@@ -9,7 +9,7 @@ preserving the original spectra, their provenance and any existing indices."><me
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9020</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9022</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,7 @@ preserving the original spectra, their provenance and any existing indices."><me
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/gcms-deconvolution.html">GC/MS deconvolution for single samples</a></li>
     <li><a class="dropdown-item" href="../articles/multisample.html">GC/MS deconvolution for large multi-sample batches</a></li>
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
+    <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
@@ -81,7 +82,9 @@ preserving the original spectra, their provenance and any existing indices.</p>
 
 
 <dt id="arg-ri">ri<a class="anchor" aria-label="anchor" href="#arg-ri"></a></dt>
-<dd><p>A GCMSri object or the path to its SQLite file.</p></dd>
+<dd><p>A GCMSri object, the path to its SQLite file, or the result
+of <code><a href="predictRI.html">predictRI</a></code>. Use <code><a href="asPredictedRI.html">asPredictedRI</a></code> to save
+predictions for reuse.</p></dd>
 
 
 <dt id="arg-phase">phase<a class="anchor" aria-label="anchor" href="#arg-phase"></a></dt>
@@ -103,7 +106,8 @@ key exists for the block. Such matches cannot resolve stereochemistry.</p></dd>
 
 
 <dt id="arg-missing-only">missing_only<a class="anchor" aria-label="anchor" href="#arg-missing-only"></a></dt>
-<dd><p>Only add phases absent from a spectrum before this call.</p></dd>
+<dd><p>Only add phases absent from a spectrum before this call.
+Defaults to TRUE for a prediction data frame and FALSE for an RI database.</p></dd>
 
 
 <dt id="arg-convention-program-column-type">convention, program, column_type<a class="anchor" aria-label="anchor" href="#arg-convention-program-column-type"></a></dt>
@@ -170,3 +174,4 @@ SQLite transaction, avoiding a potentially large copy.</p></dd>
 
 
   </body></html>
+

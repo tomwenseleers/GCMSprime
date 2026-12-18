@@ -1,0 +1,75 @@
+test_that("the offline methylalkane MSP separates spectral and RI provenance", {
+  cache <- tempfile("unused-")
+  path <- importlib("Methylalkanes", cache_dir = cache, download_only = TRUE)
+  expect_true(file.exists(path))
+  expect_false(dir.exists(cache))
+  expect_match(path, "methylalkanes[.]msp$")
+  lib <- importlib("methylalkanes", batch_size = 57)
+  metadata <- libraryMetadata(lib)
+  expect_identical(lib$backend, "memory")
+  expect_equal(nrow(metadata), 541L)
+  expect_true(all(metadata$origin == "predicted"))
+  expect_true(all(metadata$source == "GCMSprime methylalkanes v1"))
+  expect_identical(anyDuplicated(metadata$inchikey), 0L)
+  expect_identical(anyDuplicated(metadata$source_id), 0L)
+  expect_true(all(grepl("^MA[0-9]{2}-[0-9]{2}(-[0-9]{2})?$", metadata$source_id)))
+  expect_equal(sum(grepl("dimethyl", metadata$name)), 237)
+  expect_equal(sum(metadata$npeaks), 70075)
+  expect_true(all(is.na(metadata$inchi) & is.na(metadata$smiles)))
+  expect_true(all(grepl("^[A-Z]{14}-[A-Z]{10}-[A-Z]$", metadata$inchikey)))
+  z <- retentionIndices(lib)
+  expect_identical(anyDuplicated(z[c("id", "phase_class")]), 0L)
+  expect_equal(nrow(z), 1129L)
+  amounts <- table(factor(z$phase_class, c("DB5", "DB1", "DBWAX")),
+                   factor(z$origin, c("experimental", "predicted")))
+  expect_equal(as.numeric(amounts), c(243, 311, 47, 298, 230, 0))
+  measured <- z$origin == "experimental"
+  expect_true(all(grepl("^PubChem ANID [0-9]+ [(]median, n=[1-9][0-9]*[)]$",
+                        z$source[measured])))
+  expect_true(all(z$source[!measured] == "GCMSprime methylalkane RI v1 (PubChem training data)"))
+  expect_true(all(is.finite(z$value) & z$value > 0))
+  peaks <- spectra(lib, format = "list")
+  carbon <- as.integer(sub("^C([0-9]+)H[0-9]+$", "\\1", metadata$formula))
+  expect_true(all(metadata$formula == paste0("C", carbon, "H", 2L * carbon + 2L)))
+  expect_true(all(vapply(seq_along(peaks), function(i) {
+    signal <- peaks[[i]]
+    all(signal[, 2] > 0) && max(signal[, 2]) == 1000 &&
+      all(diff(signal[, 1]) > 0) && min(signal[, 1]) >= 41 &&
+      max(signal[, 1]) <= 14 * carbon[i] + 4
+  }, TRUE)))
+  expect_identical(libraryMetadata(readMSP(path, max_spectra = 1))$origin, "predicted")
+})
+
+test_that("bundled input supports mixed files and protects its spectrum origin", {
+  f <- tempfile(fileext = ".msp")
+  writeLines(c("Name: Reference", "Origin: experimental", "Num Peaks: 1", "43 100;"), f)
+  x <- importlib(c(Standard = f, Candidates = "methylalkanes"),
+                 max_spectra = c(1L, 2L), batch_size = 1)
+  z <- libraryMetadata(x)
+  expect_identical(z$source, c("Standard", "Candidates", "Candidates"))
+  expect_identical(z$origin, c("experimental", "predicted", "predicted"))
+  expect_equal(z$source_record, c(1, 1, 2))
+  expect_true(all(retentionIndices(x)$id %in% 2:3))
+  expect_error(importlib("methylalkanes", origin = "experimental"), "predicted")
+  path <- importlib("methylalkanes", download_only = TRUE)
+  expect_error(importlib(path, origin = "experimental"), "predicted")
+  expect_error(importlib("methylalkanes", format = "mace"), "MSP format")
+})
+
+test_that("the bundled MSP uses a writable temporary SQLite destination", {
+  skip_if_not_installed("DBI")
+  skip_if_not_installed("RSQLite")
+  skip_if_not_installed("jsonlite")
+  lib <- importlib("methylalkanes", backend = "sqlite", batch_size = 77L)
+  expect_identical(normalizePath(dirname(lib$path)), normalizePath(tempdir()))
+  expect_equal(openLibrary(lib$path)$n, 541L)
+  z <- retentionIndices(lib)
+  expect_equal(nrow(z), 1129L)
+  expect_equal(sum(z$origin == "experimental"), 601L)
+  expect_true(all(libraryMetadata(lib)$origin == "predicted"))
+  expect_true(all(z$origin[z$phase_class == "DBWAX"] == "experimental"))
+  expect_equal(sum(libraryMetadata(lib)$npeaks), 70075)
+  path <- importlib("methylalkanes", download_only = TRUE)
+  via_path <- readMSP(path, backend = "sqlite", max_spectra = 1L)
+  expect_identical(normalizePath(dirname(via_path$path)), normalizePath(tempdir()))
+})

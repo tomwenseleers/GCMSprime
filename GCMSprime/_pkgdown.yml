@@ -43,6 +43,8 @@ navbar:
           href: articles/multisample.html
         - text: Spectral library import
           href: articles/spectral-libraries.html
+        - text: Predict retention indices from structures
+          href: articles/retention-prediction.html
         - text: Retention indices and library search
           href: articles/library-search.html
     benchmarks:
@@ -70,7 +72,7 @@ authors:
 
 articles:
   - title: Tutorials
-    contents: [articles/get-started, articles/gcms-deconvolution, articles/multisample, articles/spectral-libraries, articles/library-search]
+    contents: [articles/get-started, articles/gcms-deconvolution, articles/multisample, articles/spectral-libraries, articles/retention-prediction, articles/library-search]
   - title: Benchmarks
     contents: [articles/benchmarks]
   - title: Algorithm and theory
@@ -85,6 +87,8 @@ reference:
     contents: [simulateGCMSSamples]
   - title: Import and inspect spectral libraries
     contents: [importlib, importRI, annotateLibraryRI, readMSP, readMACE, readGCMSID, libraryMetadata, spectra, retentionIndices]
+  - title: Predict retention indices from chemical structures
+    contents: [setupRI, predictRI, asPredictedRI]
   - title: Calibrate retention indices and identify compounds
     contents: [calibrateRI, annotateRI, librarySearch, librarySearchEvidence, libraryIonWeights, identifyCompounds]
   - title: Shared tools and package overview

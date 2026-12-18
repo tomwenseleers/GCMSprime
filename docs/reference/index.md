@@ -63,6 +63,15 @@
 - [`retentionIndices()`](https://tomwenseleers.github.io/GCMSprime/reference/retentionIndices.md)
   : Extract retention indices and their provenance
 
+## Predict retention indices from chemical structures
+
+- [`setupRI()`](https://tomwenseleers.github.io/GCMSprime/reference/setupRI.md)
+  : Set up local structure-based retention-index prediction
+- [`predictRI()`](https://tomwenseleers.github.io/GCMSprime/reference/predictRI.md)
+  : Predict retention indices from SMILES or InChI
+- [`asPredictedRI()`](https://tomwenseleers.github.io/GCMSprime/reference/asPredictedRI.md)
+  : Save predicted indices in a separate SQLite retention-index database
+
 ## Calibrate retention indices and identify compounds
 
 - [`calibrateRI()`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateRI.md)

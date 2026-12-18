@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9021</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9022</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,6 +21,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/gcms-deconvolution.html">GC/MS deconvolution for single samples</a></li>
     <li><a class="dropdown-item" href="../articles/multisample.html">GC/MS deconvolution for large multi-sample batches</a></li>
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
+    <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
@@ -169,6 +170,36 @@
 
         </dt>
         <dd>Extract retention indices and their provenance</dd>
+      </dl></div><div class="section level2">
+      <h2 id="predict-retention-indices-from-chemical-structures">Predict retention indices from chemical structures<a class="anchor" aria-label="anchor" href="#predict-retention-indices-from-chemical-structures"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="setupRI.html">setupRI()</a></code>
+
+        </dt>
+        <dd>Set up local structure-based retention-index prediction</dd>
+
+        <dt>
+
+          <code><a href="predictRI.html">predictRI()</a></code>
+
+        </dt>
+        <dd>Predict retention indices from SMILES or InChI</dd>
+
+        <dt>
+
+          <code><a href="asPredictedRI.html">asPredictedRI()</a></code>
+
+        </dt>
+        <dd>Save predicted indices in a separate SQLite retention-index database</dd>
       </dl></div><div class="section level2">
       <h2 id="calibrate-retention-indices-and-identify-compounds">Calibrate retention indices and identify compounds<a class="anchor" aria-label="anchor" href="#calibrate-retention-indices-and-identify-compounds"></a></h2>
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9021</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9022</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,6 +21,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/gcms-deconvolution.html">GC/MS deconvolution for single samples</a></li>
     <li><a class="dropdown-item" href="../articles/multisample.html">GC/MS deconvolution for large multi-sample batches</a></li>
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
+    <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
@@ -45,6 +46,17 @@
       <small>Source: <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.0.9022" id="gcmsprime-0109022">GCMSprime 0.1.0.9022<a class="anchor" aria-label="anchor" href="#gcmsprime-0109022"></a></h2>
+<ul><li>
+<code>importlib("methylalkanes")</code> opens 541 predicted EI spectra offline. The bundled MSP distinguishes experimental PubChem medians from predicted retention indices for each column class.</li>
+<li>
+<code><a href="../reference/setupRI.html">setupRI()</a></code> prepares an optional CPU predictor. <code><a href="../reference/predictRI.html">predictRI()</a></code> accepts SMILES and InChIs and estimates DB5, DB1 and DBWAX indices. A supplied DB5 measurement enables phase transfer. The usual installation and spectral library import have no new R dependencies.</li>
+<li>
+<code><a href="../reference/annotateLibraryRI.html">annotateLibraryRI()</a></code> accepts prediction tables and fills missing phases by default for these tables. <code><a href="../reference/asPredictedRI.html">asPredictedRI()</a></code> saves estimates to a separate SQLite database.</li>
+<li>
+<code><a href="../reference/readMSP.html">readMSP()</a></code> now uses explicit spectrum origin tags by default. Spectra with no such tags retain unknown origin.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0.9021" id="gcmsprime-0109021">GCMSprime 0.1.0.9021<a class="anchor" aria-label="anchor" href="#gcmsprime-0109021"></a></h2>
 <ul><li>Preserve explicit MSP retention-index origins and sources for each phase. A predicted spectrum can carry a measured index, and a measured spectrum can carry a predicted index. Reimport files with these fields to update existing spectral indexes.</li>

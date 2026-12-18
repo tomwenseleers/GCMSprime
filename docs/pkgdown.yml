@@ -9,8 +9,9 @@ articles:
   articles/identification-theory: identification-theory.html
   articles/library-search: library-search.html
   articles/multisample: multisample.html
+  articles/retention-prediction: retention-prediction.html
   articles/spectral-libraries: spectral-libraries.html
-last_built: 2026-12-17T22:49Z
+last_built: 2026-12-18T06:17Z
 urls:
   reference: https://tomwenseleers.github.io/GCMSprime/reference
   article: https://tomwenseleers.github.io/GCMSprime/articles

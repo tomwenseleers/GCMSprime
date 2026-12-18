@@ -41,13 +41,13 @@ In later sessions, just run
 [`library(GCMSprime)`](https://tomwenseleers.github.io/GCMSprime/).
 
 If you already have the dependencies, you can also download GCMSprime
-0.1.0.9021 for manual installation. Choose the ZIP that matches your R
+0.1.0.9022 for manual installation. Choose the ZIP that matches your R
 version.
 
 [R 4.5.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9021.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9022.zip)
 · [R 4.6.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9021.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9022.zip)
 
 ### Building from source
 
@@ -93,8 +93,13 @@ lib <- importlib("library.msp", backend = "sqlite", db_file = "library.sqlite")
 
 For a small reference library, `lib <- importlib("MACE")` downloads the
 experimental EI spectra from [MACE Release
-9](https://doi.org/10.24355/dbbs.084-202608061011-0). The [library
-import
+9](https://doi.org/10.24355/dbbs.084-202608061011-0). For branched
+hydrocarbons, `lib <- importlib("methylalkanes")` opens 541 predicted
+spectra offline. Use `retentionIndices(lib)` to check which indices are
+experimental and which are predicted. For compounds with known
+structures, you can also [predict missing
+indices](https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction.md)
+from SMILES or InChI. The [library import
 guide](https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.md)
 also covers mixed libraries, GCMS-ID CSV and ICICLE HDF5 predictions.
 

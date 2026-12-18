@@ -20,6 +20,16 @@ to estimate retention indices from alkane standards and
 to rank candidates from a reference library. A ranked match records
 spectral and retention-index agreement for inspection.
 
+[`importlib`](https://tomwenseleers.github.io/GCMSprime/reference/importlib.md)
+combines spectral libraries, including an offline library of predicted
+methylalkane spectra. Use
+[`importRI`](https://tomwenseleers.github.io/GCMSprime/reference/importRI.md)
+for public PubChem observations and
+[`predictRI`](https://tomwenseleers.github.io/GCMSprime/reference/predictRI.md)
+for structure-based predictions.
+[`annotateLibraryRI`](https://tomwenseleers.github.io/GCMSprime/reference/annotateLibraryRI.md)
+retains the origin of each index.
+
 ## See also
 
 Useful links:

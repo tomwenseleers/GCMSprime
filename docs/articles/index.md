@@ -23,8 +23,14 @@
 - [Spectral library
   import](https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.md):
 
-  Convert Agilent and Shimadzu mass spectral libraries to MSP with
-  OpenChrom and import them into GCMSprime.
+  Import measured and predicted GC-EI-MS libraries, track their origins
+  and search a combined SQLite index.
+
+- [Predict retention indices from
+  structures](https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction.md):
+
+  Estimate DB5, DB1 and DBWAX indices from SMILES or InChI, transfer an
+  experimental DB5 value and annotate spectral libraries locally.
 
 - [Retention indices and library
   search](https://tomwenseleers.github.io/GCMSprime/articles/library-search.md):
