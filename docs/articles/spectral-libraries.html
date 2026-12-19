@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9023</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9024</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -448,7 +448,10 @@ explicit <code>icicle_parts</code> argument takes precedence.</p>
 <span><span class="va">candidates</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="va">paths</span>, icicle_rows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">23</span>, <span class="fl">100</span><span class="op">)</span>,</span>
 <span>                        db_file <span class="op">=</span> <span class="st">"candidates.sqlite"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">candidates</span>, phase <span class="op">=</span> <span class="st">"DBWAX"</span><span class="op">)</span></span></code></pre></div>
-<p><strong>Matching the records.</strong> For offline use keep the two
+<p><strong>Matching the records.</strong> The original files use LZF
+compression for the connectivity keys. GCMSprime 0.1.0.9024 and later
+can read these keys with the current Windows build of <code>hdf5r</code>
+without a separate compression plug-in. For offline use keep the two
 original files for each part together and pass the spectral file to
 <code><a href="../reference/importlib.html">importlib()</a></code>. The import checks the file sizes and MD5
 checksums, then matches the original part and row and checks each

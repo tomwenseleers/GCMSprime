@@ -50,6 +50,52 @@ icicle_ri_reader <- function(f,part,n) {
   }
 }
 
+# h5py compresses inchikey14 with LZF. Some HDF5 installations lack that
+# filter, including the Windows hdf5r binaries. Read the stored chunk in that
+# case only. The HDF5 mask records whether compression was skipped per chunk.
+icicle_key_reader <- function(ds) {
+  p <- ds$get_create_plist()
+  on.exit(p$close())
+  if (p$get_nfilters()!=1L || p$all_filters_avail() ||
+      !identical(p$get_filter(0L)$name,"lzf"))
+    return(function(rows) as.character(ds[rows]))
+  width <- ds$chunk_dims
+  if (length(ds$dims)!=1L || length(width)!=1L || width<1 || width>1e6 ||
+      ds$get_type()$get_size()!=14)
+    stop("Expected an ICICLE chunk of fixed-width 14-byte keys.")
+  # hdf5r exposes these low-level calls on builds with HDF5 >= 1.10.3.
+  symbol <- function(name,n) {
+    f <- tryCatch(getNativeSymbolInfo(name,PACKAGE="hdf5r"),error=function(e) NULL)
+    if (!isTRUE(f$numParameters==n))
+      stop("Update hdf5r and HDF5 for LZF-compressed ICICLE keys.",call.=FALSE)
+    f
+  }
+  size <- symbol("R_H5Dget_chunk_storage_size",3L)
+  read_chunk <- symbol("R_H5Dread_chunk",6L)
+  block <- NULL
+  start <- -1
+  function(rows) {
+    offset <- ((rows-1) %/% width)*width
+    result <- character(length(rows))
+    for (at in unique(offset)) {
+      if (start!=at) {
+        info <- .Call(size$address,ds$id,at,0)
+        bytes <- as.numeric(info$chunk_bytes)
+        if (info$return_val!=0L || !is.finite(bytes) || bytes<=0 || bytes>14*width)
+          stop("Invalid ICICLE key chunk size.")
+        src <- .Call(read_chunk$address,ds$id,0,at,0L,raw(bytes),FALSE)
+        if (src$return_val!=0L || !src$filters %in% 0:1)
+          stop("Cannot read ICICLE key chunk.")
+        block <<- if (src$filters==1) src$buf else icicle_lzf_cpp(src$buf,14*width)
+        start <<- at
+      }
+      use <- which(offset==at)
+      result[use] <- icicle_keys_cpp(block,as.integer(rows[use]-at))
+    }
+    result
+  }
+}
+
 # Read the published h5py layout with hdf5r's reversed dimension order.
 icicle_stream <- function(input, append_columns, batch_size) {
   if (!requireNamespace("hdf5r",quietly=TRUE))
@@ -65,6 +111,7 @@ icicle_stream <- function(input, append_columns, batch_size) {
       !all(vapply(ds[1:4],function(x) length(x$dims)==1L && x$dims==dims[2],TRUE)))
     stop("Expected ICICLE spectra with 750 bins and matching metadata lengths.")
   if (length(input$rows) && max(input$rows)>dims[2]) stop("icicle_rows outside this part.")
+  read_keys <- icicle_key_reader(ds$inchikey14)
   read_ri <- NULL
   if (!is.na(input$ri_file)) {
     rf <- hdf5r::H5File$new(input$ri_file,mode="r")
@@ -77,7 +124,7 @@ icicle_stream <- function(input, append_columns, batch_size) {
     rows <- ids[start:min(n,start+batch_size-1)]
     y <- ds$intensities[,rows,drop=FALSE]
     if (any(!is.finite(y) | y<0)) stop("Invalid ICICLE intensities.")
-    key <- as.character(ds$inchikey14[rows])
+    key <- read_keys(rows)
     smi <- as.character(ds$smiles[rows])
     mw <- as.numeric(ds$mw[rows])
     fragments <- as.numeric(ds$num_fragments[rows])

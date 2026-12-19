@@ -273,8 +273,11 @@ candidates <- importlib(paths, icicle_rows = c(5, 23, 100),
 retentionIndices(candidates, phase = "DBWAX")
 ```
 
-**Matching the records.** For offline use keep the two original files
-for each part together and pass the spectral file to
+**Matching the records.** The original files use LZF compression for the
+connectivity keys. GCMSprime 0.1.0.9024 and later can read these keys
+with the current Windows build of `hdf5r` without a separate compression
+plug-in. For offline use keep the two original files for each part
+together and pass the spectral file to
 [`importlib()`](https://tomwenseleers.github.io/GCMSprime/reference/importlib.md).
 The import checks the file sizes and MD5 checksums, then matches the
 original part and row and checks each 14-character connectivity key.

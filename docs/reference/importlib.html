@@ -11,7 +11,7 @@ Each spectrum receives a global ID while retaining its source and original recor
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9023</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9024</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -202,7 +202,9 @@ for each selected ICICLE part (default TRUE). This adds about 265 to
   phase. Without an explicit RI origin, a predicted spectrum retains
   the default predicted index status. Other unlabelled indices remain
   of unknown origin.
-  For ICICLE import, install hdf5r. Select remote parts or supply local HDF5.
+  For ICICLE import, install a current version of hdf5r. Select remote
+  parts or supply local HDF5. If the LZF filter is unavailable GCMSprime
+  decodes the connectivity keys directly from the stored HDF5 chunks.
   MACE and ICICLE files are checked against repository MD5 values. Other
   files are checked against local checksums recorded on first use.
   The 750 bins correspond to nominal masses 1 to 750. The 14-character
@@ -246,7 +248,7 @@ Retrieval workflow: <a href="https://github.com/coleygroup/icicle" class="extern
 <span class="r-out co"><span class="r-pr">#&gt;</span>   id    name formula  cas inchi inchikey smiles license    source source_id</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  1 example    &lt;NA&gt; &lt;NA&gt;  &lt;NA&gt;     &lt;NA&gt;   &lt;NA&gt;    &lt;NA&gt; Standards      &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         origin source_line npeaks pseudocount         source_file source_record</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 experimental           1      2          NA filec388e6855bd.msp             1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 experimental           1      2          NA fileac146193449.msp             1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   format inchikey14</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1    msp       &lt;NA&gt;</span>
 <span class="r-in"><span><span class="va">branched</span> <span class="op">&lt;-</span> <span class="fu">importlib</span><span class="op">(</span><span class="st">"methylalkanes"</span>, max_spectra <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>

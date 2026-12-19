@@ -148,3 +148,33 @@ test_that("the RI cache refuses truncated downloads and modified local copies", 
   writeBin(charToRaw("123"),p)
   expect_error(get("abc"),"Checksum")
 })
+
+test_that("a missing LZF filter does not prevent reading original-format ICICLE keys", {
+  skip_if_not_installed("hdf5r")
+  # Synthetic h5py fixture with 14-byte keys. Of the three four-row
+  # chunks, the middle one skipped compression and the last is padded.
+  src <- test_path("fixtures","icicle-lzf.h5")
+  keys <- c(rep("AAAAAAAAAAAAAA",4),"ABCDEFGHIJKLMN","OPQRSTUVWXYZAB",
+            "CDACBDEGHJKYTI","NLKHGJPQRYVHWY",rep("ZZZZZZZZZZZZZZ",3))
+  for (ids in list(1:11,c(2,4,5,7,9,11),11L)) {
+    x <- importlib(src,icicle_rows=ids,batch_size=3,icicle_ri=FALSE)
+    m <- libraryMetadata(x)
+    expect_identical(m$inchikey14,keys[ids])
+    expect_equal(m$source_record,ids)
+    expect_true(all(m$npeaks==1))
+  }
+})
+
+test_that("LZF decoding handles overlapping references and rejects invalid blocks", {
+  from <- function(bytes,n) icicle_lzf_cpp(as.raw(bytes),n)
+  expect_identical(from(c(0,65,224,4,0),14),charToRaw("AAAAAAAAAAAAAA"))
+  expect_equal(icicle_keys_cpp(charToRaw("ABCDEFGHIJKLMNNMLKJIHGFEDCBA"),c(2L,1L)),
+               c("NMLKJIHGFEDCBA","ABCDEFGHIJKLMN"))
+  expect_error(from(c(3,65),4),"literal")
+  expect_error(from(c(32,0),4),"back reference")
+  expect_error(from(c(0,65,224),4),"length")
+  expect_error(from(c(0,65,32),4),"distance")
+  expect_error(from(c(0,65,32,0),3),"back reference")
+  expect_error(from(c(0,65),4),"Incomplete")
+  expect_error(icicle_keys_cpp(raw(14),0L),"outside")
+})

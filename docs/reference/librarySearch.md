@@ -231,28 +231,28 @@ as.data.frame(hit)
 #> 5           200            1000           query                     1     1005
 #> 6           200            1000           query                     1     1005
 #> 7           200            1000           query                     1     1005
-#>   delta_RI rank       name  cas inchikey inchikey14               source
-#> 1       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
-#> 2       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
-#> 3       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
-#> 4       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
-#> 5       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
-#> 6       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
-#> 7       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
-#>            source_file source_id source_record format  origin license ri_phase
-#> 1 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 2 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 3 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 4 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 5 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 6 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 7 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
-#>   ri_assumed ri_origin            ri_source query_total compound score
-#> 1      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
-#> 2      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
-#> 3      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
-#> 4      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
-#> 5      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
-#> 6      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
-#> 7      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
+#>   delta_RI rank       name  cas inchikey inchikey14              source
+#> 1       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
+#> 2       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
+#> 3       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
+#> 4       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
+#> 5       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
+#> 6       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
+#> 7       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
+#>           source_file source_id source_record format  origin license ri_phase
+#> 1 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 2 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 3 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 4 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 5 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 6 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 7 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
+#>   ri_assumed ri_origin           ri_source query_total compound score
+#> 1      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
+#> 2      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
+#> 3      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
+#> 4      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
+#> 5      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
+#> 6      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
+#> 7      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
 ```

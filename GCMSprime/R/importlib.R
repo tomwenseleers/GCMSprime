@@ -68,7 +68,9 @@
 #'   phase. Without an explicit RI origin, a predicted spectrum retains
 #'   the default predicted index status. Other unlabelled indices remain
 #'   of unknown origin.
-#'   For ICICLE import, install hdf5r. Select remote parts or supply local HDF5.
+#'   For ICICLE import, install a current version of hdf5r. Select remote
+#'   parts or supply local HDF5. If the LZF filter is unavailable GCMSprime
+#'   decodes the connectivity keys directly from the stored HDF5 chunks.
 #'   MACE and ICICLE files are checked against repository MD5 values. Other
 #'   files are checked against local checksums recorded on first use.
 #'   The 750 bins correspond to nominal masses 1 to 750. The 14-character

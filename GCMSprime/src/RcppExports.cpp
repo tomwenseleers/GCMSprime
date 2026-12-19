@@ -10,6 +10,30 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// icicle_lzf_cpp
+Rcpp::RawVector icicle_lzf_cpp(Rcpp::RawVector input, int bytes);
+RcppExport SEXP _GCMSprime_icicle_lzf_cpp(SEXP inputSEXP, SEXP bytesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::RawVector >::type input(inputSEXP);
+    Rcpp::traits::input_parameter< int >::type bytes(bytesSEXP);
+    rcpp_result_gen = Rcpp::wrap(icicle_lzf_cpp(input, bytes));
+    return rcpp_result_gen;
+END_RCPP
+}
+// icicle_keys_cpp
+Rcpp::CharacterVector icicle_keys_cpp(Rcpp::RawVector block, Rcpp::IntegerVector rows);
+RcppExport SEXP _GCMSprime_icicle_keys_cpp(SEXP blockSEXP, SEXP rowsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::RawVector >::type block(blockSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type rows(rowsSEXP);
+    rcpp_result_gen = Rcpp::wrap(icicle_keys_cpp(block, rows));
+    return rcpp_result_gen;
+END_RCPP
+}
 // library_search_cpp
 DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass, List indices, NumericVector query_ri, double tolerance, int top, IntegerVector methods, int threads, NumericVector ion_weights, LogicalVector count_known, int reference_mode, IntegerVector groups, int min_shared);
 RcppExport SEXP _GCMSprime_library_search_cpp(SEXP querySEXP, SEXP librarySEXP, SEXP massSEXP, SEXP indicesSEXP, SEXP query_riSEXP, SEXP toleranceSEXP, SEXP topSEXP, SEXP methodsSEXP, SEXP threadsSEXP, SEXP ion_weightsSEXP, SEXP count_knownSEXP, SEXP reference_modeSEXP, SEXP groupsSEXP, SEXP min_sharedSEXP) {
@@ -117,6 +141,8 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_GCMSprime_icicle_lzf_cpp", (DL_FUNC) &_GCMSprime_icicle_lzf_cpp, 2},
+    {"_GCMSprime_icicle_keys_cpp", (DL_FUNC) &_GCMSprime_icicle_keys_cpp, 2},
     {"_GCMSprime_library_search_cpp", (DL_FUNC) &_GCMSprime_library_search_cpp, 14},
     {"_GCMSprime_ion_frequency_cpp", (DL_FUNC) &_GCMSprime_ion_frequency_cpp, 3},
     {"_GCMSprime_msp_open_cpp", (DL_FUNC) &_GCMSprime_msp_open_cpp, 1},

@@ -1,3 +1,11 @@
+# GCMSprime 0.1.0.9024
+
+- The original ICICLE HDF5 files use LZF compression for the connectivity
+  keys. GCMSprime now reads these keys directly when the installed HDF5
+  library lacks that filter, including on Windows. The import verifies
+  each selected key against the corresponding RI record. This works with
+  the existing downloads and needs no separate compression plug-in.
+
 # GCMSprime 0.1.0.9023
 
 - `importlib("ICICLE", icicle_parts = ...)` now downloads the matching DB1,

@@ -1,5 +1,5 @@
 Package: GCMSprime
-Version: 0.1.0.9023
+Version: 0.1.0.9024
 Depends: R (>= 4.1.0)
 Imports: Rcpp, fastcluster, parallel, logconNMF (>= 0.1.0.9018), L0glm
         (>= 0.2.0.9008), Matrix, methods, stats, graphics, grDevices,
