@@ -134,13 +134,20 @@ estimates before annotation.
 
 ### ICICLE and partial identifiers
 
-[ICICLE](https://zenodo.org/records/22854374) includes SMILES and a
-14-character connectivity key. A local subset can be processed in one
-batch. The example uses an existing HDF5 part and the optional `hdf5r` package.
+For the original [ICICLE spectra](https://doi.org/10.5281/zenodo.22854374)
+the simplest option is to [import the precomputed indices](spectral-libraries.html#select-icicle-predictions-for-download-or-local-import).
+The [download](https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1)
+includes predicted DB1, DB5 and DBWAX values, interval half-widths and
+quality flags. GCMSprime checks the original file, row and connectivity
+key. This also works for stereoisomers sharing a connectivity key.
+
+To predict indices yourself for a custom subset, skip the precomputed
+values. The following example uses an existing HDF5 part, `hdf5r` and
+the local model installed with `setupRI()`.
 
 ```r
 part <- "icicle_random_split_predictions_part00.hdf5"
-preview <- importlib(part, icicle_rows = 1:300, backend = "memory")
+preview <- importlib(part, icicle_rows = 1:300, backend = "memory", icicle_ri = FALSE)
 meta <- libraryMetadata(preview)
 pred <- predictRI(smiles = meta$smiles, id = meta$id)
 preview <- annotateLibraryRI(preview, pred, match = "connectivity")

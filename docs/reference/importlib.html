@@ -11,7 +11,7 @@ Each spectrum receives a global ID while retaining its source and original recor
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9022</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9023</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,8 @@ Each spectrum receives a global ID while retaining its source and original recor
 <span>  icicle_parts <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  gcmsid_sets <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  golm_column <span class="op">=</span> <span class="st">"VAR5"</span>,</span>
-<span>  download_only <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  download_only <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  icicle_ri <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -144,8 +145,10 @@ refresh a snapshot. MoNA catalogue lookup requires jsonlite.</p></dd>
 
 
 <dt id="arg-icicle-parts">icicle_parts<a class="anchor" aria-label="anchor" href="#arg-icicle-parts"></a></dt>
-<dd><p>Required for the ICICLE download. Choose distinct part
-numbers from 0 to 9, e.g. <code>c(0,3)</code>. Each part is about 9 to 11 GB.</p></dd>
+<dd><p>Choose distinct ICICLE part numbers from 0 to 9,
+e.g. <code>c(0,3)</code>. Each part is about 9 to 11 GB. Select parts here or
+set <code>options(GCMSprime.icicle_parts = 0)</code> once for the session
+before calling <code>importlib("ICICLE")</code>.</p></dd>
 
 
 <dt id="arg-gcmsid-sets">gcmsid_sets<a class="anchor" aria-label="anchor" href="#arg-gcmsid-sets"></a></dt>
@@ -161,10 +164,19 @@ NIST20, HMDB, NP-MRD_Plants, NP-Atlas and NSLE. Use a subset for previews.</p></
 <dd><p>If TRUE, return resolved file paths without importing.
 Row limits affect import only. Downloads always contain whole files.</p></dd>
 
+
+<dt id="arg-icicle-ri">icicle_ri<a class="anchor" aria-label="anchor" href="#arg-icicle-ri"></a></dt>
+<dd><p>Download and attach precomputed DB1, DB5 and DBWAX indices
+for each selected ICICLE part (default TRUE). This adds about 265 to
+285 MB per part. Set FALSE to read spectra alone.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>File paths for download_only, otherwise a <code>GCMSlibrary</code> for <code><a href="librarySearch.html">librarySearch</a></code> or <code><a href="gcmsDeco.html">gcmsDeco</a></code>.</p>
+    <p>A <code>GCMSlibrary</code> for <code><a href="librarySearch.html">librarySearch</a></code> or <code><a href="gcmsDeco.html">gcmsDeco</a></code>.
+  With <code>download_only = TRUE</code>, the result is a vector of spectral file
+  paths. When ICICLE indices are included, its <code>icicle_ri</code> attribute
+  gives the corresponding RI paths, with <code>NA</code> for other inputs.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -195,8 +207,16 @@ Row limits affect import only. Downloads always contain whole files.</p></dd>
   files are checked against local checksums recorded on first use.
   The 750 bins correspond to nominal masses 1 to 750. The 14-character
   connectivity key is stored in inchikey14, never as a full InChIKey.
-  The ICICLE release contains no RI. The authors used separate AIRI
-  predictions for RI filtering. Use ri_tolerance = Inf for an unrestricted search.
+  GCMSprime pairs each original part with its
+  <a href="https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1" class="external-link">precomputed indices</a>
+  by source row, checking the connectivity key. Local copies of complete
+  published parts are recognised by checksum. Keep both files together
+  for offline use. For custom subsets use <code>icicle_ri = FALSE</code>.
+  The GCMSprime PubChem v1 model predicted each index from SMILES.
+  No local predictor installation is required. Inspect <code>ri_status</code>
+  in <code><a href="libraryMetadata.html">libraryMetadata</a></code> and <code>half95</code> in
+  <code><a href="retentionIndices.html">retentionIndices</a></code>. A spectrum without an estimate for a
+  phase remains available for searches with <code>ri_tolerance = Inf</code>.
   Individual MACE licence labels vary, including CC BY-NC-SA.</p>
     </div>
     <div class="section level2">
@@ -225,10 +245,10 @@ Retrieval workflow: <a href="https://github.com/coleygroup/icicle" class="extern
 <span class="r-in"><span><span class="fu"><a href="libraryMetadata.html">libraryMetadata</a></span><span class="op">(</span><span class="va">lib</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   id    name formula  cas inchi inchikey smiles license    source source_id</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  1 example    &lt;NA&gt; &lt;NA&gt;  &lt;NA&gt;     &lt;NA&gt;   &lt;NA&gt;    &lt;NA&gt; Standards      &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         origin source_line npeaks pseudocount          source_file</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 experimental           1      2          NA fileed18343845f9.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   source_record format inchikey14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1             1    msp       &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         origin source_line npeaks pseudocount         source_file source_record</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 experimental           1      2          NA filec388e6855bd.msp             1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   format inchikey14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    msp       &lt;NA&gt;</span>
 <span class="r-in"><span><span class="va">branched</span> <span class="op">&lt;-</span> <span class="fu">importlib</span><span class="op">(</span><span class="st">"methylalkanes"</span>, max_spectra <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">branched</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   id value phase_class column convention       origin</span>
@@ -242,6 +262,9 @@ Retrieval workflow: <a href="https://github.com/coleygroup/icicle" class="extern
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="fu">importlib</span><span class="op">(</span><span class="st">"MoNA"</span>, max_spectra <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu">importlib</span><span class="op">(</span><span class="st">"ICICLE"</span>, icicle_parts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">3</span><span class="op">)</span>, download_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">paths</span>, <span class="st">"icicle_ri"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">preview</span> <span class="op">&lt;-</span> <span class="fu">importlib</span><span class="op">(</span><span class="va">paths</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, icicle_rows <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">1000</span>, backend <span class="op">=</span> <span class="st">"memory"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">preview</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">mix</span> <span class="op">&lt;-</span> <span class="fu">importlib</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MACE"</span>, <span class="st">"Golm"</span>, <span class="st">"GCMS-ID"</span><span class="op">)</span>, gcmsid_sets <span class="op">=</span> <span class="st">"NP-Atlas"</span>,</span></span>
 <span class="r-in"><span>                 db_file <span class="op">=</span> <span class="st">"combined.sqlite"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">subset</span> <span class="op">&lt;-</span> <span class="fu">importlib</span><span class="op">(</span><span class="st">"icicle_random_split_predictions_part00.hdf5"</span>,</span></span>

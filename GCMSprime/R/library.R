@@ -184,29 +184,56 @@ library_store <- function(inputs, backend, db_file, batch_size, encoding, strict
     DBI::dbExecute(con,"PRAGMA journal_mode=DELETE")
     DBI::dbExecute(con,"PRAGMA synchronous=OFF")
   }
-  append_batch <- function(parsed) {
-    parsed <- lapply(seq_along(parsed), function(i) {
-      z <- parsed[[i]]
-      z$metadata$id <- n + i
-      if (!is.null(z$indices)) z$indices$id <- n + i
-      z
-    })
-    if(backend=="memory") {nb<<-nb+1L;batches[[nb]]<<-parsed} else {
-      meta<-do.call(rbind,lapply(parsed,`[[`,"metadata"))
-      meta$fields<-vapply(parsed,function(x) jsonlite::toJSON(x$fields,auto_unbox=TRUE),"")
-      meta$mass<-lapply(parsed,function(x) library_encode(x$mass))
-      meta$intensity<-lapply(parsed,function(x) library_encode(x$intensity))
-      ri<-do.call(rbind,lapply(parsed,`[[`,"indices"))
+  with_ri <- any(vapply(inputs,function(x) !is.na(x$ri_file),TRUE))
+  # Use batch-local positions until the final append. This keeps ICICLE
+  # source rows distinct from global library IDs even in mixed imports.
+  append_columns <- function(meta,ri,mass,intensity,fields) {
+    meta$id <- n + seq_len(nrow(meta))
+    if (with_ri && !"ri_status" %in% names(meta)) meta$ri_status <- NA_character_
+    if (!is.null(ri)) {
+      ri$id <- n + ri$id
+      if (with_ri && !"half95" %in% names(ri)) ri$half95 <- NA_real_
+    }
+    if (backend=="memory") {
+      nb <<- nb+1L
+      raw <- if (is.data.frame(fields)) {
+        lapply(seq_len(nrow(meta)),function(i) vapply(fields,`[[`,"",i))
+      } else lapply(fields,function(f) stats::setNames(f$value,f$tag))
+      batches[[nb]] <<- list(meta=meta,ri=ri,mass=mass,intensity=intensity,fields=raw)
+    } else {
+      if (is.data.frame(fields)) {
+        # ICICLE has four fixed tags. Serialize their columns together,
+        # avoiding millions of calls to the generic MSP JSON serializer.
+        pairs <- lapply(names(fields),function(tag) {
+          value <- fields[[tag]]
+          paste0('{"tag":"',tag,'","value":',
+                 ifelse(is.na(value),"null",encodeString(value,quote='"')),'}')
+        })
+        meta$fields <- paste0("[",do.call(paste,c(pairs,list(sep=","))),"]")
+      } else meta$fields <- vapply(fields,jsonlite::toJSON,"",auto_unbox=TRUE)
+      meta$mass<-lapply(mass,library_encode)
+      meta$intensity<-lapply(intensity,library_encode)
       DBI::dbWithTransaction(con,{
         if(DBI::dbExistsTable(con,"spectra")) DBI::dbAppendTable(con,"spectra",meta) else DBI::dbWriteTable(con,"spectra",meta)
         if(!is.null(ri)) {if(DBI::dbExistsTable(con,"retentionIndices")) DBI::dbAppendTable(con,"retentionIndices",ri) else DBI::dbWriteTable(con,"retentionIndices",ri)}
       })
     }
-    n <<- n + length(parsed)
+    n <<- n + nrow(meta)
+  }
+  append_batch <- function(parsed) {
+    ri <- lapply(seq_along(parsed),function(i) {
+      r <- parsed[[i]]$indices
+      if (!is.null(r)) r$id <- i
+      r
+    })
+    append_columns(do.call(rbind,lapply(parsed,`[[`,"metadata")),do.call(rbind,ri),
+                   lapply(parsed,`[[`,"mass"),lapply(parsed,`[[`,"intensity"),
+                   lapply(parsed,`[[`,"fields"))
   }
   for (input in inputs) {
     before <- n
-    library_stream(input, append_batch, batch_size, encoding, strict)
+    if (input$type=="icicle") icicle_stream(input,append_columns,batch_size)
+    else library_stream(input, append_batch, batch_size, encoding, strict)
     if (before == n) stop("No spectra imported from ", input$source, call.=FALSE)
   }
   if(!n) stop("No spectra imported.")
@@ -223,10 +250,10 @@ library_store <- function(inputs, backend, db_file, batch_size, encoding, strict
     if(!file.rename(temporary,db_file)) stop("Cannot finalize library database.")
     return(openLibrary(db_file))
   }
-  records<-unlist(batches,recursive=FALSE)
-  metadata<-do.call(rbind,lapply(records,`[[`,"metadata"));rownames(metadata)<-NULL
-  fields<-lapply(records,function(x) stats::setNames(x$fields$value,x$fields$tag))
-  mass<-lapply(records,`[[`,"mass");intensity<-lapply(records,`[[`,"intensity")
+  combine <- function(field) unlist(lapply(batches,`[[`,field),recursive=FALSE)
+  metadata<-do.call(rbind,lapply(batches,`[[`,"meta"));rownames(metadata)<-NULL
+  fields<-combine("fields")
+  mass<-combine("mass");intensity<-combine("intensity")
   all_mass<-unlist(mass,use.names=FALSE)
   grid<-sort(unique(all_mass))
   matrix<-Matrix::drop0(Matrix::sparseMatrix(i=match(all_mass,grid),
@@ -237,7 +264,7 @@ library_store <- function(inputs, backend, db_file, batch_size, encoding, strict
       cbind(mass=mass[[i]],intensity=intensity[[i]]) else NULL
   })
   structure(list(backend="memory",n=n,matrix=matrix,mass=grid,metadata=metadata,
-    fields=fields,exceptions=exceptions,indices=do.call(rbind,lapply(records,`[[`,"indices")),
+    fields=fields,exceptions=exceptions,indices=do.call(rbind,lapply(batches,`[[`,"ri")),
     source=source),class="GCMSlibrary")
 }
 
@@ -287,11 +314,23 @@ library_fetch <- function(x,which,peaks=FALSE) {
 #' @param which Spectrum indices; NULL selects every record.
 #' @param raw Return a list of original tag/value tables, preserving repeated tags.
 #' @return A metadata data frame, or a list of raw field tables.
+#'   For ICICLE with precomputed indices, \code{ri_status} records prediction
+#'   status, including formal charge warnings and reasons for missing values.
 #' @export
 libraryMetadata <- function(x,which=NULL,raw=FALSE) {
-  z<-library_fetch(x,which)
-  if(raw) return(lapply(z,`[[`,"fields"))
-  do.call(rbind,lapply(z,`[[`,"metadata"))
+  if(raw) return(lapply(library_fetch(x,which),`[[`,"fields"))
+  # A status or identity lookup need not parse millions of raw field tables.
+  ids <- library_ids(x,which)
+  if (!length(ids)) return(NULL)
+  if (x$backend=="memory") return(x$metadata[ids,,drop=FALSE])
+  con <- library_connect(x)
+  on.exit(DBI::dbDisconnect(con))
+  columns <- setdiff(DBI::dbListFields(con,"spectra"),c("mass","intensity","fields"))
+  sql <- paste0("SELECT ",paste(DBI::dbQuoteIdentifier(con,columns),collapse=","),
+                " FROM spectra")
+  if (is.null(which)) return(DBI::dbGetQuery(con,paste(sql,"ORDER BY id")))
+  z <- DBI::dbGetQuery(con,paste0(sql," WHERE id IN (",paste(unique(ids),collapse=","),")"))
+  z[match(ids,z$id),,drop=FALSE]
 }
 
 #' Extract spectral-library peaks or a sparse mass matrix
@@ -325,19 +364,30 @@ spectra <- function(x,which=NULL,format=c("matrix","list"),nominal=FALSE,
 #' @param which Spectrum indices, or observation IDs for a GCMSri database.
 #' @param phase Optional DB1, DB5, DBWAX or unknown phase filter.
 #' @return A long data frame with one row per recorded index.
+#'   For ICICLE predictions, \code{half95} is the half-width of the model's
+#'   95 percent prediction interval in RI units. Missing estimates have no row.
 #' @export
 retentionIndices <- function(x,which=NULL,phase=NULL) {
   if(inherits(x,"GCMSri")) return(ri_get(x,which,phase))
   ids<-library_ids(x,which)
   if(x$backend=="memory") {
     z<-x$indices
-    if(!is.null(z)) z<-z[z$id%in%ids,,drop=FALSE]
+    if(!is.null(z) && !is.null(which)) z<-z[z$id%in%ids,,drop=FALSE]
   } else {
     con<-library_connect(x);on.exit(DBI::dbDisconnect(con))
     table <- library_ri_table(con)
-    z<-if(!is.null(table)&&length(ids)) DBI::dbGetQuery(con,
-      paste0("SELECT * FROM ",DBI::dbQuoteIdentifier(con,table),
-             if(is.null(which)) " ORDER BY id" else paste0(" WHERE id IN (",paste(unique(ids),collapse=","),")"))) else NULL
+    z <- NULL
+    if (!is.null(table) && length(ids)) {
+      # Use the phase index rather than materialising all three ICICLE phases.
+      where <- character()
+      if (!is.null(which)) where <- paste0("id IN (",paste(unique(ids),collapse=","),")")
+      if (length(phase)) where <- c(where,paste0("phase_class IN (",
+        paste(DBI::dbQuoteString(con,as.character(phase)),collapse=","),")"))
+      sql <- paste("SELECT * FROM",DBI::dbQuoteIdentifier(con,table))
+      if (length(where)) sql <- paste(sql,"WHERE",paste(where,collapse=" AND "))
+      z <- DBI::dbGetQuery(con,sql)
+      if (length(phase)) phase <- NULL
+    }
   }
   if(is.null(z)) return(data.frame(id=integer(),value=numeric(),phase_class=character(),
     column=character(),convention=character(),origin=character(),source=character(),raw=character()))

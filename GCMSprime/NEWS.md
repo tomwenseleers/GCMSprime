@@ -1,3 +1,14 @@
+# GCMSprime 0.1.0.9023
+
+- `importlib("ICICLE", icicle_parts = ...)` now downloads the matching DB1,
+  DB5 and DBWAX retention indices from the [ICICLE RI release](https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1).
+  The import checks each file and matches spectra by original part and row,
+  verifying the connectivity key. Use `icicle_ri = FALSE` for spectra alone.
+- `retentionIndices()` reports the predicted values and 95% prediction
+  interval half-widths. `libraryMetadata()` reports the prediction status.
+  `librarySearch()` includes the status and the half-width for the matched
+  phase. Predictions remain distinct from experimental indices.
+
 # GCMSprime 0.1.0.9022
 
 - `importlib("methylalkanes")` opens 541 predicted EI spectra offline. The

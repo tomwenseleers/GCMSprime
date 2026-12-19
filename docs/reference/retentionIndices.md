@@ -25,4 +25,6 @@ retentionIndices(x, which = NULL, phase = NULL)
 
 ## Value
 
-A long data frame with one row per recorded index.
+A long data frame with one row per recorded index. For ICICLE
+predictions, `half95` is the half-width of the model's 95 percent
+prediction interval in RI units. Missing estimates have no row.

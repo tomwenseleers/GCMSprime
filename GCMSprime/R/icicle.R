@@ -1,5 +1,57 @@
+# Do not apply original row positions to subsets or reordered local files.
+icicle_local_part <- function(file) {
+  label <- basename(file)
+  k <- match(file.size(file),icicle_bytes)
+  named <- grepl("^icicle_random_split_predictions_part0[0-9]\\.hdf5$",label)
+  if (!named && is.na(k)) return("")
+  if (is.na(k) || (named && label!=library_resource("icicle",sprintf("part%02d",k-1L))$name) ||
+      !identical(unname(tools::md5sum(file)),icicle_md5[k])) {
+    if (!named) return("")
+    stop("Local file does not match the published ICICLE part. ",
+         "For a custom file use icicle_ri = FALSE.",call.=FALSE)
+  }
+  sprintf("part%02d",k-1L)
+}
+
+# Each column in R is one spectrum in the original HDF5 file. Read only
+# selected columns. Zero is reserved for a missing value in the integer file.
+icicle_ri_reader <- function(f,part,n) {
+  k <- as.integer(sub("part","",part))
+  a <- hdf5r::h5attributes(f)
+  phases <- c("DB1","DB5","DBWAX")
+  columns <- "DB1_pred,DB1_half95,DB5_pred,DB5_half95,DBWAX_pred,DBWAX_half95"
+  if (!isTRUE(a$format_version==1 && a$part==k && a$scale==100000 && a$missing==0 &&
+              a$model=="GCMSprime-PubChem-v1" && a$source_md5==icicle_md5[k+1L] &&
+              a$columns==columns) || !all(c("ri","inchikey14","status") %in% names(f)))
+    stop("Incompatible ICICLE RI file for ",part,".")
+  ri <- f[["ri"]]
+  keys <- f[["inchikey14"]]
+  status <- f[["status"]]
+  if (!identical(as.numeric(ri$dims),c(6,n)) ||
+      !identical(as.numeric(keys$dims),as.numeric(n)) ||
+      !identical(as.numeric(status$dims),as.numeric(n)))
+    stop("ICICLE spectrum and RI row counts disagree for ",part,".")
+  function(rows,key) {
+    if (!identical(as.character(keys[rows]),key))
+      stop("ICICLE RI connectivity key mismatch in ",part,".")
+    x <- ri[,rows,drop=FALSE]
+    if (anyNA(x) || any(x < 0)) stop("Invalid ICICLE RI or interval width.")
+    x[x==0L] <- NA_integer_
+    x <- x/100000
+    j <- which(!is.na(x[c(1,3,5),,drop=FALSE]),arr.ind=TRUE)
+    phase <- phases[j[,1L]]
+    value <- x[cbind(2L*j[,1L]-1L,j[,2L])]
+    # Keep a typed, empty table when every prediction in this batch is absent.
+    tab <- data.frame(id=j[,2L],value=value,phase_class=phase,
+      column=paste(phase,"class",recycle0=TRUE),convention=rep("model estimate",nrow(j)),
+      origin=rep("predicted",nrow(j)),source=rep(paste(ri_model_label,"direct"),nrow(j)),
+      raw=as.character(value),half95=x[cbind(2L*j[,1L],j[,2L])])
+    list(status=as.character(status[rows]),indices=tab)
+  }
+}
+
 # Read the published h5py layout with hdf5r's reversed dimension order.
-icicle_stream <- function(input, append_batch, batch_size) {
+icicle_stream <- function(input, append_columns, batch_size) {
   if (!requireNamespace("hdf5r",quietly=TRUE))
     stop("Install hdf5r to import ICICLE HDF5 predictions.",call.=FALSE)
   h <- hdf5r::H5File$new(input$file,mode="r")
@@ -13,6 +65,12 @@ icicle_stream <- function(input, append_batch, batch_size) {
       !all(vapply(ds[1:4],function(x) length(x$dims)==1L && x$dims==dims[2],TRUE)))
     stop("Expected ICICLE spectra with 750 bins and matching metadata lengths.")
   if (length(input$rows) && max(input$rows)>dims[2]) stop("icicle_rows outside this part.")
+  read_ri <- NULL
+  if (!is.na(input$ri_file)) {
+    rf <- hdf5r::H5File$new(input$ri_file,mode="r")
+    on.exit(rf$close_all(),add=TRUE)
+    read_ri <- icicle_ri_reader(rf,input$part,dims[2])
+  }
   ids <- if (is.null(input$rows)) seq_len(dims[2]) else as.integer(input$rows)
   n <- min(length(ids),input$limit)
   for (start in seq.int(1L,n,by=batch_size)) {
@@ -29,11 +87,16 @@ icicle_stream <- function(input, append_batch, batch_size) {
       source=input$source,source_id=as.character(rows),origin="predicted",
       source_line=NA_real_,npeaks=as.integer(colSums(y>0)),pseudocount=NA_real_,
       source_file=basename(input$file),source_record=rows,format="icicle",inchikey14=key)
-    append_batch(lapply(seq_along(rows),function(i) {
-      mass <- which(y[,i]>0)
-      list(metadata=meta[i,,drop=FALSE],indices=NULL,mass=as.numeric(mass),
-           intensity=y[mass,i],fields=data.frame(tag=keys[1:4],
-             value=c(key[i],smi[i],mw[i],fragments[i])))
-    }))
+    indices <- NULL
+    if (!is.null(read_ri)) {
+      pred <- read_ri(rows,key)
+      meta$ri_status <- pred$status
+      indices <- pred$indices
+    }
+    mass <- lapply(seq_along(rows),function(i) which(y[,i]>0))
+    intensity <- lapply(seq_along(rows),function(i) y[mass[[i]],i])
+    fields <- data.frame(inchikey14=key,smiles=smi,mw=as.character(mw),
+                         num_fragments=as.character(fragments))
+    append_columns(meta,indices,mass,intensity,fields)
   }
 }

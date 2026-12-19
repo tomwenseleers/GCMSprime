@@ -41,13 +41,13 @@ In later sessions, just run
 [`library(GCMSprime)`](https://tomwenseleers.github.io/GCMSprime/).
 
 If you already have the dependencies, you can also download GCMSprime
-0.1.0.9022 for manual installation. Choose the ZIP that matches your R
+0.1.0.9023 for manual installation. Choose the ZIP that matches your R
 version.
 
 [R 4.5.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9022.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9023.zip)
 · [R 4.6.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9022.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9023.zip)
 
 ### Building from source
 
@@ -102,6 +102,11 @@ indices](https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction
 from SMILES or InChI. The [library import
 guide](https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.md)
 also covers mixed libraries, GCMS-ID CSV and ICICLE HDF5 predictions.
+For
+[ICICLE](https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.html#select-icicle-predictions-for-download-or-local-import),
+[`importlib()`](https://tomwenseleers.github.io/GCMSprime/reference/importlib.md)
+downloads and attaches precomputed DB1, DB5 and DBWAX retention indices
+for the selected parts. Install `hdf5r` for this option.
 
 For the SQLite example, in a later session run
 [`library(GCMSprime)`](https://tomwenseleers.github.io/GCMSprime/) and

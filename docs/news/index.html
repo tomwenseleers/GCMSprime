@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9022</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9023</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,13 @@
       <small>Source: <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.0.9023" id="gcmsprime-0109023">GCMSprime 0.1.0.9023<a class="anchor" aria-label="anchor" href="#gcmsprime-0109023"></a></h2>
+<ul><li>
+<code>importlib("ICICLE", icicle_parts = ...)</code> now downloads the matching DB1, DB5 and DBWAX retention indices from the <a href="https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1" class="external-link">ICICLE RI release</a>. The import checks each file and matches spectra by original part and row, verifying the connectivity key. Use <code>icicle_ri = FALSE</code> for spectra alone.</li>
+<li>
+<code><a href="../reference/retentionIndices.html">retentionIndices()</a></code> reports the predicted values and 95% prediction interval half-widths. <code><a href="../reference/libraryMetadata.html">libraryMetadata()</a></code> reports the prediction status. <code><a href="../reference/librarySearch.html">librarySearch()</a></code> includes the status and the half-width for the matched phase. Predictions remain distinct from experimental indices.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0.9022" id="gcmsprime-0109022">GCMSprime 0.1.0.9022<a class="anchor" aria-label="anchor" href="#gcmsprime-0109022"></a></h2>
 <ul><li>

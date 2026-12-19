@@ -139,7 +139,10 @@ print(x, ...)
 A GCMSmatches list with matches (ranked long table), queries (including
 unassigned spectra), calibration, search settings and elapsed seconds.
 as.data.frame() extracts the match table. Matches are tentative
-annotations.
+annotations. For ICICLE imports with precomputed indices, inspect
+`ri_prediction_status` and `ri_half95` (95 percent prediction interval
+half-width in RI units). The latter does not automatically change
+`ri_tolerance`.
 
 ## Details
 
@@ -228,28 +231,28 @@ as.data.frame(hit)
 #> 5           200            1000           query                     1     1005
 #> 6           200            1000           query                     1     1005
 #> 7           200            1000           query                     1     1005
-#>   delta_RI rank       name  cas inchikey inchikey14              source
-#> 1       -5    1 compound A <NA>     <NA>       <NA> fileed1848fea72.msp
-#> 2       -5    1 compound A <NA>     <NA>       <NA> fileed1848fea72.msp
-#> 3       -5    1 compound A <NA>     <NA>       <NA> fileed1848fea72.msp
-#> 4       -5    1 compound A <NA>     <NA>       <NA> fileed1848fea72.msp
-#> 5       -5    1 compound A <NA>     <NA>       <NA> fileed1848fea72.msp
-#> 6       -5    1 compound A <NA>     <NA>       <NA> fileed1848fea72.msp
-#> 7       -5    1 compound A <NA>     <NA>       <NA> fileed1848fea72.msp
-#>           source_file source_id source_record format  origin license ri_phase
-#> 1 fileed1848fea72.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 2 fileed1848fea72.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 3 fileed1848fea72.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 4 fileed1848fea72.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 5 fileed1848fea72.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 6 fileed1848fea72.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 7 fileed1848fea72.msp      <NA>             1    msp unknown    <NA>      DB5
-#>   ri_assumed ri_origin           ri_source query_total compound score
-#> 1      FALSE   unknown fileed1848fea72.msp        1000        1  1000
-#> 2      FALSE   unknown fileed1848fea72.msp        1000        1  1000
-#> 3      FALSE   unknown fileed1848fea72.msp        1000        1  1000
-#> 4      FALSE   unknown fileed1848fea72.msp        1000        1  1000
-#> 5      FALSE   unknown fileed1848fea72.msp        1000        1  1000
-#> 6      FALSE   unknown fileed1848fea72.msp        1000        1  1000
-#> 7      FALSE   unknown fileed1848fea72.msp        1000        1  1000
+#>   delta_RI rank       name  cas inchikey inchikey14               source
+#> 1       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
+#> 2       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
+#> 3       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
+#> 4       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
+#> 5       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
+#> 6       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
+#> 7       -5    1 compound A <NA>     <NA>       <NA> filec38877ad4c12.msp
+#>            source_file source_id source_record format  origin license ri_phase
+#> 1 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 2 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 3 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 4 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 5 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 6 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 7 filec38877ad4c12.msp      <NA>             1    msp unknown    <NA>      DB5
+#>   ri_assumed ri_origin            ri_source query_total compound score
+#> 1      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
+#> 2      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
+#> 3      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
+#> 4      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
+#> 5      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
+#> 6      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
+#> 7      FALSE   unknown filec38877ad4c12.msp        1000        1  1000
 ```

@@ -48,6 +48,16 @@ library_resource <- function(type, part) {
       name <- paste0("icicle_random_split_predictions_",part,".hdf5")
       list(name=name,md5=icicle_md5[k],size=icicle_bytes[k],
            url=paste0("https://zenodo.org/api/records/22854374/files/",name,"/content"))
+    },
+    icicle_ri={
+      tab <- utils::read.csv(system.file("extdata","ICICLE-RI-v1.csv",
+                                         package="GCMSprime",mustWork=TRUE))
+      i <- match(as.integer(sub("part","",part)),tab$part)
+      if (is.na(i) || tab$source_md5[i]!=icicle_md5[i])
+        stop("The ICICLE RI manifest does not match the spectral release.")
+      list(name=tab$file[i],md5=tab$md5[i],size=tab$bytes[i],
+           url=paste0("https://github.com/tomwenseleers/GCMSprime/releases/download/",
+                      "icicle-ri-v1/",tab$file[i]))
     })
 }
 
@@ -147,11 +157,12 @@ library_cached_file <- function(type, part, cache_dir, fetch=library_download) {
         url <- export$url
       } else url <- golm_export(index,item)
     }
-    if (type=="icicle") message("Downloading ",part," (",round(item$size/1e9,2)," GB)")
-    fetch(url,payload,large=type=="icicle")
+    large <- type %in% c("icicle","icicle_ri")
+    if (large) message("Downloading ",item$name," (",round(item$size/1e9,2)," GB)")
+    fetch(url,payload,large=large)
     if (type=="mona" && !is.null(export$size) && file.size(payload)!=export$size)
       stop("Incomplete MoNA archive.")
-    data <- if (type=="icicle") payload else library_unpack(payload,type,dir)
+    data <- if (large) payload else library_unpack(payload,type,dir)
     hash <- verify(data)
     if (file.exists(path) || !file.rename(data,path)) stop("Cannot publish cached library.")
     if (is.null(item$md5)) writeLines(hash,sidecar)

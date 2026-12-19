@@ -2,7 +2,6 @@ library_stream <- function(input, append_batch, batch_size, encoding, strict) {
   file <- input$file
   type <- input$type
   offset <- 0L
-  if (type=="icicle") return(icicle_stream(input, append_batch, batch_size))
   emit <- function(batch) {
     parsed <- lapply(seq_along(batch), function(i) {
       row <- offset+i

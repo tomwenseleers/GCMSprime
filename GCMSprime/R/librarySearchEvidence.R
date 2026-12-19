@@ -23,6 +23,8 @@ search_chemical_key <- function(meta) {
 #'   match has ri_status: compatible, outside_tolerance, missing_reference_ri,
 #'   or missing_query_ri. The latter takes precedence for an uncalibrated query.
 #'   An unknown phase explicitly mapped by the caller is recorded in ri_assumed.
+#'   For ICICLE, \code{ri_prediction_status} separately records whether the
+#'   reference index could be predicted and any warnings about the structure.
 #'   No RI is imputed across columns or from an unrelated library record.
 #' @examples
 #' f <- tempfile(fileext = ".msp")

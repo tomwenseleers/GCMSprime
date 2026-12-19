@@ -77,6 +77,7 @@ ri_extend <- function(old,add,missing_only) {
   if (!"ri_n" %in% names(old)) old$ri_n <- NA_integer_
   if (!"ri_key" %in% names(old)) old$ri_key <- NA_character_
   if (!"ri_match" %in% names(old)) old$ri_match <- NA_character_
+  if ("half95" %in% names(old) && !"half95" %in% names(add)) add$half95 <- NA_real_
   both <- rbind(old,add)
   both[!duplicated(both) | seq_len(nrow(both))<=nrow(old),,drop=FALSE]
 }

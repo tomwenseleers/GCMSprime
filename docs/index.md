@@ -68,13 +68,13 @@ In later sessions, just run
 [`library(GCMSprime)`](https://tomwenseleers.github.io/GCMSprime/).
 
 If you already have the dependencies, you can also download GCMSprime
-0.1.0.9022 for manual installation. Choose the ZIP that matches your R
+0.1.0.9023 for manual installation. Choose the ZIP that matches your R
 version.
 
 [R 4.5.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9022.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9023.zip)
 · [R 4.6.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9022.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9023.zip)
 
 ### Building from source
 
@@ -494,11 +494,34 @@ remains searchable even when other sources contain the same compound.
 | ICICLE predictions | Selected or local HDF5 parts, optional `hdf5r` | [Lederbauer et al. (2026)](https://doi.org/10.1021/acs.analchem.6c06136), [Zenodo data](https://zenodo.org/records/22854374), [code](https://github.com/coleygroup/icicle) |
 | GCMSprime methylalkanes | `"methylalkanes"` or [bundled MSP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/GCMSprime/inst/extdata/methylalkanes.msp) | Predicted EI spectra. Checked [PubChem RI annotations](https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1) and phase-specific estimates |
 
-For ICICLE select the parts explicitly, for example
-`importlib("ICICLE", icicle_parts = c(0, 3), download_only = TRUE)`.
-Each part is approximately 9–11 GB. Row limits only affect import. For
-GCMS-ID the default is all five collections. Use `gcmsid_sets` to
+For GCMS-ID the default is all five collections. Use `gcmsid_sets` to
 restrict the download.
+
+### Import ICICLE spectra with predicted retention indices
+
+``` r
+
+install.packages("hdf5r")  # once
+x <- importlib("ICICLE", icicle_parts = 0, icicle_rows = 1:1000, backend = "memory")
+head(retentionIndices(x, phase = "DB5"))
+table(libraryMetadata(x)$ri_status)
+```
+
+For each selected part,
+[`importlib()`](https://tomwenseleers.github.io/GCMSprime/reference/importlib.md)
+downloads the [spectra](https://doi.org/10.5281/zenodo.22854374) and the
+[predicted retention
+indices](https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1)
+and pairs them by their original row numbers. The GCMSprime PubChem v1
+model gave estimates for **DB1, DB5 and DBWAX for 86,872,053 of the
+87,260,988 spectra (99.55%)**. No Python installation is needed to use
+these estimates.
+
+The example imports the first 1,000 spectra. It caches the full part on
+first use (about 10.5 GB plus 285 MB for the indices). Choose parts from
+0 to 9. Use `icicle_ri = FALSE` to skip the indices. See the [library
+guide](https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.html#select-icicle-predictions-for-download-or-local-import)
+for offline import and prediction intervals.
 
 ### Search predicted methylalkane spectra offline
 
@@ -556,8 +579,8 @@ explains phase selection, matching and repeated measurements.
 
 Of the 803 MACE spectra, 424 supply 469 positive retention indices. Some
 entries carry noncommercial licence labels. Inspect
-`libraryMetadata(mace)$license` before reuse. ICICLE supplies no
-retention indices. Use `search = list(ri_tolerance = Inf)` in
+`libraryMetadata(mace)$license` before reuse. Use
+`search = list(ri_tolerance = Inf)` in
 [`gcmsDeco()`](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.md)
 to include references without an index. The following example restricts
 candidates by DB5 index.
@@ -631,7 +654,7 @@ published, we would appreciate a citation to the package:
 
 Wenseleers T, Vanderaa C (2026). *GCMSprime: Scalable and Automated
 GC–MS Deconvolution, Quantification, and Spectral Library Search in R*.
-R package version 0.1.0.9022,
+R package version 0.1.0.9023,
 <https://tomwenseleers.github.io/GCMSprime/>.
 
 The [Authors and Citation

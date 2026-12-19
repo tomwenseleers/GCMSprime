@@ -15,6 +15,8 @@ libraryMetadata(x, which = NULL, raw = FALSE)
 }
 \value{
 A metadata data frame, or a list of raw field tables.
+  For ICICLE with precomputed indices, \code{ri_status} records prediction
+  status, including formal charge warnings and reasons for missing values.
 }
 \description{
 Inspect spectral-library metadata

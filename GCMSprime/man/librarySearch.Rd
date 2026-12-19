@@ -89,6 +89,9 @@ Applied before ranking in both search modes.}
 A GCMSmatches list with matches (ranked long table), queries (including
   unassigned spectra), calibration, search settings and elapsed seconds.
   as.data.frame() extracts the match table. Matches are tentative annotations.
+  For ICICLE imports with precomputed indices, inspect \code{ri_prediction_status}
+  and \code{ri_half95} (95 percent prediction interval half-width in RI
+  units). The latter does not automatically change \code{ri_tolerance}.
 }
 \description{
 Search acquired nominal-mass bins with fast native spectral comparisons and

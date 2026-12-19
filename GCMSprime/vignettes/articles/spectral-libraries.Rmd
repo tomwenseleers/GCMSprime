@@ -243,44 +243,80 @@ storage for downloads otherwise uses a temporary file.
 
 ## Select ICICLE predictions for download or local import
 
-The [ICICLE PubChem release](https://zenodo.org/records/22854374) has
-87,260,988 predictions in ten parts totalling about 100 GB. Download only
-the parts you need. Install the optional CRAN package `hdf5r` for HDF5 input.
+The [ICICLE PubChem release](https://doi.org/10.5281/zenodo.22854374) contains
+87,260,988 predicted EI spectra in ten HDF5 files. For each part you choose,
+`importlib()` automatically downloads the corresponding
+[GCMSprime retention indices](https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1).
+These are direct predictions from SMILES using the [GCMSprime PubChem v1
+model](retention-prediction.html). You can use them without installing Python
+or running `setupRI()`.
 
 ```r
-install.packages("hdf5r")
-# Downloads two complete parts, about 20 GB in total
-paths <- importlib("ICICLE", icicle_parts = c(0, 3), download_only = TRUE)
-part <- paths[1]
-preview <- importlib(part, icicle_rows = 1:1000, backend = "memory")
-candidates <- importlib(c("MACE", part), icicle_rows = c(5, 23, 100),
-                        db_file = "candidates.sqlite")
-hits <- librarySearch(query, candidates, ri_tolerance = Inf)
+install.packages("hdf5r")  # once
+preview <- importlib("ICICLE", icicle_parts = 0, icicle_rows = 1:1000,
+                     backend = "memory")
+table(libraryMetadata(preview)$ri_status)
+db5 <- retentionIndices(preview, phase = "DB5")
+head(db5[, c("id", "value", "half95", "origin", "source")])
 ```
 
-Parts are numbered 0 through 9. Use `icicle_parts = 0:9` for all parts.
-Omitting the selector stops before the download. For a direct import,
-`importlib("ICICLE", icicle_parts = 0, icicle_rows = 1:1000, backend = "memory")`
-downloads or reuses part 00 and imports its first thousand rows.
-Rows are one-based within each part. Supply increasing positions.
-`max_spectra` limits each input separately. Without a subset, importing
-a full part can take substantial time and use considerably more disk
-space than the compressed HDF5 file. SQLite stores nonzero peaks in batches.
+**Download size.** Each part takes 9–11 GB for the spectra plus 265–285 MB
+for the indices. The first call downloads both files in full and caches them.
+`icicle_rows` selects increasing, one-based row numbers within each part.
+`max_spectra` limits the number imported per file after row selection.
+Choose parts explicitly from 0 to 9. Use `icicle_parts = 0:9` for the
+entire collection (about 103 GB before indexing). For a large import,
+specify a new `db_file` to keep the SQLite index and allow extra disk
+space for the uncompressed records and search indices. If you regularly
+use the same parts, set `options(GCMSprime.icicle_parts = c(0, 3))` once
+per R session. Then `importlib("ICICLE")` uses those parts. An explicit
+`icicle_parts` argument takes precedence.
+
+```r
+# Download without building the index
+paths <- importlib("ICICLE", icicle_parts = c(0, 3), download_only = TRUE)
+attr(paths, "icicle_ri")
+
+# Reuse both parts and keep the selected spectra in a searchable database
+candidates <- importlib(paths, icicle_rows = c(5, 23, 100),
+                        db_file = "candidates.sqlite")
+retentionIndices(candidates, phase = "DBWAX")
+```
+
+**Matching the records.** For offline use keep the two original files
+for each part together and pass the spectral file to `importlib()`. The
+import checks the file sizes and MD5 checksums, then matches the original
+part and row and checks each 14-character connectivity key. Several
+stereoisomers can share a key. Each keeps its own record. The original
+positions remain available as `source_file` and `source_record` in
+`libraryMetadata()`. Set `icicle_ri = FALSE` to import spectra alone,
+for example when using a reordered copy of the original file.
+
+**Coverage and uncertainty.** Of the 87,260,988 spectra, 86,872,053
+(99.55%) have estimates for all three phases. The separate counts are
+86,874,803 for DB1, 86,874,798 for DB5 and 86,872,054 for DBWAX.
+All these values have `origin = "predicted"`. The `half95` column gives
+the half-width of the model's 95% prediction interval in RI units.
+For example, the interval for a DB5 estimate is `value - half95` to
+`value + half95`. The [model validation](retention-prediction.html#how-accurate-are-the-predictions)
+describes the calibration data. Check `ri_status` for exclusions and for
+structures with formal charges, as some may be unsuitable for GC.
+
+**Searching.** `librarySearch()` reports `ri_prediction_status` and `ri_half95` for
+matches with these predictions. The search uses the requested
+`ri_tolerance`. A narrow tolerance can discard a true match if the
+prediction error is large. Spectra without a prediction for the chosen
+phase remain in the library. Use `ri_tolerance = Inf` for a spectral
+search that includes them. In `librarySearchEvidence()`, `ri_status` tells
+you whether the reference index agrees with the query. The separate
+`ri_prediction_status` describes the prediction for the reference structure.
+
 The 750 intensities correspond to nominal m/z 1 through 750, following the
 [authors' model documentation](https://huggingface.co/CRG-MIT/ICICLE).
-SMILES serves as the display name. `inchikey14` identifies connectivity,
-so stereoisomers cannot be distinguished by this key. The full `inchikey`
-is missing. Nominal molecular weight and fragment count are available via
-`libraryMetadata(preview, which = 1, raw = TRUE)`. ICICLE supplies no RI.
-A finite RI tolerance excludes these references. The authors'
-[retrieval configuration](https://github.com/coleygroup/icicle/blob/7d8a63180d7afc157fb8490bf352ce3a7c13fe85/examples/configs/pubchem_retrieval/default.yaml)
-points to a separate Parquet file of AIRI predictions. The
-[Zenodo release](https://zenodo.org/records/22854374) does not include that
-file. To include candidates without an RI use `ri_tolerance = Inf`. To
-add estimates from ICICLE SMILES, see the
-[local prediction example](retention-prediction.html#icicle-and-partial-identifiers).
-The [GCMS-ID downloads](https://gcms-id.ca/downloads) include predictions
-with column-specific RIs.
+SMILES serves as the display name. The original `inchikey14` is available
+alongside SMILES. ICICLE provides no full InChIKey. To inspect nominal
+molecular weight and fragment count use
+`libraryMetadata(preview, which = 1, raw = TRUE)`.
 
 ## Prepare vendor exports
 

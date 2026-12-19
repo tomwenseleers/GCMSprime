@@ -120,6 +120,9 @@ search_matrix <- function(library,con,ids,mass) {
 #' @return A GCMSmatches list with matches (ranked long table), queries (including
 #'   unassigned spectra), calibration, search settings and elapsed seconds.
 #'   as.data.frame() extracts the match table. Matches are tentative annotations.
+#'   For ICICLE imports with precomputed indices, inspect \code{ri_prediction_status}
+#'   and \code{ri_half95} (95 percent prediction interval half-width in RI
+#'   units). The latter does not automatically change \code{ri_tolerance}.
 #' @details RI filtering precedes spectral scoring. Only the chosen phase class
 #'   is accepted within ri_tolerance; missing query RI produces no constrained
 #'   matches. Multiple library RI measurements are compared using the closest.
@@ -247,19 +250,25 @@ librarySearch <- function(x,library,calibration=NULL,ri=NULL,phase=c("DB5","DB1"
     hits<-hits[hits$rank<=n_matches,,drop=FALSE]
     kept<-unique(hits$library_id)
     columns<-c("name","cas","inchikey","inchikey14","source","source_file",
-               "source_id","source_record","format","origin","license")
+               "source_id","source_record","format","origin","license","ri_status")
     meta<-if(is.null(con)) library$metadata[match(kept,library$metadata$id),,drop=FALSE] else {
       available<-intersect(columns,DBI::dbListFields(con,"spectra"))
       DBI::dbGetQuery(con,paste0("SELECT id,",paste(available,collapse=","),
         " FROM spectra WHERE id IN (",paste(kept,collapse=","),")"))
     }
     a<-match(hits$library_id,meta$id)
-    for(nm in intersect(columns,names(meta))) hits[[nm]]<-meta[[nm]][a]
+    for(nm in setdiff(intersect(columns,names(meta)),"ri_status")) hits[[nm]]<-meta[[nm]][a]
+    # Construct lookup strings only for the final matches, even for full parts.
+    indices <- indices[indices$id %in% kept,,drop=FALSE]
     nearest<-match(paste(hits$library_id,hits$library_RI),paste(indices$id,indices$value))
     hits$ri_phase<-indices$phase_class[nearest]
     hits$ri_assumed<-!is.na(hits$ri_phase)&hits$ri_phase=="unknown"&!is.null(unknown_phase)
     hits$ri_origin<-if('origin'%in%names(indices)) indices$origin[nearest] else NA_character_
     hits$ri_source<-if('source'%in%names(indices)) indices$source[nearest] else NA_character_
+    if ("ri_status" %in% names(meta)) {
+      hits$ri_prediction_status <- meta$ri_status[a]
+      hits$ri_half95 <- if ("half95" %in% names(indices)) indices$half95[nearest] else NA_real_
+    }
     for(nm in intersect(c("ri_match","ri_key","ri_n"),names(indices))) hits[[nm]]<-indices[[nm]][nearest]
     hits$query_total<-query$queries$query_total[hits$query]
     hits$compound<-query$queries$compound[hits$query]

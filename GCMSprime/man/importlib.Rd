@@ -20,7 +20,8 @@ importlib(
   icicle_parts = NULL,
   gcmsid_sets = "all",
   golm_column = "VAR5",
-  download_only = FALSE
+  download_only = FALSE,
+  icicle_ri = TRUE
 )
 }
 \arguments{
@@ -60,8 +61,10 @@ refresh a snapshot. MoNA catalogue lookup requires jsonlite.}
 
 \item{strict}{Check declared MSP peak counts.}
 
-\item{icicle_parts}{Required for the ICICLE download. Choose distinct part
-numbers from 0 to 9, e.g. \code{c(0,3)}. Each part is about 9 to 11 GB.}
+\item{icicle_parts}{Choose distinct ICICLE part numbers from 0 to 9,
+e.g. \code{c(0,3)}. Each part is about 9 to 11 GB. Select parts here or
+set \code{options(GCMSprime.icicle_parts = 0)} once for the session
+before calling \code{importlib("ICICLE")}.}
 
 \item{gcmsid_sets}{Collections to download. Default \code{"all"} selects
 NIST20, HMDB, NP-MRD_Plants, NP-Atlas and NSLE. Use a subset for previews.}
@@ -70,9 +73,16 @@ NIST20, HMDB, NP-MRD_Plants, NP-Atlas and NSLE. Use a subset for previews.}
 
 \item{download_only}{If TRUE, return resolved file paths without importing.
 Row limits affect import only. Downloads always contain whole files.}
+
+\item{icicle_ri}{Download and attach precomputed DB1, DB5 and DBWAX indices
+for each selected ICICLE part (default TRUE). This adds about 265 to
+285 MB per part. Set FALSE to read spectra alone.}
 }
 \value{
-File paths for download_only, otherwise a \code{GCMSlibrary} for \code{\link{librarySearch}} or \code{\link{gcmsDeco}}.
+A \code{GCMSlibrary} for \code{\link{librarySearch}} or \code{\link{gcmsDeco}}.
+  With \code{download_only = TRUE}, the result is a vector of spectral file
+  paths. When ICICLE indices are included, its \code{icicle_ri} attribute
+  gives the corresponding RI paths, with \code{NA} for other inputs.
 }
 \description{
 Combine local spectral files, the bundled methylalkane library and
@@ -109,8 +119,16 @@ Use \code{\link{libraryMetadata}} to inspect source, source_file,
   files are checked against local checksums recorded on first use.
   The 750 bins correspond to nominal masses 1 to 750. The 14-character
   connectivity key is stored in inchikey14, never as a full InChIKey.
-  The ICICLE release contains no RI. The authors used separate AIRI
-  predictions for RI filtering. Use ri_tolerance = Inf for an unrestricted search.
+  GCMSprime pairs each original part with its
+  \href{https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1}{precomputed indices}
+  by source row, checking the connectivity key. Local copies of complete
+  published parts are recognised by checksum. Keep both files together
+  for offline use. For custom subsets use \code{icicle_ri = FALSE}.
+  The GCMSprime PubChem v1 model predicted each index from SMILES.
+  No local predictor installation is required. Inspect \code{ri_status}
+  in \code{\link{libraryMetadata}} and \code{half95} in
+  \code{\link{retentionIndices}}. A spectrum without an estimate for a
+  phase remains available for searches with \code{ri_tolerance = Inf}.
   Individual MACE licence labels vary, including CC BY-NC-SA.
 }
 \examples{
@@ -123,6 +141,9 @@ retentionIndices(branched, phase = "DB5")
 \dontrun{
 importlib("MoNA", max_spectra = 100)
 paths <- importlib("ICICLE", icicle_parts = c(0,3), download_only = TRUE)
+attr(paths, "icicle_ri")
+preview <- importlib(paths[1], icicle_rows = 1:1000, backend = "memory")
+head(retentionIndices(preview, phase = "DB5"))
 mix <- importlib(c("MACE", "Golm", "GCMS-ID"), gcmsid_sets = "NP-Atlas",
                  db_file = "combined.sqlite")
 subset <- importlib("icicle_random_split_predictions_part00.hdf5",

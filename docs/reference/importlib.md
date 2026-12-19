@@ -23,7 +23,8 @@ importlib(
   icicle_parts = NULL,
   gcmsid_sets = "all",
   golm_column = "VAR5",
-  download_only = FALSE
+  download_only = FALSE,
+  icicle_ri = TRUE
 )
 ```
 
@@ -92,8 +93,10 @@ importlib(
 
 - icicle_parts:
 
-  Required for the ICICLE download. Choose distinct part numbers from 0
-  to 9, e.g. `c(0,3)`. Each part is about 9 to 11 GB.
+  Choose distinct ICICLE part numbers from 0 to 9, e.g. `c(0,3)`. Each
+  part is about 9 to 11 GB. Select parts here or set
+  `options(GCMSprime.icicle_parts = 0)` once for the session before
+  calling `importlib("ICICLE")`.
 
 - gcmsid_sets:
 
@@ -109,12 +112,21 @@ importlib(
   If TRUE, return resolved file paths without importing. Row limits
   affect import only. Downloads always contain whole files.
 
+- icicle_ri:
+
+  Download and attach precomputed DB1, DB5 and DBWAX indices for each
+  selected ICICLE part (default TRUE). This adds about 265 to 285 MB per
+  part. Set FALSE to read spectra alone.
+
 ## Value
 
-File paths for download_only, otherwise a `GCMSlibrary` for
+A `GCMSlibrary` for
 [`librarySearch`](https://tomwenseleers.github.io/GCMSprime/reference/librarySearch.md)
 or
 [`gcmsDeco`](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.md).
+With `download_only = TRUE`, the result is a vector of spectral file
+paths. When ICICLE indices are included, its `icicle_ri` attribute gives
+the corresponding RI paths, with `NA` for other inputs.
 
 ## Details
 
@@ -150,10 +162,20 @@ install hdf5r. Select remote parts or supply local HDF5. MACE and ICICLE
 files are checked against repository MD5 values. Other files are checked
 against local checksums recorded on first use. The 750 bins correspond
 to nominal masses 1 to 750. The 14-character connectivity key is stored
-in inchikey14, never as a full InChIKey. The ICICLE release contains no
-RI. The authors used separate AIRI predictions for RI filtering. Use
-ri_tolerance = Inf for an unrestricted search. Individual MACE licence
-labels vary, including CC BY-NC-SA.
+in inchikey14, never as a full InChIKey. GCMSprime pairs each original
+part with its [precomputed
+indices](https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1)
+by source row, checking the connectivity key. Local copies of complete
+published parts are recognised by checksum. Keep both files together for
+offline use. For custom subsets use `icicle_ri = FALSE`. The GCMSprime
+PubChem v1 model predicted each index from SMILES. No local predictor
+installation is required. Inspect `ri_status` in
+[`libraryMetadata`](https://tomwenseleers.github.io/GCMSprime/reference/libraryMetadata.md)
+and `half95` in
+[`retentionIndices`](https://tomwenseleers.github.io/GCMSprime/reference/retentionIndices.md).
+A spectrum without an estimate for a phase remains available for
+searches with `ri_tolerance = Inf`. Individual MACE licence labels vary,
+including CC BY-NC-SA.
 
 ## References
 
@@ -189,10 +211,10 @@ lib <- importlib(c(Standards = f), origin = "experimental")
 libraryMetadata(lib)
 #>   id    name formula  cas inchi inchikey smiles license    source source_id
 #> 1  1 example    <NA> <NA>  <NA>     <NA>   <NA>    <NA> Standards      <NA>
-#>         origin source_line npeaks pseudocount          source_file
-#> 1 experimental           1      2          NA fileed18343845f9.msp
-#>   source_record format inchikey14
-#> 1             1    msp       <NA>
+#>         origin source_line npeaks pseudocount         source_file source_record
+#> 1 experimental           1      2          NA filec388e6855bd.msp             1
+#>   format inchikey14
+#> 1    msp       <NA>
 branched <- importlib("methylalkanes", max_spectra = 3)
 retentionIndices(branched, phase = "DB5")
 #>   id value phase_class column convention       origin
@@ -206,6 +228,9 @@ retentionIndices(branched, phase = "DB5")
 if (FALSE) { # \dontrun{
 importlib("MoNA", max_spectra = 100)
 paths <- importlib("ICICLE", icicle_parts = c(0,3), download_only = TRUE)
+attr(paths, "icicle_ri")
+preview <- importlib(paths[1], icicle_rows = 1:1000, backend = "memory")
+head(retentionIndices(preview, phase = "DB5"))
 mix <- importlib(c("MACE", "Golm", "GCMS-ID"), gcmsid_sets = "NP-Atlas",
                  db_file = "combined.sqlite")
 subset <- importlib("icicle_random_split_predictions_part00.hdf5",

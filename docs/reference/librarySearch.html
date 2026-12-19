@@ -9,7 +9,7 @@ column-specific retention-index filtering. Fitted ion totals are preserved."><me
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9022</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9023</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -183,7 +183,10 @@ Applied before ranking in both search modes.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A GCMSmatches list with matches (ranked long table), queries (including
   unassigned spectra), calibration, search settings and elapsed seconds.
-  as.data.frame() extracts the match table. Matches are tentative annotations.</p>
+  as.data.frame() extracts the match table. Matches are tentative annotations.
+  For ICICLE imports with precomputed indices, inspect <code>ri_prediction_status</code>
+  and <code>ri_half95</code> (95 percent prediction interval half-width in RI
+  units). The latter does not automatically change <code>ri_tolerance</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -260,30 +263,30 @@ Applied before ranking in both search modes.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5           200            1000           query                     1     1005</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6           200            1000           query                     1     1005</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7           200            1000           query                     1     1005</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   delta_RI rank       name  cas inchikey inchikey14              source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileed1848fea72.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileed1848fea72.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileed1848fea72.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileed1848fea72.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileed1848fea72.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileed1848fea72.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileed1848fea72.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           source_file source_id source_record format  origin license ri_phase</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 fileed1848fea72.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 fileed1848fea72.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 fileed1848fea72.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 fileed1848fea72.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 fileed1848fea72.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 fileed1848fea72.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 fileed1848fea72.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ri_assumed ri_origin           ri_source query_total compound score</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      FALSE   unknown fileed1848fea72.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      FALSE   unknown fileed1848fea72.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      FALSE   unknown fileed1848fea72.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      FALSE   unknown fileed1848fea72.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      FALSE   unknown fileed1848fea72.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      FALSE   unknown fileed1848fea72.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7      FALSE   unknown fileed1848fea72.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   delta_RI rank       name  cas inchikey inchikey14               source</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; filec38877ad4c12.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; filec38877ad4c12.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; filec38877ad4c12.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; filec38877ad4c12.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; filec38877ad4c12.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; filec38877ad4c12.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; filec38877ad4c12.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            source_file source_id source_record format  origin license ri_phase</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 filec38877ad4c12.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 filec38877ad4c12.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 filec38877ad4c12.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 filec38877ad4c12.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 filec38877ad4c12.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 filec38877ad4c12.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 filec38877ad4c12.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ri_assumed ri_origin            ri_source query_total compound score</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      FALSE   unknown filec38877ad4c12.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      FALSE   unknown filec38877ad4c12.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      FALSE   unknown filec38877ad4c12.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      FALSE   unknown filec38877ad4c12.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      FALSE   unknown filec38877ad4c12.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      FALSE   unknown filec38877ad4c12.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7      FALSE   unknown filec38877ad4c12.msp        1000        1  1000</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

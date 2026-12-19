@@ -24,4 +24,6 @@ libraryMetadata(x, which = NULL, raw = FALSE)
 
 ## Value
 
-A metadata data frame, or a list of raw field tables.
+A metadata data frame, or a list of raw field tables. For ICICLE with
+precomputed indices, `ri_status` records prediction status, including
+formal charge warnings and reasons for missing values.

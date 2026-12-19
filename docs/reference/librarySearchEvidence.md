@@ -61,7 +61,9 @@ A list with phase and spectral (GCMSmatches objects). Each returned
 match has ri_status: compatible, outside_tolerance,
 missing_reference_ri, or missing_query_ri. The latter takes precedence
 for an uncalibrated query. An unknown phase explicitly mapped by the
-caller is recorded in ri_assumed. No RI is imputed across columns or
+caller is recorded in ri_assumed. For ICICLE, `ri_prediction_status`
+separately records whether the reference index could be predicted and
+any warnings about the structure. No RI is imputed across columns or
 from an unrelated library record.
 
 ## Examples
@@ -78,13 +80,13 @@ librarySearchEvidence(x, readMSP(f), ri = 1001, method = "cosine")$spectral$matc
 #>   reference_total reference_count library_mass_coverage query_RI delta_RI rank
 #> 1             175           query                     1     1001       NA    1
 #> 2             175           query                     1     1001       -1    2
-#>   name  cas inchikey inchikey14              source         source_file
-#> 1    B <NA>     <NA>       <NA> fileed183881d8a.msp fileed183881d8a.msp
-#> 2    A <NA>     <NA>       <NA> fileed183881d8a.msp fileed183881d8a.msp
+#>   name  cas inchikey inchikey14               source          source_file
+#> 1    B <NA>     <NA>       <NA> filec38862eb24ca.msp filec38862eb24ca.msp
+#> 2    A <NA>     <NA>       <NA> filec38862eb24ca.msp filec38862eb24ca.msp
 #>   source_id source_record format  origin license ri_phase ri_assumed ri_origin
 #> 1      <NA>             2    msp unknown    <NA>     <NA>      FALSE      <NA>
 #> 2      <NA>             1    msp unknown    <NA>      DB5      FALSE   unknown
-#>             ri_source query_total compound score            ri_status
-#> 1                <NA>         175        1  1000 missing_reference_ri
-#> 2 fileed183881d8a.msp         175        1   968           compatible
+#>              ri_source query_total compound score            ri_status
+#> 1                 <NA>         175        1  1000 missing_reference_ri
+#> 2 filec38862eb24ca.msp         175        1   968           compatible
 ```

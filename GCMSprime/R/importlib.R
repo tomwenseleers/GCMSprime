@@ -7,8 +7,13 @@
 #' @param files Paths, \code{"methylalkanes"} for the bundled MSP, or the
 #'   download names \code{MACE}, \code{MoNA}, \code{Golm},
 #'   \code{GCMS-ID} and \code{ICICLE}. Vector names label individual inputs.
-#' @param icicle_parts Required for the ICICLE download. Choose distinct part
-#'   numbers from 0 to 9, e.g. \code{c(0,3)}. Each part is about 9 to 11 GB.
+#' @param icicle_parts Choose distinct ICICLE part numbers from 0 to 9,
+#'   e.g. \code{c(0,3)}. Each part is about 9 to 11 GB. Select parts here or
+#'   set \code{options(GCMSprime.icicle_parts = 0)} once for the session
+#'   before calling \code{importlib("ICICLE")}.
+#' @param icicle_ri Download and attach precomputed DB1, DB5 and DBWAX indices
+#'   for each selected ICICLE part (default TRUE). This adds about 265 to
+#'   285 MB per part. Set FALSE to read spectra alone.
 #' @param gcmsid_sets Collections to download. Default \code{"all"} selects
 #'   NIST20, HMDB, NP-MRD_Plants, NP-Atlas and NSLE. Use a subset for previews.
 #' @param golm_column Golm alkane-index library, VAR5 (default), MDN35 or both.
@@ -35,7 +40,10 @@
 #'   refresh a snapshot. MoNA catalogue lookup requires jsonlite.
 #' @param encoding Character encoding for MSP text.
 #' @param strict Check declared MSP peak counts.
-#' @return File paths for download_only, otherwise a \code{GCMSlibrary} for \code{\link{librarySearch}} or \code{\link{gcmsDeco}}.
+#' @return A \code{GCMSlibrary} for \code{\link{librarySearch}} or \code{\link{gcmsDeco}}.
+#'   With \code{download_only = TRUE}, the result is a vector of spectral file
+#'   paths. When ICICLE indices are included, its \code{icicle_ri} attribute
+#'   gives the corresponding RI paths, with \code{NA} for other inputs.
 #' @details Use \code{\link{libraryMetadata}} to inspect source, source_file,
 #'   source_record (one-based within each file), source_id, format and origin.
 #'   Repeated compounds are retained. The origin of a spectrum is separate from
@@ -65,8 +73,16 @@
 #'   files are checked against local checksums recorded on first use.
 #'   The 750 bins correspond to nominal masses 1 to 750. The 14-character
 #'   connectivity key is stored in inchikey14, never as a full InChIKey.
-#'   The ICICLE release contains no RI. The authors used separate AIRI
-#'   predictions for RI filtering. Use ri_tolerance = Inf for an unrestricted search.
+#'   GCMSprime pairs each original part with its
+#'   \href{https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1}{precomputed indices}
+#'   by source row, checking the connectivity key. Local copies of complete
+#'   published parts are recognised by checksum. Keep both files together
+#'   for offline use. For custom subsets use \code{icicle_ri = FALSE}.
+#'   The GCMSprime PubChem v1 model predicted each index from SMILES.
+#'   No local predictor installation is required. Inspect \code{ri_status}
+#'   in \code{\link{libraryMetadata}} and \code{half95} in
+#'   \code{\link{retentionIndices}}. A spectrum without an estimate for a
+#'   phase remains available for searches with \code{ri_tolerance = Inf}.
 #'   Individual MACE licence labels vary, including CC BY-NC-SA.
 #' @references
 #' PubChem Kovats Retention Index annotations.
@@ -94,6 +110,9 @@
 #' \dontrun{
 #' importlib("MoNA", max_spectra = 100)
 #' paths <- importlib("ICICLE", icicle_parts = c(0,3), download_only = TRUE)
+#' attr(paths, "icicle_ri")
+#' preview <- importlib(paths[1], icicle_rows = 1:1000, backend = "memory")
+#' head(retentionIndices(preview, phase = "DB5"))
 #' mix <- importlib(c("MACE", "Golm", "GCMS-ID"), gcmsid_sets = "NP-Atlas",
 #'                  db_file = "combined.sqlite")
 #' subset <- importlib("icicle_random_split_predictions_part00.hdf5",
@@ -105,7 +124,8 @@ importlib <- function(files, format="auto", source=names(files), origin="auto",
                       batch_size=1000L, max_spectra=Inf, icicle_rows=NULL,
                       cache_dir=tools::R_user_dir("GCMSprime","cache"),
                       encoding="UTF-8", strict=TRUE, icicle_parts=NULL,
-                      gcmsid_sets="all", golm_column="VAR5", download_only=FALSE) {
+                      gcmsid_sets="all", golm_column="VAR5", download_only=FALSE,
+                      icicle_ri=TRUE) {
   backend <- match.arg(backend)
   if (!is.character(files) || !length(files) || anyNA(files) || any(!nzchar(files)))
     stop("Supply at least one library file.")
@@ -133,6 +153,8 @@ importlib <- function(files, format="auto", source=names(files), origin="auto",
       is.unsorted(icicle_rows, strictly=TRUE))) stop("Use increasing positive integer icicle_rows.")
   if (!is.logical(download_only) || length(download_only)!=1L || is.na(download_only))
     stop("Use TRUE or FALSE for download_only.")
+  if (!is.logical(icicle_ri) || length(icicle_ri)!=1L || is.na(icicle_ri))
+    stop("Use TRUE or FALSE for icicle_ri.")
   if (!is.character(cache_dir) || length(cache_dir)!=1L || is.na(cache_dir) ||
       !nzchar(trimws(cache_dir))) stop("Supply a single cache directory.")
   key <- tolower(sub("^gcms-id$","gcmsid",files,ignore.case=TRUE))
@@ -158,8 +180,11 @@ importlib <- function(files, format="auto", source=names(files), origin="auto",
     format[bundled] <- "msp"
     origin[bundled] <- "predicted"
   }
+  if (is.null(icicle_parts) && any(key=="icicle"))
+    icicle_parts <- getOption("GCMSprime.icicle_parts")
   if (!is.null(icicle_parts) && !any(key=="icicle"))
     stop("icicle_parts requires the ICICLE download name.")
+  part <- rep("",count)
   if (any(remote)) {
     if (any(format[remote]!="auto" & format[remote]!=key[remote]))
       stop("Conflicting format for a download name.")
@@ -190,12 +215,25 @@ importlib <- function(files, format="auto", source=names(files), origin="auto",
     origin <- origin[parent]
     format <- format[parent]
   }
-  if (download_only) {
-    if (!all(file.exists(files) & !dir.exists(files))) stop("Library file does not exist.")
-    return(files)
-  }
   if (any(!file.exists(files) | dir.exists(files))) stop("Library file does not exist: ",
     paste(files[!file.exists(files) | dir.exists(files)],collapse=", "))
+  ri_files <- rep(NA_character_,length(files))
+  if (icicle_ri) {
+    # Remote HDF5 files have already passed the published checksum. A local
+    # file must represent the same original part before we can use its rows.
+    for (i in which(format %in% c("icicle","auto"))) {
+      if (!nzchar(part[i])) part[i] <- icicle_local_part(files[i])
+      if (!nzchar(part[i])) next
+      dir <- dirname(files[i])
+      if (!file.exists(file.path(dir,library_resource("icicle_ri",part[i])$name)))
+        dir <- cache_dir
+      ri_files[i] <- library_cached_file("icicle_ri",part[i],dir)
+    }
+  }
+  if (download_only) {
+    if (any(!is.na(ri_files))) attr(files,"icicle_ri") <- ri_files
+    return(files)
+  }
   inputs <- lapply(seq_along(files), function(i) {
     file <- files[[i]]
     type <- if (format[i]=="auto") detect_library(file) else format[i]
@@ -209,6 +247,7 @@ importlib <- function(files, format="auto", source=names(files), origin="auto",
       switch(type, mace="MACE Release 9 EI", gcmsid=paste0("GCMS-ID: ",basename(file)),
              icicle=paste0("ICICLE: ",basename(file)), basename(file))
     list(file=file, source=label, type=type, limit=limit[i], rows=icicle_rows,
+         ri_file=ri_files[i],part=part[i],
          origin=if (is.null(fixed)) origin[i] else fixed)
   })
   if (anyDuplicated(vapply(inputs, `[[`, "", "source")))
