@@ -66,7 +66,10 @@ or a number in scientific notation specifies the concentration. An integer
 requires an explicit unit such as \verb{1 ug_ul}. Use explicit concentrations for
 dilution codes, other units, or ambiguous filenames. For example,
 \verb{ethyl_acetate_0,001_rep2.cdf} gives ethyl acetate at 0.001 micrograms
-per microlitre. Review names containing locants and run identifiers.
+per microlitre. A separate volume such as \verb{1.0 uL} and a trailing 12-
+or 14-digit acquisition timestamp are ignored. Specify the actual
+\code{injection_volume} in \code{\link[=calibrateAmounts]{calibrateAmounts()}}. Review names containing
+locants and run identifiers.
 
 For isolated alkane standards, \code{\link[=calibrateRI]{calibrateRI()}} checks the molecular ion,
 fragment pattern and elution order in the original file. The area sums

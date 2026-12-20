@@ -127,7 +127,10 @@ amount_pure <- function(fit, analyte, library, min_score) {
 #' requires an explicit unit such as `1 ug_ul`. Use explicit concentrations for
 #' dilution codes, other units, or ambiguous filenames. For example,
 #' `ethyl_acetate_0,001_rep2.cdf` gives ethyl acetate at 0.001 micrograms
-#' per microlitre. Review names containing locants and run identifiers.
+#' per microlitre. A separate volume such as `1.0 uL` and a trailing 12-
+#' or 14-digit acquisition timestamp are ignored. Specify the actual
+#' `injection_volume` in [calibrateAmounts()]. Review names containing
+#' locants and run identifiers.
 #'
 #' For isolated alkane standards, [calibrateRI()] checks the molecular ion,
 #' fragment pattern and elution order in the original file. The area sums

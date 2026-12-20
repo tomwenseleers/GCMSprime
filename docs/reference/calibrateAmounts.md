@@ -55,8 +55,9 @@ print(x, ...)
   Standard concentration in micrograms per microlitre. Overrides the
   table or filenames. A scalar or one value per run. In a mixture with
   unequal concentrations, set the table column per compound. Without
-  concentrations, a reviewed table uses the original filenames in `file`
-  or `sample` for concentrations and any missing pure series name.
+  concentrations, a reviewed table uses the filenames in `file` or
+  `sample`. A `file` column can also supply the pure compound name when
+  you specify the concentration separately.
 
 - injection_volume:
 

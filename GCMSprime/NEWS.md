@@ -1,3 +1,11 @@
+# GCMSprime 0.1.0.9027
+
+- Standard filenames can include an injection volume and a 12- or 14-digit
+  acquisition timestamp. A decimal volume such as `1.0 uL` is ignored when
+  reading a concentration. Specify the actual injection volumes separately.
+- For a reviewed table, `calibrateAmounts()` can infer the pure compound name
+  from `file` even when you supply the concentration separately.
+
 # GCMSprime 0.1.0.9026
 
 - `standardPeaks()` reads external standard concentrations from CDF names

@@ -52,39 +52,40 @@ amount_samples <- function(x) {
 }
 
 amount_filenames <- function(files) {
-  files <- gsub("\u00b5|\u03bc", "u", files, perl = TRUE, useBytes = TRUE)
+  files <- gsub("[\u00b5\u03bc](?=[gGlL])", "u", enc2utf8(files), perl = TRUE)
   stem <- sub("[.]cdf$", "", basename(files), ignore.case = TRUE)
+  # A volume label is never a concentration. Ignore these tokens for name
+  # matching too. Volumes used in the model come from the injection metadata.
+  volume <- "(?<![[:alnum:].,])[0-9]+(?:[.,][0-9]+)?[ _]*[num]?l(?=$|[ _-])"
+  stem <- gsub(volume, " ", stem, perl = TRUE, ignore.case = TRUE)
+  stem <- sub("[ _-]+$", "", stem)
+  # Autosamplers often append YYMMDDhhmmss or YYYYMMDDhhmmss.
+  stem <- sub("[ _-]+[0-9]{12}(?:[0-9]{2})?$", "", stem, perl = TRUE)
+  stem <- sub("[ _-]+(?:rep(?:licate)?|r)[ _-]*[0-9]+$", "", stem,
+              ignore.case = TRUE, perl = TRUE)
   # Exclude integer sample numbers, dates and chemical locants such as 2,3-.
-  number <- paste0("(?<![0-9.,])(?:[0-9]+[.,][0-9]+(?:[eE][+-]?[0-9]+)?|",
+  number <- paste0("(?<![0-9.,])(?![1-9][0-9]*,[0-9]+-[[:alpha:]])",
+                   "(?:[0-9]+[.,][0-9]+(?:[eE][+-]?[0-9]+)?|",
                    "[0-9]+[eE][+-]?[0-9]+|[0-9]+(?=[ _]*[uU][gG]))")
   units <- "(?:[ _]*ug(?:[ _.-]*(?:per[ _.-]*)?ul(?:-1)?)?)?"
   token <- paste0(number, units, "(?=$|[ _-])")
   hits <- regmatches(stem, gregexpr(token, stem, perl = TRUE, ignore.case = TRUE))
-  hits <- lapply(seq_along(hits), function(i) {
-    v <- hits[[i]]
-    locant <- grepl("^[1-9][0-9]*,[0-9]+$", v) &
-      vapply(v, function(z) grepl(paste0(z,"-[[:alpha:]]"), stem[i]), TRUE)
-    v[!locant]
-  })
-  one <- lengths(hits) == 1L
-  label <- rep(NA_character_, length(files))
-  label[lengths(hits) == 0L] <- stem[lengths(hits) == 0L]
+  # Reject incompatible unit labels rather than shifting a calibration
+  # by orders of magnitude.
+  other <- paste0("(?:^|[0-9 _-])(?:[nmp]g|ppm|ppb|ug[ _.-]*(?:per[ _.-]*)?m?l)",
+                  "(?:$|[ _.-]|[mu]?l)")
+  one <- lengths(hits) == 1L & !grepl(other, stem, ignore.case = TRUE, perl = TRUE)
+  label <- stem
+  label[!one & lengths(hits) > 0L] <- NA_character_
   conc <- rep(NA_real_, length(files))
-  for (i in which(one)) {
-    h <- hits[[i]]
-    # Reject incompatible unit labels rather than shifting a calibration
-    # by orders of magnitude.
-    other <- paste0("(?:^|[0-9 _-])(?:[nmp]g|ppm|ppb|ug[ _.-]*(?:per[ _.-]*)?m?l)",
-                    "(?:$|[ _.-]|[mu]?l)")
-    if (grepl(other, stem[i], ignore.case = TRUE, perl = TRUE)) next
-    conc[i] <- as.numeric(sub(",", ".", sub("[ _]*[uU][gG].*$", "", h), fixed = TRUE))
-    name <- sub(h, " ", stem[i], fixed = TRUE)
-    name <- sub("[ _-]+(?:rep(?:licate)?|r)[ _-]*[0-9]+$", "", name,
-                ignore.case = TRUE, perl = TRUE)
-    name <- gsub("^[ _-]+|[ _-]+$", "", name)
-    name <- gsub("[_[:space:]]+", " ", name)
-    if (nzchar(name)) label[i] <- name
+  if (any(one)) {
+    value <- sub("[ _]*ug.*$", "", unlist(hits[one]), ignore.case = TRUE)
+    conc[one] <- as.numeric(sub(",", ".", value, fixed = TRUE))
+    label[one] <- sub(token, " ", stem[one], perl = TRUE, ignore.case = TRUE)
   }
+  label <- gsub("^[ _-]+|[ _-]+$", "", label)
+  label <- gsub("[_[:space:]]+", " ", label)
+  label[!nzchar(label)] <- NA_character_
   data.frame(concentration = conc, analyte = label)
 }
 

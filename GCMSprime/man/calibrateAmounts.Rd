@@ -40,8 +40,9 @@ tables with a carbon column, pure for other tables. For plotting, use
 \item{concentration}{Standard concentration in micrograms per microlitre.
 Overrides the table or filenames. A scalar or one value per run. In a
 mixture with unequal concentrations, set the table column per compound.
-Without concentrations, a reviewed table uses the original filenames in
-\code{file} or \code{sample} for concentrations and any missing pure series name.}
+Without concentrations, a reviewed table uses the filenames in \code{file}
+or \code{sample}. A \code{file} column can also supply the pure compound name
+when you specify the concentration separately.}
 
 \item{injection_volume}{Standard injection volume in microlitres. Defaults
 to the \code{injection_volume} column, otherwise 1. Supply a scalar or one value

@@ -11,7 +11,7 @@ before passing it to calibrateAmounts()."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9026</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9027</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -142,7 +142,10 @@ or a number in scientific notation specifies the concentration. An integer
 requires an explicit unit such as <code>1 ug_ul</code>. Use explicit concentrations for
 dilution codes, other units, or ambiguous filenames. For example,
 <code>ethyl_acetate_0,001_rep2.cdf</code> gives ethyl acetate at 0.001 micrograms
-per microlitre. Review names containing locants and run identifiers.</p>
+per microlitre. A separate volume such as <code>1.0 uL</code> and a trailing 12-
+or 14-digit acquisition timestamp are ignored. Specify the actual
+<code>injection_volume</code> in <code><a href="calibrateAmounts.html">calibrateAmounts()</a></code>. Review names containing
+locants and run identifiers.</p>
 <p>For isolated alkane standards, <code><a href="calibrateRI.html">calibrateRI()</a></code> checks the molecular ion,
 fragment pattern and elution order in the original file. The area sums
 fitted components with apices inside each anchor's peak boundaries. A

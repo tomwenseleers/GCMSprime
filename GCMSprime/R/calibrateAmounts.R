@@ -67,14 +67,16 @@ amount_standards <- function(d, type, concentration, injection_volume, batch, ar
   d$signal <- amount_signal(d, area)
   d$batch <- amount_metadata(d, batch, "batch", "1")
   d$injection_volume <- amount_metadata(d, injection_volume, "injection_volume", 1)
-  if (is.null(concentration) && !"concentration" %in% names(d)) {
+  need_dose <- is.null(concentration) && !"concentration" %in% names(d)
+  need_name <- type == "pure" && !any(c("match_name","analyte") %in% names(d)) &&
+    all(is.na(amount_analyte(d))) && (need_dose || "file" %in% names(d))
+  if (need_dose || need_name) {
     # A reviewed table can contain one row per peak, with only the original
     # filename supplying the nominal concentration and pure compound name.
     files <- if ("file" %in% names(d)) as.character(d$file) else d$sample
     info <- amount_filenames(files)
-    d$concentration <- info$concentration
-    if (type == "pure" && !any(c("match_name","analyte") %in% names(d)) &&
-        all(is.na(amount_analyte(d)))) d$analyte <- info$analyte
+    if (need_dose) d$concentration <- info$concentration
+    if (need_name) d$analyte <- info$analyte
   }
   if (!is.null(concentration))
     d$concentration <- amount_values(d$sample, concentration, "concentration")
@@ -181,8 +183,9 @@ amount_calibration <- function(d, type, curve, knots, sd_ratio, batch_effect, ar
 #' @param concentration Standard concentration in micrograms per microlitre.
 #'   Overrides the table or filenames. A scalar or one value per run. In a
 #'   mixture with unequal concentrations, set the table column per compound.
-#'   Without concentrations, a reviewed table uses the original filenames in
-#'   `file` or `sample` for concentrations and any missing pure series name.
+#'   Without concentrations, a reviewed table uses the filenames in `file`
+#'   or `sample`. A `file` column can also supply the pure compound name
+#'   when you specify the concentration separately.
 #' @param injection_volume Standard injection volume in microlitres. Defaults
 #'   to the `injection_volume` column, otherwise 1. Supply a scalar or one value
 #'   per run in order of first appearance, optionally named by `sample`.

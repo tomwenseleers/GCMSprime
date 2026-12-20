@@ -97,8 +97,11 @@ A single decimal number with a point or comma, such as `0.001` or
 An integer requires an explicit unit such as `1 ug_ul`. Use explicit
 concentrations for dilution codes, other units, or ambiguous filenames.
 For example, `ethyl_acetate_0,001_rep2.cdf` gives ethyl acetate at 0.001
-micrograms per microlitre. Review names containing locants and run
-identifiers.
+micrograms per microlitre. A separate volume such as `1.0 uL` and a
+trailing 12- or 14-digit acquisition timestamp are ignored. Specify the
+actual `injection_volume` in
+[`calibrateAmounts()`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateAmounts.md).
+Review names containing locants and run identifiers.
 
 For isolated alkane standards,
 [`calibrateRI()`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateRI.md)

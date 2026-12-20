@@ -1,4 +1,6 @@
-# GCMSprime
+Separate overlapping peaks.\
+Identify compounds.
+============================
 
 GCMSprime   /   GC–MS analysis in R
 

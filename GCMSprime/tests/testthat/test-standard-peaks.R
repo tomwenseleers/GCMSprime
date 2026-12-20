@@ -14,6 +14,30 @@ test_that("concentration labels distinguish locants, decimals, units and replica
   expect_error(standardPeaks("this-file-does-not-exist.cdf"),"existing")
 })
 
+test_that("volume labels and timestamps are not doses or compound names", {
+  f <- c("alkanes_0,1_1ul_241112132415.cdf",
+         "ethyl_acetate_0,001_1.0 uL_20231211232236.cdf",
+         "ethyl_acetate_0.002 ug_ul_1,5\u00b5l_rep2.CDF",
+         "ethyl_acetate_1.0 uL.cdf", "ester_0,5 ml.cdf",
+         "1,2-dichloroethane_1,2.cdf", "A_0.01_0.02_0.5 ul.cdf")
+  p <- amount_filenames(f)
+  expect_equal(p$concentration, c(.1,.001,.002,NA,NA,1.2,NA))
+  expect_equal(p$analyte, c("alkanes",rep("ethyl acetate",3),"ester","1,2-dichloroethane",NA))
+  greek <- amount_filenames("\u03b1-pinene_0,001_\u00b5g_\u03bcL_1.5uL.cdf")
+  expect_equal(greek$analyte,"\u03b1-pinene")
+  expect_equal(greek$concentration,.001)
+  d <- data.frame(file = f[2:3], area = c(100,200))
+  fit <- calibrateAmounts(d, injection_volume = c(1,1.5))
+  expect_equal(fit$standards$injected_ug,c(.001,.003))
+  expect_equal(fit$curves$standard,"ethyl acetate")
+  override <- calibrateAmounts(d, concentration = c(.01,.02))
+  expect_equal(override$standards$injected_ug,c(.01,.02))
+  expect_equal(override$curves$standard,"ethyl acetate")
+  expect_equal(calibrateAmounts(transform(d,concentration=c(.01,.02)))$curves$standard,
+               "ethyl acetate")
+  expect_error(calibrateAmounts(data.frame(file = f[4:5], area = 1:2)),"concentrations")
+})
+
 test_that("reviewed peak tables can retain doses in their original filenames", {
   d <- data.frame(file = c("A_0,001.cdf","A_0.002.cdf","A_0.005.cdf"), area = c(1,2,5))
   cal <- calibrateAmounts(d)
@@ -127,7 +151,7 @@ test_that("real CDF import, deconvolution and a small spectral search work toget
   }
   a <- write_run("C7-C11_0,001.cdf",1:5,c(30,66,100,138,178),(7:11)*100)
   b <- write_run("A_0.001.cdf",6:7,c(65,145),c(100,2500))
-  c <- write_run("A_0,004.cdf",6:7,c(65,145),c(400,2500))
+  c <- write_run("A_0,004_1.0uL_241112132415.cdf",6:7,c(65,145),c(400,2500))
   p <- standardPeaks(a,library=lib,ri_tolerance=10,deco=opts)
   expect_equal(p$carbon,7:11)
   expect_true(all(p$use))
