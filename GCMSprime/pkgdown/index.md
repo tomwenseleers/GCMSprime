@@ -457,17 +457,64 @@ calibration and comparison benchmarks.
 
 ## Selected references
 
-- Aksenov et al. (2021) describe the GNPS/MSHub workflow. [MSHub](https://doi.org/10.1038/s41587-020-0700-3)
-- Baccolo et al. (2021) automated model selection and assessment for PARADISe. [Automated PARADISe](https://doi.org/10.1016/j.trac.2021.116451)
-- Camp (2019) describes alternating regression with separate constraints on concentrations and spectra. [pyMCR](https://doi.org/10.6028/jres.124.018)
-- Chennupati et al. (2020) use distributed NMF to infer the number of factors in large matrices. [Distributed NMF](https://doi.org/10.1007/s11227-020-03181-6)
-- Fu, Matsushima and Yamanishi (2019) compare rank-selection criteria for nonnegative tensors. [Tensor rank selection](https://doi.org/10.3390/e21070632)
-- Johnsen et al. (2017) describe PARADISe for local GC–MS deconvolution. [PARADISe](https://doi.org/10.1016/j.chroma.2017.04.052)
-- Lee et al. (2012) fit a common factor across multiple datasets. [Simultaneous NMF](https://doi.org/10.1371/journal.pone.0048238)
-- Lu et al. (2008) tested how concentration and component-width settings affected GC–TOF-MS deconvolution with AnalyzerPro, ChromaTOF and AMDIS. [Comparative evaluation](https://doi.org/10.1016/j.trac.2007.11.004)
-- Roald et al. (2022) show how to constrain all modes of PARAFAC2. [Constrained PARAFAC2](https://doi.org/10.1137/21M1450033)
-- Squires et al. (2017) use minimum description length to select NMF rank. [Rank selection by minimum description length](https://doi.org/10.1162/NECO_a_00980)
-- van Stokkum et al. (2009) compare parametric analysis of GC–MS data with MCR-ALS in local windows. [Global analysis and MCR-ALS](https://doi.org/10.1016/j.chemolab.2008.10.004)
+### Sparse deconvolution, noise models and log-concave peak shapes
+
+- de Rooi J & Eilers P (2011). [Deconvolution of pulse trains with the L₀ penalty](https://doi.org/10.1016/j.aca.2011.05.030). *Analytica Chimica Acta* **705**, 218–226.
+- Fan Y & Tang CY (2013). [Tuning parameter selection in high dimensional penalized likelihood](https://doi.org/10.1111/rssb.12001). *Journal of the Royal Statistical Society, Series B* **75**, 531–552.
+- Frommlet F & Nuel G (2016). [An adaptive ridge procedure for L₀ regularization](https://doi.org/10.1371/journal.pone.0148620). *PLOS ONE* **11**, e0148620.
+- Ipsen A (2015). [Derivation from first principles of the statistical distribution of the mass peak intensities of MS data](https://doi.org/10.1021/ac503554u). *Analytical Chemistry* **87**, 1726–1734.
+- Saumard A & Wellner JA (2014). [Log-concavity and strong log-concavity: a review](https://doi.org/10.1214/14-SS107). *Statistics Surveys* **8**, 45–114.
+- Wenseleers T, Lanzas L & Vanderaa C (2026). [L0glm](https://tomwenseleers.github.io/L0glm/). R package for L₀ and grouped L₀ variable selection in generalised linear models.
+
+### Multivariate curve resolution, simultaneous NMF and rank selection
+
+- Chennupati G et al. (2020). [Distributed non-negative matrix factorization with determination of the number of latent features](https://doi.org/10.1007/s11227-020-03181-6). *The Journal of Supercomputing* **76**, 7458–7488.
+- de Juan A, Jaumot J & Tauler R (2014). [Multivariate curve resolution (MCR). Solving the mixture analysis problem](https://doi.org/10.1039/C4AY00571F). *Analytical Methods* **6**, 4964–4976.
+- Fu Y, Matsushima S & Yamanishi K (2019). [Model selection for non-negative tensor factorization with minimum description length](https://doi.org/10.3390/e21070632). *Entropy* **21**, 632.
+- Lee CM et al. (2012). [Simultaneous non-negative matrix factorization for multiple large scale gene expression datasets in toxicology](https://doi.org/10.1371/journal.pone.0048238). *PLOS ONE* **7**, e48238.
+- Lee DD & Seung HS (1999). [Learning the parts of objects by non-negative matrix factorization](https://doi.org/10.1038/44565). *Nature* **401**, 788–791.
+- Squires S, Prügel-Bennett A & Niranjan M (2017). [Rank selection in nonnegative matrix factorization using minimum description length](https://doi.org/10.1162/NECO_a_00980). *Neural Computation* **29**, 2164–2176.
+- van Stokkum IHM, Mullen KM & Mihaleva VV (2009). [Global analysis of multiple gas chromatography–mass spectrometry (GC/MS) data sets: a method for resolution of co-eluting components with comparison to MCR-ALS](https://doi.org/10.1016/j.chemolab.2008.10.004). *Chemometrics and Intelligent Laboratory Systems* **95**, 150–163.
+- Wenseleers T & Vanderaa C (2026). [logconNMF](https://tomwenseleers.github.io/logconNMF/). R package for simultaneous nonnegative matrix factorisation with log-concave profiles.
+
+### Retention indices and mass spectral matching
+
+- Kim S et al. (2012). [A method of finding optimal weight factors for compound identification in gas chromatography–mass spectrometry](https://doi.org/10.1093/bioinformatics/bts083). *Bioinformatics* **28**, 1158–1163.
+- Stein SE & Scott DR (1994). [Optimization and testing of mass spectral library search algorithms for compound identification](https://doi.org/10.1016/1044-0305(94)87009-8). *Journal of the American Society for Mass Spectrometry* **5**, 859–866.
+- van den Dool H & Kratz PD (1963). [A generalization of the retention index system including linear temperature programmed gas–liquid partition chromatography](https://doi.org/10.1016/S0021-9673(01)80947-X). *Journal of Chromatography* **11**, 463–471.
+
+### Software in the full-chromatogram benchmark
+
+- Aksenov AA et al. (2021). [Auto-deconvolution and molecular networking of gas chromatography–mass spectrometry data](https://doi.org/10.1038/s41587-020-0700-3). *Nature Biotechnology* **39**, 169–173. **GNPS/MSHub**.
+- Domingo-Almenara X et al. (2016). [eRah: a computational tool integrating spectral deconvolution and alignment with quantification and identification of metabolites in GC/MS-based metabolomics](https://doi.org/10.1021/acs.analchem.6b02927). *Analytical Chemistry* **88**, 9821–9829. **eRah**.
+- Kuhl C et al. (2012). [CAMERA: an integrated strategy for compound spectra extraction and annotation of liquid chromatography/mass spectrometry data sets](https://doi.org/10.1021/ac202450g). *Analytical Chemistry* **84**, 283–289. **CAMERA**.
+- Schmid R et al. (2023). [Integrative analysis of multimodal mass spectrometry data in MZmine 3](https://doi.org/10.1038/s41587-023-01690-2). *Nature Biotechnology* **41**, 447–449. **mzmine**.
+- Smith CA et al. (2006). [XCMS: processing mass spectrometry data for metabolite profiling using nonlinear peak alignment, matching, and identification](https://doi.org/10.1021/ac051437y). *Analytical Chemistry* **78**, 779–787. **xcms**.
+- Stein SE (1999). [An integrated method for spectrum extraction and compound identification from gas chromatography/mass spectrometry data](https://doi.org/10.1016/S1044-0305(99)00047-1). *Journal of the American Society for Mass Spectrometry* **10**, 770–781. **AMDIS**.
+- Tsugawa H et al. (2015). [MS-DIAL: data-independent MS/MS deconvolution for comprehensive metabolome analysis](https://doi.org/10.1038/nmeth.3393). *Nature Methods* **12**, 523–526. **MS-DIAL**.
+- Wehrens R, Carvalho E & Fraser PD (2015). [Metabolite profiling in LC–DAD using multivariate curve resolution: the alsace package for R](https://doi.org/10.1007/s11306-014-0683-5). *Metabolomics* **11**, 143–154. **alsace**.
+
+### Window benchmarks and related deconvolution methods
+
+- Baccolo G et al. (2021). [From untargeted chemical profiling to peak tables – a fully automated AI driven approach to untargeted GC-MS](https://doi.org/10.1016/j.trac.2021.116451). *TrAC Trends in Analytical Chemistry* **145**, 116451. **Automated PARADISe**.
+- Camp CH Jr (2019). [pyMCR: a Python library for multivariate curve resolution analysis with alternating regression](https://doi.org/10.6028/jres.124.018). *Journal of Research of NIST* **124**, 124018.
+- Cohen JE & Bro R (2018). [Nonnegative PARAFAC2: a flexible coupling approach](https://doi.org/10.1007/978-3-319-93764-9_9). *Latent Variable Analysis and Signal Separation*, 89–98.
+- Jaumot J, de Juan A & Tauler R (2015). [MCR-ALS GUI 2.0: new features and applications](https://doi.org/10.1016/j.chemolab.2014.10.003). *Chemometrics and Intelligent Laboratory Systems* **140**, 1–12. [MATLAB toolbox](https://doi.org/10.5281/zenodo.6334791).
+- Johnsen LG et al. (2017). [Gas chromatography–mass spectrometry data processing made easy](https://doi.org/10.1016/j.chroma.2017.04.052). *Journal of Chromatography A* **1503**, 57–64. **PARADISe**.
+- Lu H et al. (2008). [Comparative evaluation of software for deconvolution of metabolomics data based on GC-TOF-MS](https://doi.org/10.1016/j.trac.2007.11.004). *TrAC Trends in Analytical Chemistry* **27**, 215–227.
+- Mullen KM (2022). [ALS: multivariate curve resolution alternating least squares (MCR-ALS)](https://doi.org/10.32614/CRAN.package.ALS). R package, version 0.0.7.
+- Roald M et al. (2022). [An AO-ADMM approach to constraining PARAFAC2 on all modes](https://doi.org/10.1137/21M1450033). *SIAM Journal on Mathematics of Data Science* **4**, 1191–1222.
+
+### Spectral libraries, retention databases and import tools
+
+- Kim S et al. (2025). [PubChem 2025 update](https://doi.org/10.1093/nar/gkae1059). *Nucleic Acids Research* **53**, D1516–D1525. [PubChem retention indices](https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1).
+- Kopka J et al. (2005). [GMD@CSB.DB: the Golm Metabolome Database](https://doi.org/10.1093/bioinformatics/bti236). *Bioinformatics* **21**, 1635–1638.
+- Lederbauer M, Wang R & Coley CW (2026). [Fragment-grounded neural simulation of electron ionization mass spectra at library scale](https://doi.org/10.1021/acs.analchem.6c06136). *Analytical Chemistry* **98**, 33302–33311. [ICICLE spectra](https://doi.org/10.5281/zenodo.22854374) · [GCMSprime predicted retention indices](https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1).
+- MassBank of North America. [MoNA spectral repository](https://mona.fiehnlab.ucdavis.edu/). University of California, Davis. [Library downloads](https://mona.fiehnlab.ucdavis.edu/downloads).
+- National Institute of Standards and Technology. [NIST/EPA/NIH Mass Spectral Library](https://www.nist.gov/srd/nist-standard-reference-database-1a). NIST Standard Reference Database 1A. [Gas chromatographic retention indices](https://webbook.nist.gov/chemistry/gc-ri/).
+- Schulz S & Möllerke A (2022). [MACE – an open access data repository of mass spectra for chemical ecology](https://doi.org/10.1007/s10886-022-01364-4). *Journal of Chemical Ecology* **48**, 589–597. [MACE Release 9](https://doi.org/10.24355/dbbs.084-202608061011-0).
+- Wakoli J et al. (2024). [GCMS-ID: a webserver for identifying compounds from gas chromatography mass spectrometry experiments](https://doi.org/10.1093/nar/gkae425). *Nucleic Acids Research* **52**, W381–W389. [Predicted spectra](https://gcms-id.ca/downloads).
+- Wenig P & Odermatt J (2010). [OpenChrom: a cross-platform open source software for the mass spectrometric analysis of chromatographic data](https://doi.org/10.1186/1471-2105-11-405). *BMC Bioinformatics* **11**, 405. [OpenChrom](https://www.openchrom.net/).
 
 ## Citation
 
