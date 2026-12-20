@@ -10,11 +10,11 @@
 
 **Only GCMSprime recovered all 8,000 peaks with zero false positives**
 in our [comparison of eight programs on 16 simulated chromatograms](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#sixteen-simulated-chromatograms).
-Median absolute peak area error was **0.095%**. The next best result was **3.59%**.
+Median absolute peak area error was **0.1%**, compared with **3.6%** for the next best program.
 
 On a 64 GB laptop, GCMSprime recovered **all 50,000 peaks with only one
 false positive** in the [100-sample simulation](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#scalability).
-Using a cached index, it searched **1,000 experimental spectra in 9.53 seconds**
+Using a cached index, it searched **1,000 experimental spectra in under 10 seconds**
 against [87 million ICICLE in-silico predicted EI spectra](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#icicle-identification).
 
 [Install GCMSprime](https://tomwenseleers.github.io/GCMSprime/articles/get-started.html) · [Benchmarks](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html) · [Function reference](https://tomwenseleers.github.io/GCMSprime/reference/index.html)
@@ -43,12 +43,12 @@ concentration increases.*
 [![Estimated versus true peak areas in 16 simulated chromatograms. GCMSprime’s 8,000 points closely follow the diagonal.](GCMSprime/man/figures/simulated-16-area-predictions.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-area-predictions.png)
 
 *The dashed diagonal marks exact agreement. For GCMSprime, the adjusted R²
-on the log₁₀ scale was **0.999983** across all 8,000 peaks.*
+on the log₁₀ scale exceeded **0.9999** across all 8,000 peaks.*
 [Compare all eight programs](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#quantification-and-spectral-recovery)
 
-On a 64 GB laptop, GCMSprime took **26.79 seconds per sample** for 16
-chromatograms and **80.15 seconds per sample** for [100 chromatograms](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#scalability).
-The larger fit used **8.1 GiB** of peak memory and estimated 5,003 components
+On a 64 GB laptop, GCMSprime took **27 seconds per sample** for 16
+chromatograms and **80 seconds per sample** for [100 chromatograms](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#scalability).
+The larger fit used about **8 GiB** of peak memory and estimated 5,003 components
 for 5,000 simulated compounds.
 
 Put the sample CDF files in `chromatograms/` and an alkane ladder in
@@ -99,10 +99,9 @@ icicle <- searchICICLE(fit, index = db)
 write.csv(icicle$matches, "results/icicle_candidates.csv", row.names = FALSE)
 ```
 
-Searching **1,000 experimental NIST spectra** against **87,260,988 ICICLE in-silico predicted EI spectra**
-took **9.53 seconds** with the index cached and 16 threads. The correct
-molecular connectivity ranked first for **65.0%** and in the top five for
-**85.3%**.
+Searching **1,000 experimental NIST spectra** against **87 million ICICLE in-silico predicted EI spectra**
+took **under 10 seconds** with the index cached and 16 threads. The correct
+molecular connectivity ranked first for **65%** of queries and in the top five for **85%**.
 
 [ICICLE tutorial](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.html) · [Identification benchmarks and validation](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#icicle-identification)
 

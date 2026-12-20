@@ -11,9 +11,9 @@
 </div>
 
 <div class="l0-stat-grid">
-<a href="articles/benchmarks.html#sixteen-simulated-chromatograms"><strong>0.095%</strong><span>median absolute peak area error, compared with 3.59% for the next best program</span></a>
+<a href="articles/benchmarks.html#sixteen-simulated-chromatograms"><strong>0.1%</strong><span>median absolute peak area error, compared with 3.6% for the next best program</span></a>
 <a href="articles/benchmarks.html#scalability"><strong>50,000 / 50,000</strong><span>peaks recovered in 100 simulated samples, only one false positive</span></a>
-<a href="articles/benchmarks.html#icicle-identification"><strong>9.53 seconds</strong><span>for 1,000 queries against 87 million ICICLE in-silico predicted EI spectra (cached)</span></a>
+<a href="articles/benchmarks.html#icicle-identification"><strong>Under 10 s</strong><span>for 1,000 queries against 87 million ICICLE in-silico predicted EI spectra (cached)</span></a>
 </div>
 
 **No other [open-source or commercial GC–MS software](articles/software-comparison.html)**
@@ -48,12 +48,12 @@ concentration increases.*
 [![Estimated versus true peak areas in 16 simulated chromatograms. GCMSprime’s 8,000 points closely follow the diagonal.](reference/figures/simulated-16-area-predictions.png)](reference/figures/simulated-16-area-predictions.png)
 
 *The dashed diagonal marks exact agreement. For GCMSprime, the adjusted R²
-on the log₁₀ scale was **0.999983** across all 8,000 peaks.*
+on the log₁₀ scale exceeded **0.9999** across all 8,000 peaks.*
 [Compare all eight programs](articles/benchmarks.html#quantification-and-spectral-recovery)
 
-On a 64 GB laptop, GCMSprime took **26.79 seconds per sample** for 16
-chromatograms and **80.15 seconds per sample** for [100 chromatograms](articles/benchmarks.html#scalability).
-The larger fit used **8.1 GiB** of peak memory and estimated 5,003 components
+On a 64 GB laptop, GCMSprime took **27 seconds per sample** for 16
+chromatograms and **80 seconds per sample** for [100 chromatograms](articles/benchmarks.html#scalability).
+The larger fit used about **8 GiB** of peak memory and estimated 5,003 components
 for 5,000 simulated compounds.
 
 Put the sample CDF files in `chromatograms/` and an alkane ladder in
@@ -108,10 +108,9 @@ icicle <- searchICICLE(fit, index = db)
 write.csv(icicle$matches, "results/icicle_candidates.csv", row.names = FALSE)
 ```
 
-Searching **1,000 experimental NIST spectra** against **87,260,988 ICICLE in-silico predicted EI spectra**
-took **9.53 seconds** with the index cached and 16 threads. The correct
-molecular connectivity ranked first for **65.0%** and in the top five for
-**85.3%**.
+Searching **1,000 experimental NIST spectra** against **87 million ICICLE in-silico predicted EI spectra**
+took **under 10 seconds** with the index cached and 16 threads. The correct
+molecular connectivity ranked first for **65%** of queries and in the top five for **85%**.
 
 [ICICLE tutorial](articles/icicle-search.html) · [Identification benchmarks and validation](articles/benchmarks.html#icicle-identification)
 

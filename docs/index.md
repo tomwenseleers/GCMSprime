@@ -16,13 +16,13 @@ benchmarks](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.md)
 
 ![GCMSprime](logo-dark.svg)
 
-[**0.095%**median absolute peak area error, compared with 3.59% for the
+[**0.1%**median absolute peak area error, compared with 3.6% for the
 next best
 program](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#sixteen-simulated-chromatograms)
 [**50,000 / 50,000**peaks recovered in 100 simulated samples, only one
 false
 positive](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#scalability)
-[**9.53 seconds**for 1,000 queries against 87 million ICICLE in-silico
+[**Under 10 s**for 1,000 queries against 87 million ICICLE in-silico
 predicted EI spectra
 (cached)](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#icicle-identification)
 
@@ -56,14 +56,14 @@ GCMSprime’s 8,000 points closely follow the
 diagonal.](reference/figures/simulated-16-area-predictions.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-area-predictions.png)
 
 *The dashed diagonal marks exact agreement. For GCMSprime, the adjusted
-R² on the log₁₀ scale was **0.999983** across all 8,000 peaks.* [Compare
-all eight
+R² on the log₁₀ scale exceeded **0.9999** across all 8,000 peaks.*
+[Compare all eight
 programs](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#quantification-and-spectral-recovery)
 
-On a 64 GB laptop, GCMSprime took **26.79 seconds per sample** for 16
-chromatograms and **80.15 seconds per sample** for [100
+On a 64 GB laptop, GCMSprime took **27 seconds per sample** for 16
+chromatograms and **80 seconds per sample** for [100
 chromatograms](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#scalability).
-The larger fit used **8.1 GiB** of peak memory and estimated 5,003
+The larger fit used about **8 GiB** of peak memory and estimated 5,003
 components for 5,000 simulated compounds.
 
 Put the sample CDF files in `chromatograms/` and an alkane ladder in
@@ -128,10 +128,10 @@ icicle <- searchICICLE(fit, index = db)
 write.csv(icicle$matches, "results/icicle_candidates.csv", row.names = FALSE)
 ```
 
-Searching **1,000 experimental NIST spectra** against **87,260,988
-ICICLE in-silico predicted EI spectra** took **9.53 seconds** with the
-index cached and 16 threads. The correct molecular connectivity ranked
-first for **65.0%** and in the top five for **85.3%**.
+Searching **1,000 experimental NIST spectra** against **87 million
+ICICLE in-silico predicted EI spectra** took **under 10 seconds** with
+the index cached and 16 threads. The correct molecular connectivity
+ranked first for **65%** of queries and in the top five for **85%**.
 
 [ICICLE
 tutorial](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.md)
