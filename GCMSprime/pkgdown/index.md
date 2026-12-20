@@ -4,7 +4,7 @@
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">GC/MS DECONVOLUTION · QUANTIFICATION · IDENTIFICATION</p>
 <h1>Accurate integration.<br><span>Cleaner spectra.</span></h1>
-<p class="l0-lead">Resolve overlapping GC/MS peaks, quantify compounds across samples and search your own libraries or 87 million predicted EI spectra.</p>
+<p class="l0-lead">Resolve overlapping GC/MS peaks, quantify compounds across samples and search your own libraries or 87 million ICICLE in-silico predicted EI spectra.</p>
 <div class="l0-actions"><a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/icicle-search.html">Search ICICLE</a></div>
 <p class="l0-hero-note">R · Full mass spectra · CDF input · MSP &amp; Excel output</p>
 </div>
@@ -31,7 +31,7 @@ agreement and the reference source recorded alongside each score.
 See the [16-sample benchmark](#benchmarks-against-other-software) for peak-area
 and spectral recovery across eight programs.
 
-**Search 87 million predicted EI spectra in R.** With a measured DB-5
+**Search 87 million ICICLE in-silico predicted EI spectra in R.** With a measured DB-5
 retention index, GCMSprime can rank candidate structures from the complete
 ICICLE collection. Searching 1,000 experimental spectra took **9.53 seconds**
 on a 16-thread Windows laptop with the index already cached. The correct

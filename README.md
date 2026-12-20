@@ -21,7 +21,7 @@ An alkane ladder can calibrate peak shapes and retention indices. Supplying a
 spectral library adds ranked candidate matches, with the retention-index
 agreement and the reference source recorded alongside each score.
 
-**Search 87 million predicted EI spectra in R.** With a measured DB-5
+**Search 87 million ICICLE in-silico predicted EI spectra in R.** With a measured DB-5
 retention index, GCMSprime can rank candidate structures from the complete
 ICICLE collection. Searching 1,000 experimental spectra took **9.53 seconds**
 on a 16-thread Windows laptop with the index already cached. The correct

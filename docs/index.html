@@ -86,7 +86,7 @@ GC/MS DECONVOLUTION · QUANTIFICATION · IDENTIFICATION
 Accurate integration.<br><span>Cleaner spectra.</span>
 </h1>
 <p class="l0-lead">
-Resolve overlapping GC/MS peaks, quantify compounds across samples and search your own libraries or 87 million predicted EI spectra.
+Resolve overlapping GC/MS peaks, quantify compounds across samples and search your own libraries or 87 million ICICLE in-silico predicted EI spectra.
 </p>
 <div class="l0-actions">
 <a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/icicle-search.html">Search ICICLE</a>
@@ -103,7 +103,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <p>A GC–MS run records mixtures of ions whenever compounds overlap in time. GCMSprime separates these signals into elution profiles and full mass spectra, then integrates each resolved compound. It accepts ANDI-MS CDF files and writes an MSP library of the recovered spectra and an Excel quantification table when requested. For a sample series, it aligns retention times and shares spectra across related occurrences.</p>
 <p>An alkane ladder can calibrate peak shapes and retention indices. Supplying a spectral library adds ranked candidate matches, with the retention-index agreement and the reference source recorded alongside each score.</p>
 <p>See the <a href="#benchmarks-against-other-software">16-sample benchmark</a> for peak-area and spectral recovery across eight programs.</p>
-<p><strong>Search 87 million predicted EI spectra in R.</strong> With a measured DB-5 retention index, GCMSprime can rank candidate structures from the complete ICICLE collection. Searching 1,000 experimental spectra took <strong>9.53 seconds</strong> on a 16-thread Windows laptop with the index already cached. The correct connectivity was among the first five hits for <strong>853 of 1,000 compounds</strong>, rising to <strong>888</strong> after fitting a local ranking adjustment on separate standards. <a href="articles/icicle-search.html">Try the offline example</a> · <a href="articles/benchmarks.html#icicle-identification">Identification benchmark</a></p>
+<p><strong>Search 87 million ICICLE in-silico predicted EI spectra in R.</strong> With a measured DB-5 retention index, GCMSprime can rank candidate structures from the complete ICICLE collection. Searching 1,000 experimental spectra took <strong>9.53 seconds</strong> on a 16-thread Windows laptop with the index already cached. The correct connectivity was among the first five hits for <strong>853 of 1,000 compounds</strong>, rising to <strong>888</strong> after fitting a local ranking adjustment on separate standards. <a href="articles/icicle-search.html">Try the offline example</a> · <a href="articles/benchmarks.html#icicle-identification">Identification benchmark</a></p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
