@@ -49,7 +49,7 @@
     <li><a class="dropdown-item" href="articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="articles/library-search.html">Retention indices and library search</a></li>
-    <li><a class="dropdown-item" href="articles/icicle-search.html">Search 87 million predicted ICICLE spectra</a></li>
+    <li><a class="dropdown-item" href="articles/icicle-search.html">Search 87 million ICICLE in-silico predicted EI spectra</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="articles/benchmarks.html">Benchmarks</a></li>
@@ -80,38 +80,74 @@
 <div class="l0-hero">
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">
-GC/MS DECONVOLUTION · QUANTIFICATION · IDENTIFICATION
+GCMSprime   /   GC–MS analysis in R
 </p>
 <h1>
-Accurate integration.<br><span>Cleaner spectra.</span>
+Separate overlapping peaks.<br><span>Identify compounds.</span>
 </h1>
 <p class="l0-lead">
-Resolve overlapping GC/MS peaks, quantify compounds across samples and search your own libraries or 87 million ICICLE in-silico predicted EI spectra.
+Only GCMSprime recovered <strong>all 8,000 peaks with zero false positives</strong> in our comparison of eight programs on 16 simulated chromatograms.
 </p>
 <div class="l0-actions">
-<a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/icicle-search.html">Search ICICLE</a>
+<a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/benchmarks.html">See the benchmarks</a>
 </div>
-<p class="l0-hero-note">
-R · Full mass spectra · CDF input · MSP &amp; Excel output
-</p>
 </div>
-<p><img class="l0-hero-logo" src="logo-dark.svg" alt="GCMSprime hex logo showing resolved chromatographic peaks and their mass spectra" width="240" height="280"></p>
+<p><img class="l0-hero-logo" src="logo-dark.svg" alt="GCMSprime" width="240" height="280"></p>
 </div>
 <div class="l0-stat-grid">
-<p><a href="articles/get-started.html"><strong>Deconvolve</strong><span>Resolve overlapping compounds and recover their spectra</span></a> <a href="reference/gcmsDeco.html"><strong>Quantify</strong><span>Integrated areas, fitted profiles and complete reports</span></a> <a href="articles/icicle-search.html"><strong>Identify</strong><span>Search ICICLE with measured retention indices</span></a></p>
+<p><a href="articles/benchmarks.html#sixteen-simulated-chromatograms"><strong>0.095%</strong><span>median absolute peak area error, compared with 3.59% for the next best program</span></a> <a href="articles/benchmarks.html#scalability"><strong>50,000 / 50,000</strong><span>peaks recovered in 100 simulated samples, only one false positive</span></a> <a href="articles/benchmarks.html#icicle-identification"><strong>9.53 seconds</strong><span>for 1,000 queries against 87 million ICICLE in-silico predicted EI spectra (cached)</span></a></p>
 </div>
-<p>A GC–MS run records mixtures of ions whenever compounds overlap in time. GCMSprime separates these signals into elution profiles and full mass spectra, then integrates each resolved compound. It accepts ANDI-MS CDF files and writes an MSP library of the recovered spectra and an Excel quantification table when requested. For a sample series, it aligns retention times and shares spectra across related occurrences.</p>
-<p>An alkane ladder can calibrate peak shapes and retention indices. Supplying a spectral library adds ranked candidate matches, with the retention-index agreement and the reference source recorded alongside each score.</p>
-<p>See the <a href="#benchmarks-against-other-software">16-sample benchmark</a> for peak-area and spectral recovery across eight programs.</p>
-<p><strong>Search 87 million ICICLE in-silico predicted EI spectra in R.</strong> With a measured DB-5 retention index, GCMSprime can rank candidate structures from the complete ICICLE collection. Searching 1,000 experimental spectra took <strong>9.53 seconds</strong> on a 16-thread Windows laptop with the index already cached. The correct connectivity was among the first five hits for <strong>853 of 1,000 compounds</strong>, rising to <strong>888</strong> after fitting a local ranking adjustment on separate standards. <a href="articles/icicle-search.html">Try the offline example</a> · <a href="articles/benchmarks.html#icicle-identification">Identification benchmark</a></p>
+<p><strong>No other <a href="articles/software-comparison.html">open-source or commercial GC–MS software</a></strong> combines automatic rank selection across full chromatograms, log-concave peak fitting per sample and an offline search of the entire ICICLE library with predicted retention indices.</p>
+<p><span id="automatic-deconvolution-for-single-samples"></span> <span id="automatic-deconvolution-for-multiple-samples"></span> <span id="benchmarks-against-other-software"></span> <span id="automatic-rank-recovery-on-full-chromatograms"></span> <span id="elution-profile-recovery"></span> <span id="id_100-sample-scalability-benchmark"></span> <span id="comparison-with-other-software"></span></p>
+<div class="section level2">
+<h2 id="id_1-separate-overlapping-peaks-in-samples">1. Separate overlapping peaks in samples<a class="anchor" aria-label="anchor" href="#id_1-separate-overlapping-peaks-in-samples"></a>
+</h2>
+<p>Analyse a single chromatogram or fit a whole batch together. GCMSprime estimates one mass spectrum per compound and a separate peak shape and area in each sample. In the <a href="articles/benchmarks.html#sixteen-simulated-chromatograms">16-sample simulation</a> it recovered <strong>exactly 1,000 compounds</strong> and grouped every peak correctly, without being told how many compounds to expect.</p>
+<p><a href="articles/benchmarks.html#correctness-of-inferred-elution-profiles"><img src="peak-recovery.png" alt="Fitted lines and simulated points coincide for a regular peak and a shark-fin acid peak across eight injections each."></a></p>
+<p><em>Lines show the GCMSprime fit and circles the simulated values. Each colour represents one injection within a panel. Both compounds broaden as their concentration increases.</em></p>
+<p>On a 64 GB laptop, GCMSprime took <strong>26.79 seconds per sample</strong> for 16 chromatograms and <strong>80.15 seconds per sample</strong> for <a href="articles/benchmarks.html#scalability">100 chromatograms</a>. The larger fit used <strong>8.1 GiB</strong> of peak memory and estimated 5,003 components for 5,000 simulated compounds.</p>
+<p>Put the sample CDF files in <code>chromatograms/</code> and an alkane ladder in <code>chromatograms/standards/</code> for retention index (RI) calibration.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"chromatograms"</span>, output_dir <span class="op">=</span> <span class="st">"results"</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/annotateRI.html">annotateRI</a></span><span class="op">(</span><span class="va">fit</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span></span></code></pre></div>
+<p>Open <code>results/experiment.xlsx</code> for peak areas and <code>results/consensus.msp</code> for the shared spectra. The <a href="articles/gcms-deconvolution.html">same function fits a single sample</a> when you supply a CDF file instead of a <a href="articles/multisample.html">batch directory</a>.</p>
+<p><span id="spectral-library-search"></span></p>
+</div>
+<div class="section level2">
+<h2 id="id_2-search-a-spectral-library">2. Search a spectral library<a class="anchor" aria-label="anchor" href="#id_2-search-a-spectral-library"></a>
+</h2>
+<p>Choose an <a href="articles/spectral-libraries.html#convert-an-agilent-or-shimadzu-library-with-openchrom">Agilent or Shimadzu library exported to MSP</a>, an <a href="articles/spectral-libraries.html">open library</a> such as MACE or MoNA, or GCMSprime’s <a href="articles/spectral-libraries.html#search-the-bundled-methylalkane-library">541 predicted methylalkane spectra</a>. Search each shared spectrum once, here within ±30 RI units on a DB-5 column.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"methylalkanes"</span><span class="op">)</span>  <span class="co"># or "MACE", "MoNA", "library.msp"</span></span>
+<span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="va">lib</span>, phase <span class="op">=</span> <span class="st">"DB5"</span>, ri_tolerance <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>                      ri <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">retentionIndices</span><span class="op">$</span><span class="va">retention_index</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span><span class="op">)</span></span></code></pre></div>
+<p><a href="articles/library-search.html">Searching without RIs and comparing alternative hits</a></p>
+<p><span id="identify-compounds-with-icicle"></span></p>
+</div>
+<div class="section level2">
+<h2 id="id_3-search-87-million-icicle-in-silico-predicted-ei-spectra">3. Search 87 million ICICLE in-silico predicted EI spectra<a class="anchor" aria-label="anchor" href="#id_3-search-87-million-icicle-in-silico-predicted-ei-spectra"></a>
+</h2>
+<p>GCMSprime compares each measured spectrum and DB-5 RI with <a href="https://doi.org/10.5281/zenodo.22854374" class="external-link">ICICLE spectra</a> and <a href="articles/retention-prediction.html">RIs predicted by GCMSprime</a>. Allow about <strong>230 GB</strong> for the complete library, including downloads and the local index. Set it up once.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"hdf5r"</span><span class="op">)</span></span>
+<span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/setupICICLE.html">setupICICLE</a></span><span class="op">(</span>parts <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span></span></code></pre></div>
+<p>In later sessions, reopen the index with <code>db &lt;- openICICLE()</code>. Searches run offline.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">icicle</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">fit</span>, index <span class="op">=</span> <span class="va">db</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">icicle</span><span class="op">$</span><span class="va">matches</span>, <span class="st">"results/icicle_candidates.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p>Searching <strong>1,000 experimental NIST spectra</strong> against <strong>87,260,988 ICICLE in-silico predicted EI spectra</strong> took <strong>9.53 seconds</strong> with the index cached and 16 threads. The correct molecular connectivity ranked first for <strong>65.0%</strong> and in the top five for <strong>85.3%</strong>. Training on separate NIST standards raised these figures to <strong>69.2%</strong> and <strong>88.8%</strong>, but reduced accuracy on an external MACE panel.</p>
+<p><a href="articles/icicle-search.html">ICICLE tutorial</a> · <a href="articles/benchmarks.html#icicle-identification">Identification benchmarks and validation</a></p>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<div class="section level3">
-<h3 id="windows-x64-with-r-45-or-46">Windows x64 with R 4.5 or 4.6<a class="anchor" aria-label="anchor" href="#windows-x64-with-r-45-or-46"></a>
-</h3>
-<p><strong>No Rtools required.</strong> In a fresh R session, paste this block into the console. R selects the matching Windows binaries and installs the dependencies from CRAN.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<p><a href="articles/get-started.html">Install GCMSprime and run your first batch</a>. Windows binaries for R 4.5 and 4.6 install without Rtools.</p>
+<details><summary>
+Windows installation commands
+</summary><p>In a fresh R session, paste this block into the console. R selects the matching Windows binaries and installs the dependencies from CRAN.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L0glm"</span>, <span class="st">"logconNMF"</span>, <span class="st">"GCMSprime"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>,</span>
 <span>    <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>, <span class="st">"jsonlite"</span><span class="op">)</span>,</span>
@@ -122,555 +158,14 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <span>  type <span class="op">=</span> <span class="st">"win.binary"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span></code></pre></div>
-<p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code>.</p>
-<p>If you already have the dependencies, you can also download GCMSprime 0.1.0.9025 for manual installation. Choose the ZIP that matches your R version.</p>
-<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9025.zip" class="external-link">R 4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9025.zip" class="external-link">R 4.6.x ZIP</a></p>
-</div>
-<div class="section level3">
-<h3 id="building-from-source">Building from source<a class="anchor" aria-label="anchor" href="#building-from-source"></a>
-</h3>
-<p>GCMSprime links to SQLite. On Debian or Ubuntu install <code>libsqlite3-dev</code>. On macOS the command line developer tools supply SQLite. On Windows the precompiled ZIP above includes the search code and needs no separate SQLite installation.</p>
-<p>Use this option on macOS or Linux with the R build tools installed, or to compile the development version on Windows. Windows source builds require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a> (Rtools45 for R 4.5 and 4.6).</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remotes"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>, <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>, <span class="st">"jsonlite"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"tomwenseleers/L0glm/L0glm"</span>,</span>
-<span>  <span class="st">"tomwenseleers/logconNMF/logconNMF"</span>,</span>
-<span>  <span class="st">"tomwenseleers/GCMSprime/GCMSprime"</span></span>
-<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The R package includes the conditional Poisson and quasi-Poisson solver. It fits the original ion counts with compiled C++ kernels and uses OpenMP when available. Solver selection is automatic for the requested noise model and memory settings.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="identify-compounds-with-icicle">Identify compounds with ICICLE<a class="anchor" aria-label="anchor" href="#identify-compounds-with-icicle"></a>
-</h2>
-<p>Try the search with the 256 predictions included in the package. This example uses six rounded ion intensities from 1,2-dichloroethane.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
-<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"49"</span><span class="op">=</span><span class="fl">34</span>, <span class="st">"62"</span><span class="op">=</span><span class="fl">100</span>, <span class="st">"63"</span><span class="op">=</span><span class="fl">24</span>, <span class="st">"64"</span><span class="op">=</span><span class="fl">32</span>, <span class="st">"98"</span><span class="op">=</span><span class="fl">38</span>, <span class="st">"100"</span><span class="op">=</span><span class="fl">24</span><span class="op">)</span></span>
-<span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">s</span>, ri<span class="op">=</span><span class="fl">637</span>, index<span class="op">=</span><span class="fu"><a href="reference/setupICICLE.html">exampleICICLE</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rank"</span>, <span class="st">"inchikey14"</span>, <span class="st">"smiles"</span>, <span class="st">"cosine"</span>, <span class="st">"delta_RI"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<p>For your own data, set up part 00 once (8.7 million predictions, about 24 GB including downloads). Use <code>setupICICLE(parts=0:9)</code> for all 87,260,988 predictions (about 230 GB).</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"hdf5r"</span><span class="op">)</span></span>
-<span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/setupICICLE.html">setupICICLE</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>In later sessions, reopen the index with <code><a href="reference/setupICICLE.html">openICICLE()</a></code>. For a <a href="articles/get-started.html#fit-a-batch-of-chromatograms">batch fitted with an alkane standard</a> on a DB-5-type column, search the fitted object <code>fit</code> directly.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/setupICICLE.html">openICICLE</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/annotateRI.html">annotateRI</a></span><span class="op">(</span><span class="va">fit</span>, phase<span class="op">=</span><span class="st">"DB5"</span><span class="op">)</span></span>
-<span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">fit</span>, index<span class="op">=</span><span class="va">db</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span>, <span class="va">rank</span><span class="op">==</span><span class="fl">1</span>,</span>
-<span>            select<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">compound</span>, <span class="va">inchikey14</span>, <span class="va">smiles</span>, <span class="va">cosine</span>, <span class="va">delta_RI</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The same call searches a single chromatogram or a whole batch. A joint fit supplies one spectrum per shared component. Independent standards can calibrate the probability that the first hit is correct and optionally adjust the ranking with <code>calibrateICICLE(..., rerank=TRUE)</code>. <a href="articles/icicle-search.html">ICICLE tutorial and calibration</a> · <a href="articles/benchmarks.html#icicle-identification">Performance on measured spectra</a></p>
-</div>
-<div class="section level2">
-<h2 id="automatic-deconvolution-for-single-samples">Automatic deconvolution for single samples<a class="anchor" aria-label="anchor" href="#automatic-deconvolution-for-single-samples"></a>
-</h2>
-<p>One call estimates the response shape, smooth background, compound profiles, full mass spectra and integrated areas, then writes NIST-compatible MSP and Excel reports. An alkane ladder can calibrate the PSF and retention indices.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"sample.cdf"</span>, <span class="st">"sample.msp"</span>, xlsx_file<span class="op">=</span><span class="st">"sample.xlsx"</span>,</span>
-<span>  alkanes_file<span class="op">=</span><span class="st">"alkanes.cdf"</span>, precluster<span class="op">=</span><span class="fl">32L</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type<span class="op">=</span><span class="st">"lines"</span>, file<span class="op">=</span><span class="st">"sample_traces.pdf"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type<span class="op">=</span><span class="st">"heatmap"</span>, file<span class="op">=</span><span class="st">"sample_heatmaps.pdf"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type<span class="op">=</span><span class="st">"profiles"</span>, file<span class="op">=</span><span class="st">"sample_profiles_spectra.pdf"</span><span class="op">)</span></span></code></pre></div>
-<p>The compound table gives apex retention times, integrated areas and the number of fitted ions. Use the trace and heatmap plots to inspect overlapping peaks and residual structure, and use the profile and spectrum plots to inspect individual components.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">compounds</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"compound"</span>, <span class="st">"retention_time"</span>, <span class="st">"area"</span>, <span class="st">"n_ions"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">fit</span><span class="op">$</span><span class="va">seconds</span></span>
-<span><span class="va">spectra</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span>, normalize<span class="op">=</span><span class="st">"l1"</span><span class="op">)</span>  <span class="co"># unit-L1 spectra, shared 0.1% ion cutoff</span></span></code></pre></div>
-<p>The fit allows asymmetric and broad profiles under a hard log-concavity constraint. The rank criterion selects the component set, and final refinement uses every original mass channel.</p>
-<div class="section level3">
-<h3 id="six-co-eluting-hydrocarbons">Six co-eluting hydrocarbons<a class="anchor" aria-label="anchor" href="#six-co-eluting-hydrocarbons"></a>
-</h3>
-<p>The bundled cuticular-hydrocarbon window illustrates recovered elution profiles and spectra. This short-window example uses a supplied PSF dictionary and a constant background; individual compound shapes are then refined.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gcmsData1</span>, package<span class="op">=</span><span class="st">"logconNMF"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/writeGCMSCDF.html">writeGCMSCDF</a></span><span class="op">(</span><span class="va">gcmsData1</span>, <span class="st">"GCMS_data1.cdf"</span><span class="op">)</span></span>
-<span><span class="va">example_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"GCMS_data1.cdf"</span>, <span class="st">"GCMS_data1.msp"</span>,</span>
-<span>  nwindows<span class="op">=</span><span class="fl">1L</span>, baseline_df<span class="op">=</span><span class="fl">1L</span>, precluster<span class="op">=</span><span class="fl">7L</span>, correlation<span class="op">=</span><span class="st">"auto"</span>, ncores<span class="op">=</span><span class="fl">8L</span>,</span>
-<span>  control<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>initial_relaxed<span class="op">=</span><span class="cn">FALSE</span>, fusion_passes<span class="op">=</span><span class="fl">0L</span><span class="op">)</span>,</span>
-<span>  psf_control<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kernel_est<span class="op">=</span><span class="fu">logconNMF</span><span class="fu">::</span><span class="fu"><a href="https://tomwenseleers.github.io/logconNMF/reference/convKernel.html" class="external-link">convKernel</a></span><span class="op">(</span><span class="st">"gaussian"</span>, <span class="fl">65L</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sigma<span class="op">=</span><span class="fl">9</span><span class="op">)</span><span class="op">)</span>, maxiter<span class="op">=</span><span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Among six-factor solutions with chemically plausible retention times, a sensitivity grid over PSF widths and precluster counts selected this fit for its combination of low GIC, accurate apex times, compact profiles and strong enrichment of the compounds’ diagnostic ions.</p>
-<p><a href="articles/gcms-deconvolution.html#cuticular-hydrocarbons"><img src="reference/figures/gcms-data1-decomposition.png" alt="Grey ion traces, six resolved profiles and matching spectra for six co-eluting hydrocarbons"></a></p>
-</div>
-<div class="section level3">
-<h3 id="beer-volatiles-and-a-broad-acid-peak">Beer volatiles and a broad acid peak<a class="anchor" aria-label="anchor" href="#beer-volatiles-and-a-broad-acid-peak"></a>
-</h3>
-<p>A beer-headspace window contains a strongly asymmetric acid peak mixed with narrower neighbours. Flexible log-concave profiles accommodate this shape while the spectra use all 518 channels. The same workflow represents the broad acid contribution as one log-concave profile among the narrower peaks. The single-sample tutorial reports the measured CDF-to-MSP times and fit metrics.</p>
-<p><a href="articles/gcms-deconvolution.html#beer-volatiles-and-a-broad-acid-peak"><img src="reference/figures/gcms-data2-traces.png" alt="Beer chromatogram with fitted compounds and the broad acid contribution"></a></p>
-<p>The <a href="articles/gcms-deconvolution.html">single-sample tutorial</a> includes both datasets, fitted-signal heatmaps, profile/spectrum panels, timings and downloadable MSP/PDF outputs. <a href="articles/algorithm.html">GC/MS deconvolution: mathematical basis</a> explains the progression from known PSFs to estimated and component-specific shapes.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="automatic-deconvolution-for-multiple-samples">Automatic deconvolution for multiple samples<a class="anchor" aria-label="anchor" href="#automatic-deconvolution-for-multiple-samples"></a>
-</h2>
-<p>Point to a directory containing sample-group folders and a <code>standards/</code> subdirectory with alkane calibrations. Acquisition timestamps determine run order. The simultaneous model aligns compounds and shares their spectra while retaining sample-specific profiles, backgrounds and areas.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">experiment</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"chromatograms"</span>, output_dir<span class="op">=</span><span class="st">"experiment_results"</span>,</span>
-<span>  precluster<span class="op">=</span><span class="fl">32L</span>, batch<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>plots<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">experiment</span><span class="op">$</span><span class="va">samples</span></span>
-<span><span class="va">experiment</span><span class="op">$</span><span class="va">areas</span></span></code></pre></div>
-<p>Grouped PSF regressions divide the core budget between independent samples and native threads. The scheduler estimates how many regressions fit in available memory, including Windows commit headroom. The coupled fit stores the original counts and fitted means on disk. OpenMP workers update sample-specific profiles in local scan windows and update shared spectra in blocks of ion channels. Candidate rank changes are evaluated on the original ions. Gaussian, negative-binomial and Gamma models also read original-ion blocks from disk, using their own likelihoods.</p>
-</div>
-<div class="section level2">
-<h2 id="benchmarks-against-other-software">Benchmarks against other software<a class="anchor" aria-label="anchor" href="#benchmarks-against-other-software"></a>
-</h2>
-<div class="section level3">
-<h3 id="automatic-rank-recovery-on-full-chromatograms">Automatic rank recovery on full chromatograms<a class="anchor" aria-label="anchor" href="#automatic-rank-recovery-on-full-chromatograms"></a>
-</h3>
-<p>We simulated <strong>16 full chromatograms</strong> of <strong>10,000 scans × 550 ion channels</strong> (m/z 30–579), about 50 minutes per injection. Each of the <strong>1,000 compounds</strong> occurred in eight randomly chosen samples, giving <strong>8,000 peaks</strong> in total. Of these compounds, 990 had exponentially modified Gaussian (EMG) peaks and ten had shark-fin acid peaks. Both broadened with increasing concentration. The simulation included overdispersed counts, a smooth background, up to 2.93 seconds of retention drift and about 2% variation in scan spacing.</p>
-<p><strong>GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives</strong>, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took <strong>26.79 seconds per sample</strong> for the 88 million ion measurements and peaked at <strong>7.17 GiB</strong> of sampled process-tree working memory.</p>
-<p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For MS-DIAL, mzmine and the windowed alsace workflow, the rank column counts aligned peak groups before library matching. A dash in the rank column denotes an unreported estimate.</p>
-<table class="table">
-<colgroup>
-<col width="8%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-</colgroup>
-<thead><tr>
-<th>Workflow</th>
-<th align="right">Seconds/sample</th>
-<th align="right">Estimated rank (true 1,000)</th>
-<th align="right">True compounds recovered / 1,000</th>
-<th align="right">TP (sensitivity)</th>
-<th align="right">FP</th>
-<th align="right">FN</th>
-<th align="right">Acid TP / 80</th>
-<th align="right">Median absolute area error, % [P25, P75]</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>GCMSprime</td>
-<td align="right">26.79</td>
-<td align="right"><strong>1,000 (exact)</strong></td>
-<td align="right">1,000</td>
-<td align="right">8,000 (100%)</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">80 / 80</td>
-<td align="right">0.095 [0.041, 0.197]</td>
-</tr>
-<tr>
-<td>MS-DIAL</td>
-<td align="right">13.39</td>
-<td align="right">1,199 (aligned groups)</td>
-<td align="right">1,000 (989 aligned)</td>
-<td align="right">7,728 (96.6%)</td>
-<td align="right">2,168</td>
-<td align="right">272</td>
-<td align="right">77 / 80</td>
-<td align="right">11.87 [4.39, 23.22]</td>
-</tr>
-<tr>
-<td>mzmine GC-EI (Wavelet)</td>
-<td align="right">4.24</td>
-<td align="right">1,626 (aligned groups)</td>
-<td align="right">1,000</td>
-<td align="right">7,570 (94.6%)</td>
-<td align="right">832</td>
-<td align="right">430</td>
-<td align="right">66 / 80</td>
-<td align="right">3.59 [1.46, 9.56]</td>
-</tr>
-<tr>
-<td>eRah</td>
-<td align="right">25.94</td>
-<td align="right">—</td>
-<td align="right">1,000</td>
-<td align="right">7,172 (89.7%)</td>
-<td align="right">5,615</td>
-<td align="right">828</td>
-<td align="right">70 / 80</td>
-<td align="right">12.03 [5.62, 25.70]</td>
-</tr>
-<tr>
-<td>AMDIS</td>
-<td align="right">28.99</td>
-<td align="right">—</td>
-<td align="right">1,000</td>
-<td align="right">7,878 (98.5%)</td>
-<td align="right">9,122</td>
-<td align="right">122</td>
-<td align="right">80 / 80</td>
-<td align="right">20.74 [14.34, 33.82]</td>
-</tr>
-<tr>
-<td>xcms + CAMERA (per sample)</td>
-<td align="right">4.22</td>
-<td align="right">—</td>
-<td align="right">998</td>
-<td align="right">7,261 (90.8%)</td>
-<td align="right">890</td>
-<td align="right">739</td>
-<td align="right">31 / 80</td>
-<td align="right">29.70 [23.15, 38.41]</td>
-</tr>
-<tr>
-<td>xcms + CAMERA (multisample)</td>
-<td align="right">9.78</td>
-<td align="right">4,167 (1,904 with calls)</td>
-<td align="right">698</td>
-<td align="right">4,682 (58.5%)</td>
-<td align="right">11,401</td>
-<td align="right">3,318</td>
-<td align="right">18 / 80</td>
-<td align="right">50.87 [40.10, 61.17]</td>
-</tr>
-<tr>
-<td>MSHub</td>
-<td align="right">15.05</td>
-<td align="right">1,414</td>
-<td align="right">928</td>
-<td align="right">7,179 (89.7%)</td>
-<td align="right">12,184</td>
-<td align="right">821</td>
-<td align="right">50 / 80</td>
-<td align="right">15.42 [5.96, 35.47]</td>
-</tr>
-<tr>
-<td>alsace (unimodal windowed MCR-ALS)</td>
-<td align="right">182.63</td>
-<td align="right">1,506 (aligned groups)</td>
-<td align="right">973</td>
-<td align="right">7,732 (96.7%)</td>
-<td align="right">4,361</td>
-<td align="right">268</td>
-<td align="right">74 / 80</td>
-<td align="right">16.81 [12.81, 21.72]</td>
-</tr>
-</tbody>
-</table>
-<p>We obtained the same rank and the same 8,000 peak assignments under Windows R 4.5.0 and 4.6.2. The table uses the R 4.5.0 run. The repeat under R 4.6.2 took <strong>27.32 seconds per sample</strong>. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-r-versions.csv" class="external-link">Compare both runs</a>.</p>
-<p>Ron Wehrens and colleagues’ <strong>alsace</strong> fits multiset multivariate curve resolution by alternating least squares (MCR-ALS). We fitted a shared nonnegative spectrum for each local component and a separate unimodal elution profile in each injection using <code>ALS::als(uniC = TRUE)</code>. We joined reciprocal spectral matches across neighbouring windows, allowing retention time to drift between injections. When two windows assigned an injection conflicting peak apices, we kept the higher fitted total-ion peak. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/alsace-windows.R" class="external-link">Benchmark recipe</a></p>
-<p>A compound counts as recovered if it matched in at least one injection. Area errors are absolute percentage errors among correctly matched peaks. Brackets give their 25th and 75th percentiles.</p>
-<div class="section level4">
-<h4 id="cross-sample-compound-grouping">Cross-sample compound grouping<a class="anchor" aria-label="anchor" href="#cross-sample-compound-grouping"></a>
-</h4>
-<p>We linked each reported group to every true compound with a correct reciprocal match in at least one injection (spectral cosine ≥0.70 within ±30 RI). A <strong>one-to-one</strong> pair means that all verified members of the group matched one compound and that compound appeared in no other group. The next column requires all eight true occurrences as well. A <strong>split</strong> counts one compound found in two or more groups. A <strong>mixed group</strong> contains verified peaks from two or more compounds. Unmatched peaks provide no evidence about group identity.</p>
-<table class="table">
-<colgroup>
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-</colgroup>
-<thead><tr>
-<th align="left">Workflow</th>
-<th align="right">Reported groups</th>
-<th align="right">True compounds in groups</th>
-<th align="right">One-to-one</th>
-<th align="right">One-to-one, all 8 peaks</th>
-<th align="right">Split compounds</th>
-<th align="right">Mixed groups</th>
-<th align="right">Groups with no correct match</th>
-</tr></thead>
-<tbody>
-<tr>
-<td align="left">GCMSprime</td>
-<td align="right">1,000</td>
-<td align="right">1,000</td>
-<td align="right">1,000</td>
-<td align="right">1,000</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">0</td>
-</tr>
-<tr>
-<td align="left">MS-DIAL</td>
-<td align="right">1,199</td>
-<td align="right">989</td>
-<td align="right">453</td>
-<td align="right">335</td>
-<td align="right">151</td>
-<td align="right">288</td>
-<td align="right">390</td>
-</tr>
-<tr>
-<td align="left">mzmine GC-EI (Wavelet)</td>
-<td align="right">1,626</td>
-<td align="right">1,000</td>
-<td align="right">961</td>
-<td align="right">715</td>
-<td align="right">32</td>
-<td align="right">6</td>
-<td align="right">597</td>
-</tr>
-<tr>
-<td align="left">GNPS/MSHub</td>
-<td align="right">1,414</td>
-<td align="right">928</td>
-<td align="right">788</td>
-<td align="right">659</td>
-<td align="right">140</td>
-<td align="right">0</td>
-<td align="right">342</td>
-</tr>
-<tr>
-<td align="left">xcms + CAMERA (multisample)</td>
-<td align="right">4,167</td>
-<td align="right">698</td>
-<td align="right">564</td>
-<td align="right">393</td>
-<td align="right">59</td>
-<td align="right">56</td>
-<td align="right">3,453</td>
-</tr>
-<tr>
-<td align="left">alsace (unimodal windowed MCR-ALS)</td>
-<td align="right">1,506</td>
-<td align="right">973</td>
-<td align="right">907</td>
-<td align="right">895</td>
-<td align="right">56</td>
-<td align="right">5</td>
-<td align="right">467</td>
-</tr>
-</tbody>
-</table>
-<p>The windowed alsace fit placed 907 true compounds in one-to-one groups, split 56 compounds across groups and produced five groups with verified matches to different compounds. MS-DIAL detected all 1,000 true compounds in individual injections, with 989 represented among the aligned groups. The per-sample CAMERA run returned 8,151 pseudospectra without cross-sample IDs. In multisample mode, CAMERA formed 4,167 native pseudospectra. Of those, 1,904 had at least four detected ions in one or more samples, and 714 had a correct compound match. The plots use the per-sample CAMERA result, which had the higher occurrence F1 (0.899 versus 0.389). <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv" class="external-link">Group summary</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv" class="external-link">Individual groups and verified compounds</a></p>
-<p>Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was <strong>0.095% [0.041%, 0.197%]</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999983</strong>.</p>
-<p><a href="reference/figures/simulated-16-performance.png"><img src="reference/figures/simulated-16-performance.png" alt="Time per sample, sensitivity and precision for all eight programs"></a></p>
-<p><a href="reference/figures/simulated-16-area-predictions.png"><img src="reference/figures/simulated-16-area-predictions.png" alt="Estimated versus true total-ion areas across all eight programs"></a></p>
-<p><a href="reference/figures/simulated-16-spectral-violin.png"><img src="reference/figures/simulated-16-spectral-violin.png" alt="Reciprocal reference spectrum matches across the 16 chromatograms"></a></p>
-<p><a href="reference/figures/simulated-16-spectral-support.png"><img src="reference/figures/simulated-16-spectral-support.png" alt="Ion-support recovery across the eight programs"></a></p>
-<p><span id="elution-profile-recovery"></span></p>
-<p>To compare whole elution profiles, we chose the EMG compound and the acid with the largest total simulated area in their respective classes before examining any fit. Solid curves show fitted profiles and dashed curves the simulated profiles, in total-ion intensity per scan. Colours run from low to high simulated area. Each compound occurred in eight samples and had zero true intensity in the other eight. The mean profile cosine includes all eight positive occurrences, with a missed peak scoring zero.</p>
-<p><a href="reference/figures/simulated-16-regular-profiles.png"><img src="reference/figures/simulated-16-regular-profiles.png" alt="Recovered and simulated profiles for the selected EMG compound"></a></p>
-<p><a href="reference/figures/simulated-16-acid-profiles.png"><img src="reference/figures/simulated-16-acid-profiles.png" alt="Recovered and simulated profiles for the selected shark-fin acid"></a></p>
-<p><a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html">Benchmark methods, scoring, timings and reproduction code</a>.</p>
-<p><span id="optimality-gap-to-ground-truth-initialised-solution"></span></p>
-</div>
-</div>
-<div class="section level3">
-<h3 id="convergence-behaviour">Convergence behaviour<a class="anchor" aria-label="anchor" href="#convergence-behaviour"></a>
-</h3>
-<p>In a separate run on the same 16 chromatograms, the blind fit showed smooth, monotonic descent in the original-ion GIC over eight sweeps. Its final GIC differed by only <strong>0.19%</strong> from that of a second fit started at the true elution profiles and compound identities and run for the same eight sweeps. Both fits estimated spectra, areas, elution profiles and background from the observed counts.</p>
-<p><a href="reference/figures/full-benchmark-gic-gap.png"><img src="reference/figures/full-benchmark-gic-gap.png" alt="Original-ion GIC over eight sweeps of the blind fit on 16 full chromatograms"></a></p>
-<p><a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-trace.csv" class="external-link">Block-level GIC trace</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv" class="external-link">Final GIC values</a>.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="comparison-with-other-software">Comparison with other software<a class="anchor" aria-label="anchor" href="#comparison-with-other-software"></a>
-</h2>
-<p>Of the eight programs tested, GCMSprime obtained the highest sensitivity, the fewest false-positive calls and the most accurate peak areas. Across its 8,000 true positives, GCMSprime’s median absolute area error was <strong>0.095% [0.041%, 0.197%]</strong>. AMDIS recovered 7,878 peaks with an error of 20.74% [14.34%, 33.82%] and called 9,122 extra peaks. Among the other seven programs, mzmine GC-EI with the Wavelet resolver had the lowest median area error, 3.59% [1.46%, 9.56%], across its 7,570 true positives (adjusted R² = 0.961764).</p>
-<p>GNPS/MSHub estimated <strong>1,414 components</strong> (41.4% above the true rank), missed 821 occurrences and made <strong>12,184 false-positive peak calls</strong>. MS-DIAL returned 1,199 aligned groups, 19.9% above the true rank. mzmine returned 1,626, or 62.6% above the true rank. In mzmine, 32 true compounds matched more than one group, and six groups matched different compounds across injections. Using the per-sample CAMERA result, the five workflows that deconvolved or grouped peaks per sample achieved <strong>89.7–98.5% sensitivity</strong> and made <strong>832–9,122 false-positive calls</strong> each. Even AMDIS, the closest on sensitivity, missed 122 peaks and made 9,122 false-positive calls. Peak widths, detection thresholds and ion-grouping settings are among the choices that affect these results. <a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#comparison-with-other-software">Benchmark counts, scoring and settings</a></p>
-<div class="section level3">
-<h3 id="matrix-and-tensor-factorisation-approaches">Matrix and tensor factorisation approaches<a class="anchor" aria-label="anchor" href="#matrix-and-tensor-factorisation-approaches"></a>
-</h3>
-<p>L0glm selects candidate peaks jointly across ions by fitting a grouped L₀ regression on a time-varying PSF dictionary as a sequence of convex adaptive-ridge subproblems. With peaks aligned across samples, logconNMF updates the active set of compounds and retains deletions, residual-supported additions and fusions of neighbouring features when they lower the GIC on the original ions.</p>
-<p>Among the published tests of conventional NMF on noisy simulated data that we reviewed, the largest rank recovered exactly was <strong>150</strong>, which Squires et al. selected by minimum description length on a 1,000 × 2,000 matrix. <a href="https://doi.org/10.1162/NECO_a_00980" class="external-link">Squires et al., Figs. 1–2</a></p>
-<p>Classical chromatographic MCR-ALS, PARAFAC and PARAFAC2 workflows usually fit candidate ranks chosen by the analyst and use diagnostics to assess them. In GC–MS it is common to fit short retention windows with roughly one to ten components each. <a href="https://doi.org/10.1002/cem.801" class="external-link">Bro &amp; Kiers</a> · <a href="https://doi.org/10.1016/j.chroma.2017.04.052" class="external-link">Johnsen et al.</a> · <a href="https://doi.org/10.1016/j.chemolab.2008.10.004" class="external-link">van Stokkum et al.</a></p>
-<p>PARADISe’s default upper rank is eight per retention window and can be increased. Our recovered rank of 1,000 across the full batch is 125 times that local default. <a href="https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1" class="external-link">PARADISe protocol, `12.1</a></p>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr>
-<th align="left">Matrix or tensor method</th>
-<th align="left">How rank enters the fit</th>
-<th align="left">Limitation for these chromatograms</th>
-</tr></thead>
-<tbody>
-<tr>
-<td align="left"><strong>MCR-ALS, conventional GC–MS NMF and unimodal NMF</strong></td>
-<td align="left">The analyst supplies the component count, often after an exploratory analysis.</td>
-<td align="left">Nonnegativity allows multiple maxima within a profile. Unimodality rules those out but still allows irregular shoulders and tails. <a href="https://doi.org/10.1109/ICASSP39728.2021.9414631" class="external-link">Unimodal NMF</a> · <a href="https://doi.org/10.6028/jres.124.018" class="external-link">MCR-ALS</a> · <a href="https://doi.org/10.1016/j.talanta.2004.09.017" class="external-link">GC–MS NMF</a>
-</td>
-</tr>
-<tr>
-<td align="left"><strong>Simultaneous NMF</strong></td>
-<td align="left">A common factor links datasets at a specified rank.</td>
-<td align="left">Sharing spectra helps across samples. The basic factorisation leaves each compound’s elution shape unrestricted and supplies no chromatographic rule to choose between one broad peak and two neighbouring factors. <a href="https://doi.org/10.1371/journal.pone.0048238" class="external-link">Lee et al.</a>
-</td>
-</tr>
-<tr>
-<td align="left"><strong>Global parametric GC–MS analysis</strong></td>
-<td align="left">Candidate compound models are specified and fitted jointly.</td>
-<td align="left">The chosen peak family must describe the peaks in every sample. A good exponentially modified Gaussian model for a regular peak can leave a systematic residual at the sharp trailing edge of a shark-fin acid. <a href="https://doi.org/10.1016/j.chemolab.2008.10.004" class="external-link">Van Stokkum et al.</a>
-</td>
-</tr>
-<tr>
-<td align="left"><strong>PARAFAC and shifted PARAFAC</strong></td>
-<td align="left">Diagnostics such as core consistency compare specified ranks.</td>
-<td align="left">Standard trilinearity fixes each compound’s elution shape across samples up to amplitude. Allowing a retention shift moves the peak, while its width and asymmetry remain fixed. The simulated peaks broaden with concentration. <a href="https://doi.org/10.1002/cem.801" class="external-link">Core consistency</a> · <a href="https://three-mode.leidenuniv.nl/pdf/h/harshmanhonglundy2003i.pdf" class="external-link">Shifted factor models</a>
-</td>
-</tr>
-<tr>
-<td align="left"><strong>Classical PARAFAC2 and PARADISe</strong></td>
-<td align="left">PARADISe compares candidate ranks within retention intervals. A later automated workflow also selects and evaluates models.</td>
-<td align="left">PARAFAC2 lets profiles move, but their cross-products after scaling must agree across samples. Differential broadening changes how much neighbouring peaks overlap and can violate that condition. Choosing an interval model also leaves the task of assigning unique compounds across the chromatogram. <a href="https://doi.org/10.1016/j.trac.2021.116451" class="external-link">Automated PARADISe</a> · <a href="https://doi.org/10.1016/j.chroma.2017.04.052" class="external-link">PARADISe</a>
-</td>
-</tr>
-<tr>
-<td align="left"><strong>Flexible and fully constrained PARAFAC2</strong></td>
-<td align="left">Both cited formulations fit a specified number of components.</td>
-<td align="left">Flexible coupling relaxes the cross-product condition. AO-ADMM can impose sparsity, smoothness or nonnegativity on all modes. The analyst still specifies the rank and relevant regularisation settings in these least-squares fits. <a href="https://doi.org/10.1007/978-3-319-93764-9_9" class="external-link">Cohen and Bro</a> · <a href="https://doi.org/10.1137/21M1450033" class="external-link">Roald et al.</a>
-</td>
-</tr>
-<tr>
-<td align="left"><strong>Shift-invariant trilinearity and PARAFAC2×N</strong></td>
-<td align="left">Both fit a chosen model order.</td>
-<td align="left">A shifted copy of a common peak cannot reproduce concentration-dependent broadening. PARAFAC2×N accommodates drift in multiple separation dimensions. Its coupling constraints still leave the number of compounds to be selected. <a href="https://doi.org/10.1002/cem.3501" class="external-link">Shift-invariant trilinearity</a> · <a href="https://doi.org/10.1016/j.aca.2023.340909" class="external-link">PARAFAC2×N</a>
-</td>
-</tr>
-</tbody>
-</table>
-<p>Ion-count variance in this simulation rises with the mean. Unweighted least squares assigns the same cost to an absolute residual at every intensity. Poisson MCR and KL-based NMF allow for signal-dependent variance. GCMSprime also estimates overdispersion, which determines how large a gain in fit must be to justify another profile or fragment ion. <a href="https://doi.org/10.1002/9780470747278" class="external-link">Cichocki et al.</a> · <a href="https://doi.org/10.1016/j.chemolab.2016.02.006" class="external-link">Lavoie et al.</a></p>
-</div>
-<div class="section level3">
-<h3 id="single-sample-and-multiset-mcr-window-benchmarks">Single-sample and multiset MCR window benchmarks<a class="anchor" aria-label="anchor" href="#single-sample-and-multiset-mcr-window-benchmarks"></a>
-</h3>
-<p>The same shark-fin acid illustrates what fitting related samples together can resolve. Given the interior rank, Tauler’s MCR-ALS 2.0 toolbox recovered all eight compounds in sample 002, but assigned 211% of the true area to its acid peak. The joint fit recovered all 120 interior occurrences across 16 samples with a median absolute area error of 1.99% [1.09%, 3.82%]. The calibrated GCMSprime fit selected 19 factors including neighbouring tails, recovered all 120 interior occurrences with zero unassigned calls, and gave a median absolute area error of 0.160% [0.078%, 0.408%]. The R interface also benchmarks nonnegative CANDECOMP/PARAFAC (CP), two names for the same decomposition, and flexible PARAFAC2. <a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#mcr-window">Window results, figure and R examples</a></p>
-</div>
-<div class="section level3">
-<h3 id="commercial-gcms-software">Commercial GC–MS software<a class="anchor" aria-label="anchor" href="#commercial-gcms-software"></a>
-</h3>
-<p>The vendor guides reviewed here do not specify a preset objective for deciding whether a better fit to the original ion counts justifies another compound, a more complex profile or additional fragment ions. Users can set peak width, height, area and signal-to-noise thresholds in AnalyzerPro. In MassHunter, the correlation window affects how many neighbouring peaks are resolved. These choices can change the peak list. The nine commercial workflows reviewed have no published result on these 16 chromatograms against which to compare rank recovery, false calls or area accuracy. <a href="https://www.agilent.com/cs/library/usermanuals/public/G3335-90243_Unknowns_Analysis_Familiarization-en.pdf#page=27" class="external-link">Agilent MassHunter, p. 27</a> · <a href="https://spectralworks.com/2016/07/08/using-analyzerpro-in-the-metabolomics-workflow/" class="external-link">SpectralWorks AnalyzerPro</a> · <a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#commercial-gcms-deconvolution-software">Commercial software comparison</a></p>
-</div>
-<div class="section level3">
-<h3 id="id_100-sample-scalability-benchmark">100-sample scalability benchmark<a class="anchor" aria-label="anchor" href="#id_100-sample-scalability-benchmark"></a>
-</h3>
-<p>A separate 100-sample fit processed <strong>550 million ion measurements</strong> at the same average density of 500 peaks per chromatogram. It estimated <strong>rank 5,003</strong> for <strong>5,000 generating compounds</strong> and recovered <strong>50,000 of 50,000 occurrences</strong> with only one false positive. It took <strong>80.15 seconds per sample</strong> and peaked at <strong>8.095 GiB</strong>. <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000" class="external-link">Simulation, code and measured results</a></p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="spectral-library-search">Spectral library search<a class="anchor" aria-label="anchor" href="#spectral-library-search"></a>
-</h2>
-<p>Use <code><a href="reference/importlib.html">importlib()</a></code> for a single library or a mixture of measured and predicted EI spectra. Combine file paths and download names in one vector. GCMSprime caches the original spectral files for offline use. The recognized downloads are <code>"MACE"</code>, <code>"MoNA"</code>, <code>"Golm"</code>, <code>"GCMS-ID"</code> and <code>"ICICLE"</code>.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
-<span><span class="va">mace</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MACE"</span><span class="op">)</span></span>
-<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MACE"</span>, <span class="st">"MoNA"</span>, <span class="st">"Golm"</span>, <span class="st">"GCMS-ID"</span><span class="op">)</span>,</span>
-<span>                 gcmsid_sets <span class="op">=</span> <span class="st">"NP-Atlas"</span>, golm_column <span class="op">=</span> <span class="st">"VAR5"</span>,</span>
-<span>                 db_file <span class="op">=</span> <span class="st">"combined.sqlite"</span><span class="op">)</span></span>
-<span><span class="co"># In later sessions</span></span>
-<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/readMSP.html">openLibrary</a></span><span class="op">(</span><span class="st">"combined.sqlite"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/libraryMetadata.html">libraryMetadata</a></span><span class="op">(</span><span class="va">lib</span>, which <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<p>GCMSprime records the source file, original record number, identifiers and experimental or predicted origin of each spectrum. A generic MSP export without evidence of origin is labelled <code>unknown</code>. Each spectrum remains searchable even when other sources contain the same compound.</p>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr>
-<th>Library or export</th>
-<th>Input</th>
-<th>Reference</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>NIST EI and OpenChrom exports</td>
-<td>MSP text</td>
-<td>
-<a href="https://www.nist.gov/srd/nist-standard-reference-database-1a" class="external-link">NIST SRD 1A</a>, <a href="https://www.openchrom.net/" class="external-link">OpenChrom</a>
-</td>
-</tr>
-<tr>
-<td>Golm and MoNA</td>
-<td>Automatic download or GC-MS MSP text</td>
-<td>
-<a href="http://gmd.mpimp-golm.mpg.de/download/" class="external-link">Golm Metabolome Database</a>, <a href="https://mona.fiehnlab.ucdavis.edu/downloads" class="external-link">MoNA</a>
-</td>
-</tr>
-<tr>
-<td>MACE Release 9</td>
-<td>
-<code>"MACE"</code> or local EI .mspec</td>
-<td><a href="https://doi.org/10.24355/dbbs.084-202608061011-0" class="external-link">Schulz and Möllerke (2026)</a></td>
-</tr>
-<tr>
-<td>GCMS-ID predictions</td>
-<td>Selected downloads or extracted CSV</td>
-<td>
-<a href="https://doi.org/10.1093/nar/gkae425" class="external-link">Paper</a>, <a href="https://gcms-id.ca/downloads" class="external-link">downloads</a>
-</td>
-</tr>
-<tr>
-<td>ICICLE predictions</td>
-<td>Selected or local HDF5 parts, optional <code>hdf5r</code>
-</td>
-<td>
-<a href="https://doi.org/10.1021/acs.analchem.6c06136" class="external-link">Lederbauer et al. (2026)</a>, <a href="https://zenodo.org/records/22854374" class="external-link">Zenodo data</a>, <a href="https://github.com/coleygroup/icicle" class="external-link">code</a>
-</td>
-</tr>
-<tr>
-<td>GCMSprime methylalkanes</td>
-<td>
-<code>"methylalkanes"</code> or <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/GCMSprime/inst/extdata/methylalkanes.msp" class="external-link">bundled MSP</a>
-</td>
-<td>Predicted EI spectra. Checked <a href="https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1" class="external-link">PubChem RI annotations</a> and phase-specific estimates</td>
-</tr>
-</tbody>
-</table>
-<p>For GCMS-ID the default is all five collections. Use <code>gcmsid_sets</code> to restrict the download.</p>
-<p>For routine DB-5 searches, <a href="articles/icicle-search.html">set up the reusable ICICLE index</a>. Use the general importer below to inspect spectra, choose a subset of rows or work with DB-1 or wax columns.</p>
-<div class="section level3">
-<h3 id="import-icicle-spectra-with-predicted-retention-indices">Import ICICLE spectra with predicted retention indices<a class="anchor" aria-label="anchor" href="#import-icicle-spectra-with-predicted-retention-indices"></a>
-</h3>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"hdf5r"</span><span class="op">)</span>  <span class="co"># once</span></span>
-<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"ICICLE"</span>, icicle_parts <span class="op">=</span> <span class="fl">0</span>, icicle_rows <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">1000</span>, backend <span class="op">=</span> <span class="st">"memory"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">x</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="reference/libraryMetadata.html">libraryMetadata</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">$</span><span class="va">ri_status</span><span class="op">)</span></span></code></pre></div>
-<p>For each selected part, <code><a href="reference/importlib.html">importlib()</a></code> downloads the <a href="https://doi.org/10.5281/zenodo.22854374" class="external-link">spectra</a> and the <a href="https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1" class="external-link">predicted retention indices</a> and pairs them by their original row numbers. The GCMSprime PubChem v1 model gave estimates for <strong>DB1, DB5 and DBWAX for 86,872,053 of the 87,260,988 spectra (99.55%)</strong>. No Python installation is needed to use these estimates.</p>
-<p>The example imports the first 1,000 spectra. It caches the full part on first use (about 10.5 GB plus 285 MB for the indices). Choose parts from 0 to 9. Use <code>icicle_ri = FALSE</code> to skip the indices. See the <a href="https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.html#select-icicle-predictions-for-download-or-local-import">library guide</a> for offline import and prediction intervals.</p>
-</div>
-<div class="section level3">
-<h3 id="search-predicted-methylalkane-spectra-offline">Search predicted methylalkane spectra offline<a class="anchor" aria-label="anchor" href="#search-predicted-methylalkane-spectra-offline"></a>
-</h3>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">branched</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"methylalkanes"</span><span class="op">)</span></span>
-<span><span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">branched</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">idx</span><span class="op">$</span><span class="va">phase_class</span>, <span class="va">idx</span><span class="op">$</span><span class="va">origin</span><span class="op">)</span></span></code></pre></div>
-<p>The <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/GCMSprime/inst/extdata/methylalkanes.msp" class="external-link">bundled MSP</a> contains 304 monomethylalkanes and 237 dimethylalkanes. All EI spectra are predicted. Each DB1 and DB5 index is either an experimental <a href="https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1" class="external-link">PubChem</a> median or an in silico estimate from a methylalkane model fitted to public indices. The 47 DBWAX values are all experimental. Library import requires neither Python nor a network connection.</p>
-</div>
-<div class="section level3">
-<h3 id="predict-retention-indices-from-structures">Predict retention indices from structures<a class="anchor" aria-label="anchor" href="#predict-retention-indices-from-structures"></a>
-</h3>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/setupRI.html">setupRI</a></span><span class="op">(</span><span class="op">)</span>     <span class="co"># once per user cache, only for structure-based prediction</span></span>
-<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/predictRI.html">predictRI</a></span><span class="op">(</span>smiles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CCCCCCCC"</span>, <span class="st">"CC(=O)C"</span><span class="op">)</span>, DB5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">800</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">p</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DB5_pred"</span>, <span class="st">"DB1_pred"</span>, <span class="st">"DB1_method"</span>, <span class="st">"DBWAX_pred"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<p>The optional CPU predictor accepts SMILES and InChIs. It uses an experimental DB5 input for DB1 and DBWAX transfer when available. Otherwise it estimates each phase directly from the structure. <code><a href="reference/setupRI.html">setupRI()</a></code> uses Python 3.10–3.12, installs NumPy and RDKit in a separate environment and caches the 72.3 MB <a href="https://github.com/tomwenseleers/GCMSprime/releases/download/v0.1.0.9022/GCMSprime-PubChem-v1.npz" class="external-link">model file</a>. Prediction runs offline. See the <a href="https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction.html">prediction guide</a> for installation, validation and uncertainty.</p>
-</div>
-<div class="section level3">
-<h3 id="add-retention-indices-by-molecular-identity">Add retention indices by molecular identity<a class="anchor" aria-label="anchor" href="#add-retention-indices-by-molecular-identity"></a>
-</h3>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importRI.html">importRI</a></span><span class="op">(</span><span class="op">)</span>                     <span class="co"># all PubChem RI annotations</span></span>
-<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/annotateLibraryRI.html">annotateLibraryRI</a></span><span class="op">(</span><span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MACE"</span><span class="op">)</span>, <span class="va">ri</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">lib</span><span class="op">)</span><span class="op">$</span><span class="va">source</span><span class="op">)</span></span></code></pre></div>
-<p><code>importRI(sdf = "observations.sdf", db_file = ri$path)</code> adds local NIST-style observations to the same SQLite database. Local import does not contact PubChem. Keep any database containing private measurements local. The <a href="https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.html">library guide</a> explains phase selection, matching and repeated measurements.</p>
-<p>Of the 803 MACE spectra, 424 supply 469 positive retention indices. Some entries carry noncommercial licence labels. Inspect <code>libraryMetadata(mace)$license</code> before reuse. Use <code>search = list(ri_tolerance = Inf)</code> in <code><a href="reference/gcmsDeco.html">gcmsDeco()</a></code> to include references without an index. The following example restricts candidates by DB5 index.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend<span class="op">=</span><span class="st">"sqlite"</span>, db_file<span class="op">=</span><span class="st">"library.sqlite"</span><span class="op">)</span></span>
-<span><span class="va">identified</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"sample.cdf"</span>, <span class="st">"identified.msp"</span>,</span>
-<span>  xlsx_file<span class="op">=</span><span class="st">"identified.xlsx"</span>, alkanes_file<span class="op">=</span><span class="st">"alkanes.cdf"</span>, library<span class="op">=</span><span class="va">lib</span>,</span>
-<span>  search<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>phase<span class="op">=</span><span class="st">"DB5"</span>, ri_tolerance<span class="op">=</span><span class="fl">30</span>, n_matches<span class="op">=</span><span class="fl">5</span>,</span>
-<span>              method<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stein_scott"</span>, <span class="st">"hellinger"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The compounds recovered from single- or multisample deconvolution can be automatically annotated using <strong>spectral match quality and retention index</strong>. Alkane-derived indices first restrict candidates to the selected column class and tolerance; fast native search then ranks their spectra. Multisample consensus IDs support a unique-compound list across the experiment, with sample-specific RI evidence and full match provenance retained.</p>
-<p>Stein–Scott, cosine/angular, Hellinger and symmetric probability/count comparisons are available, with optional ion-rarity weighting. Excel and MSP reports include the ranked matches and annotations. The <a href="articles/spectral-libraries.html">library-import tutorial</a> covers formats and storage; <a href="articles/library-search.html">retention indices and library search</a> shows single- and multisample identification. The <a href="articles/identification-theory.html">identification theory</a> gives the formulas, calibration and comparison benchmarks.</p>
-</div>
+</details>
 </div>
 <div class="section level2">
 <h2 id="selected-references">Selected references<a class="anchor" aria-label="anchor" href="#selected-references"></a>
 </h2>
-<div class="section level3">
+<details><summary>
+Show 41 references by topic
+</summary><div class="section level3">
 <h3 id="sparse-deconvolution-noise-models-and-log-concave-peak-shapes">Sparse deconvolution, noise models and log-concave peak shapes<a class="anchor" aria-label="anchor" href="#sparse-deconvolution-noise-models-and-log-concave-peak-shapes"></a>
 </h3>
 <ul>
@@ -747,13 +242,12 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <li>Wenig P &amp; Odermatt J (2010). <a href="https://doi.org/10.1186/1471-2105-11-405" class="external-link">OpenChrom: a cross-platform open source software for the mass spectrometric analysis of chromatographic data</a>. <em>BMC Bioinformatics</em> <strong>11</strong>, 405. <a href="https://www.openchrom.net/" class="external-link">OpenChrom</a>.</li>
 </ul>
 </div>
+</details>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>An article describing the methods implemented in GCMSprime is in preparation. If you use the package before the article is formally published, we would appreciate a citation to the package:</p>
-<p>Wenseleers T, Vanderaa C (2026). <em>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R</em>. R package version 0.1.0.9025, <a href="https://tomwenseleers.github.io/GCMSprime/" class="uri">https://tomwenseleers.github.io/GCMSprime/</a>.</p>
-<p>The <a href="authors.html#citation">Authors and Citation page</a> also provides the citation in BibTeX format. Please also cite the methodological sources linked in the help pages where relevant.</p>
+<p>Use <code>citation("GCMSprime")</code> in R or <a href="authors.html#citation">download the BibTeX citation</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="acknowledgements">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements"></a>

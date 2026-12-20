@@ -271,10 +271,10 @@ At each stage we fit coefficients b by minimising
 The final comparisons include weighted and unweighted cosine
 similarities, Hellinger affinity, Jensen–Shannon similarity, overlap of
 detected ions and variation in the ratios of shared ion intensities. We
-generated 12,288 queries by perturbing public ICICLE predictions,
-allowing for relative abundance errors, missing ions, counting noise and
-low-level interference. Of these, 12,179 fell inside the training RI
-window. The [training
+generated 12,288 queries by perturbing ICICLE in-silico predicted EI
+spectra, allowing for relative abundance errors, missing ions, counting
+noise and low-level interference. Of these, 12,179 fell inside the
+training RI window. The [training
 recipe](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/icicle-search)
 gives the exact candidate construction and penalties.
 

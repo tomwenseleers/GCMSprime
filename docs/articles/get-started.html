@@ -49,7 +49,7 @@
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
-    <li><a class="dropdown-item" href="../articles/icicle-search.html">Search 87 million predicted ICICLE spectra</a></li>
+    <li><a class="dropdown-item" href="../articles/icicle-search.html">Search 87 million ICICLE in-silico predicted EI spectra</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
@@ -152,69 +152,11 @@ require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external
 </div>
 </div>
 <div class="section level2">
-<h2 id="try-a-library-search-immediately">Try a library search immediately<a class="anchor" aria-label="anchor" href="#try-a-library-search-immediately"></a>
-</h2>
-<p>GCMSprime includes a small example library. You can try it before
-preparing a chromatogram or downloading any data.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"49"</span><span class="op">=</span><span class="fl">34</span>, <span class="st">"62"</span><span class="op">=</span><span class="fl">100</span>, <span class="st">"63"</span><span class="op">=</span><span class="fl">24</span>, <span class="st">"64"</span><span class="op">=</span><span class="fl">32</span>, <span class="st">"98"</span><span class="op">=</span><span class="fl">38</span>, <span class="st">"100"</span><span class="op">=</span><span class="fl">24</span><span class="op">)</span></span>
-<span><span class="va">demo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">s</span>, ri<span class="op">=</span><span class="fl">637</span>, index<span class="op">=</span><span class="fu"><a href="../reference/setupICICLE.html">exampleICICLE</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">demo</span><span class="op">$</span><span class="va">matches</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rank"</span>, <span class="st">"smiles"</span>, <span class="st">"cosine"</span>, <span class="st">"delta_RI"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<p>The six rounded intensities come from the example prediction for
-1,2-dichloroethane. To use the <a href="icicle-search.html">large ICICLE
-index</a> for DB-5 data, you can skip the MSP import below and go
-straight to <a href="#fit-a-batch-of-chromatograms">fitting a
-batch</a>.</p>
-</div>
-<div class="section level2">
-<h2 id="prepare-a-reference-library">Prepare a reference library<a class="anchor" aria-label="anchor" href="#prepare-a-reference-library"></a>
-</h2>
-<p>If your reference library is already in MSP format, use it directly.
-To convert a vendor-formatted Agilent or Shimadzu library, including a
-licensed NIST library, use <a href="https://www.openchrom.net/download" class="external-link">OpenChrom</a>.</p>
-<ol style="list-style-type: decimal">
-<li>At first launch, choose <strong>Yes</strong> at the <strong>Vendor
-plugins missing</strong> prompt. Select <strong>Agilent ChemStation
-GC-MS</strong> for an Agilent library or <strong>Shimadzu MS
-Database</strong> for a Shimadzu library. Install the converter and
-restart OpenChrom.</li>
-<li>Open <strong>Data Analysis</strong>. In the file browser,
-double-click the Agilent <code>.L</code> library folder or the Shimadzu
-<code>.spc</code> file.</li>
-<li>Choose <strong>File → Save As…</strong>, select the NIST text format
-(<code>*.msp</code>) and save the library as
-<code>library.msp</code>.</li>
-</ol>
-<p>From the R working directory containing <code>library.msp</code>,
-import it once. SQLite is convenient for a full NIST library.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
-<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend <span class="op">=</span> <span class="st">"sqlite"</span>, db_file <span class="op">=</span> <span class="st">"library.sqlite"</span><span class="op">)</span></span></code></pre></div>
-<p>For a small reference library,
-<code>lib &lt;- importlib("MACE")</code> downloads the experimental EI
-spectra from <a href="https://doi.org/10.24355/dbbs.084-202608061011-0" class="external-link">MACE Release
-9</a>. For branched hydrocarbons,
-<code>lib &lt;- importlib("methylalkanes")</code> opens 541 predicted
-spectra offline. Use <code>retentionIndices(lib)</code> to check which
-indices are experimental and which are predicted. For compounds with
-known structures, you can also <a href="retention-prediction.html">predict missing indices</a> from SMILES
-or InChI. The <a href="spectral-libraries.html">library import guide</a>
-also covers mixed libraries, GCMS-ID CSV and ICICLE HDF5 predictions.
-For <a href="spectral-libraries.html#select-icicle-predictions-for-download-or-local-import">ICICLE</a>,
-<code><a href="../reference/importlib.html">importlib()</a></code> downloads and attaches precomputed DB1, DB5 and
-DBWAX retention indices for the selected parts. Install
-<code>hdf5r</code> for this option.</p>
-<p>For the SQLite example, in a later session run
-<code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code> and
-<code>lib &lt;- openLibrary("library.sqlite")</code> to reopen the
-index.</p>
-</div>
-<div class="section level2">
 <h2 id="fit-a-batch-of-chromatograms">Fit a batch of chromatograms<a class="anchor" aria-label="anchor" href="#fit-a-batch-of-chromatograms"></a>
 </h2>
 <p>Run this command in the R console to see your current working
 directory.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Open the folder shown by <code><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd()</a></code> in File Explorer
 (Windows) or Finder (macOS). Create a folder named
@@ -241,7 +183,7 @@ it into R.</strong></p>
 </li>
 </ul>
 <p>Back in the R console, check that R can see your sample files.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"chromatograms"</span><span class="op">)</span></span></code></pre></div>
 <p>If you see <code>character(0)</code>, check that <code><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd()</a></code>
 points to the folder containing <code>chromatograms</code> and that the
@@ -249,7 +191,7 @@ sample files are inside <code>chromatograms</code>.</p>
 <p>Once your sample filenames appear, run the following command. Keep
 the quotation marks around <code>"chromatograms"</code> so R treats it
 as a folder name.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"chromatograms"</span>, output_dir <span class="op">=</span> <span class="st">"results"</span><span class="op">)</span></span></code></pre></div>
 <p>GCMSprime orders samples by acquisition time and uses the nearest
 standard if several were run. If the CDFs lack acquisition dates, supply
@@ -261,6 +203,47 @@ tables. <code>results/areas.csv</code> gives integrated areas by sample
 and compound, and <code>results/consensus.msp</code> contains the shared
 spectra. In R, <code>coef(fit)</code> returns those spectra as a
 compound-by-ion matrix.</p>
+</div>
+<div class="section level2">
+<h2 id="prepare-a-reference-library">Prepare a reference library<a class="anchor" aria-label="anchor" href="#prepare-a-reference-library"></a>
+</h2>
+<p>Choose one of the following options for <code>lib</code>. If you want
+to search only ICICLE, go straight to the <a href="#search-predicted-icicle-spectra-for-the-same-batch">complete
+ICICLE index</a>.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"methylalkanes"</span><span class="op">)</span>   <span class="co"># 541 spectra included with GCMSprime</span></span>
+<span><span class="co"># lib &lt;- importlib("MACE")          # open experimental EI library</span></span>
+<span><span class="co"># lib &lt;- importlib("MoNA")          # MassBank of North America</span></span>
+<span><span class="co"># lib &lt;- importlib("library.msp")   # local MSP file</span></span></code></pre></div>
+<p>Use <code>retentionIndices(lib)</code> to see which column types have
+measured or predicted retention indices. See <a href="spectral-libraries.html">supported libraries</a> or <a href="retention-prediction.html">predict missing indices from
+structures</a>.</p>
+<details><summary>
+Convert an Agilent or Shimadzu library and keep a local SQLite copy
+</summary><p>If your reference library is already in MSP format, use it directly.
+To convert a vendor-formatted Agilent or Shimadzu library, including a
+licensed NIST library, use <a href="https://www.openchrom.net/download" class="external-link">OpenChrom</a>.</p>
+<ol style="list-style-type: decimal">
+<li>At first launch, choose <strong>Yes</strong> at the <strong>Vendor
+plugins missing</strong> prompt. Select <strong>Agilent ChemStation
+GC-MS</strong> for an Agilent library or <strong>Shimadzu MS
+Database</strong> for a Shimadzu library. Install the converter and
+restart OpenChrom.</li>
+<li>Open <strong>Data Analysis</strong>. In the file browser,
+double-click the Agilent <code>.L</code> library folder or the Shimadzu
+<code>.spc</code> file.</li>
+<li>Choose <strong>File → Save As…</strong>, select the NIST text format
+(<code>*.msp</code>) and save the library as
+<code>library.msp</code>.</li>
+</ol>
+<p>From the R working directory containing <code>library.msp</code>,
+import it once. SQLite is convenient for a full NIST library.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
+<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend <span class="op">=</span> <span class="st">"sqlite"</span>, db_file <span class="op">=</span> <span class="st">"library.sqlite"</span><span class="op">)</span></span></code></pre></div>
+<p>In later sessions, use
+<code>lib &lt;- openLibrary("library.sqlite")</code>.</p>
+</details>
 </div>
 <div class="section level2">
 <h2 id="search-the-shared-spectra">Search the shared spectra<a class="anchor" aria-label="anchor" href="#search-the-shared-spectra"></a>
@@ -290,23 +273,26 @@ both are available.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span>, <span class="st">"results/library_matches.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
-<h3 id="search-predicted-icicle-spectra-for-the-same-batch">Search predicted ICICLE spectra for the same batch<a class="anchor" aria-label="anchor" href="#search-predicted-icicle-spectra-for-the-same-batch"></a>
+<h3 id="search-predicted-icicle-spectra-for-the-same-batch">Search ICICLE in-silico predicted EI spectra for the same batch<a class="anchor" aria-label="anchor" href="#search-predicted-icicle-spectra-for-the-same-batch"></a>
 </h3>
-<p>For a DB-5-type column you can search millions of predicted spectra
-without a commercial library. The following setup downloads and indexes
-the first 8.7 million spectra. Allow about 24 GB, or about 230 GB if you
-request all ten parts with <code>parts=0:9</code>. In a later R session
-use <code>db &lt;- openICICLE()</code>.</p>
+<p>For a DB-5-type column, search the full set of 87,260,988 predicted
+EI spectra with precomputed GCMSprime retention indices. Allow about
+<strong>230 GB</strong> for downloads and the index. This one-time setup
+can take several hours.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"hdf5r"</span><span class="op">)</span></span>
-<span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setupICICLE.html">setupICICLE</a></span><span class="op">(</span><span class="op">)</span>                 <span class="co"># once</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotateRI.html">annotateRI</a></span><span class="op">(</span><span class="va">fit</span>, phase<span class="op">=</span><span class="st">"DB5"</span><span class="op">)</span> <span class="co"># once per fit, if needed</span></span>
-<span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">fit</span>, index<span class="op">=</span><span class="va">db</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span>, <span class="st">"results/icicle_candidates.csv"</span>, row.names<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p>GCMSprime searches each shared spectrum once. The <a href="icicle-search.html">ICICLE tutorial</a> shows how to inspect
-alternative structures and calibrate first-hit probabilities. See also
-the <a href="benchmarks.html#icicle-identification">identification
-benchmark</a>.</p>
+<span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setupICICLE.html">setupICICLE</a></span><span class="op">(</span>parts <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span></span></code></pre></div>
+<p>In later sessions use <code>db &lt;- openICICLE()</code>. If you
+skipped the library search above, first run
+<code>fit &lt;- annotateRI(fit, phase = "DB5")</code> using your alkane
+standard.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">fit</span>, index <span class="op">=</span> <span class="va">db</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span>, <span class="st">"results/icicle_candidates.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p><a href="icicle-search.html#try-it-without-downloading-a-library">Try
+the offline example</a> · <a href="icicle-search.html#estimate-first-hit-probabilities-from-standards">Calibrate
+first-hit probabilities</a> · <a href="benchmarks.html#icicle-identification">Identification
+benchmark</a></p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

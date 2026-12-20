@@ -126,15 +126,16 @@ duplicate records.
 A conditional logistic model first ranks compact approximations
 containing up to 32 ions. A second conditional logistic model uses the
 original intensities. Both models were trained on simulated queries
-generated from public ICICLE predictions. The reported score is the sum
-of `spectral_score` and `ri_score`. The RI term favours agreement with
-precise predictions and is zero for a missing prediction in the default
-model. With a local ranking adjustment the RI contribution can also
-include a learned coefficient for missing predictions. Higher scores
-rank first. The score has no probability scale. Use independent
-standards for calibration. A connectivity match does not resolve
-stereochemistry. A candidate may be missed during screening or
-shortlisting, and the correct structure may be absent from the library.
+generated from ICICLE in-silico predicted EI spectra. The reported score
+is the sum of `spectral_score` and `ri_score`. The RI term favours
+agreement with precise predictions and is zero for a missing prediction
+in the default model. With a local ranking adjustment the RI
+contribution can also include a learned coefficient for missing
+predictions. Higher scores rank first. The score has no probability
+scale. Use independent standards for calibration. A connectivity match
+does not resolve stereochemistry. A candidate may be missed during
+screening or shortlisting, and the correct structure may be absent from
+the library.
 
 ## See also
 

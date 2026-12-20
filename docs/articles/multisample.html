@@ -49,7 +49,7 @@
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
-    <li><a class="dropdown-item" href="../articles/icicle-search.html">Search 87 million predicted ICICLE spectra</a></li>
+    <li><a class="dropdown-item" href="../articles/icicle-search.html">Search 87 million ICICLE in-silico predicted EI spectra</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
@@ -95,12 +95,10 @@ shared compound spectra and a separate log-concave elution profile for
 each occurrence. It returns an area table for all injections and a
 consensus spectral library. Each chromatogram keeps its own scan times,
 calibration and background.</p>
-<p>On 16 full simulated chromatograms, the blind fit recovered
-<strong>1,000 of 1,000 compounds</strong> and <strong>8,000 of 8,000
-peaks</strong>, with <strong>zero false positives</strong>. Reading,
-fitting and exporting the batch took <strong>26.79 seconds per
-sample</strong> on a 64 GB laptop with 16 logical processors, with a
-peak working set of <strong>7.17 GiB</strong>.</p>
+<p>For a first analysis, start with a folder of CDF files and an alkane
+standard. The <a href="benchmarks.html#sixteen-simulated-chromatograms">16-sample</a> and
+<a href="benchmarks.html#scalability">100-sample</a> benchmarks give run
+times, memory use and recovery of known compounds.</p>
 <p><span id="organize-and-fit-an-experiment"></span></p>
 <div class="section level2">
 <h2 id="set-up-and-fit-an-experiment">Set up and fit an experiment<a class="anchor" aria-label="anchor" href="#set-up-and-fit-an-experiment"></a>
@@ -224,372 +222,23 @@ groups</a></p>
 <span><span class="va">sample1</span><span class="op">$</span><span class="va">compounds</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sample1</span>, type<span class="op">=</span><span class="st">"profiles"</span>, file<span class="op">=</span><span class="st">"sample1_profiles_spectra.pdf"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">experiment</span>, sample<span class="op">=</span><span class="fl">1L</span><span class="op">)</span></span></code></pre></div>
-<p>The <a href="https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html" class="external-link">simultaneous
-NMF tutorial</a> and <a href="https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html" class="external-link">logconNMF
-benchmarks</a> give the mathematical model, alignment, spectral
-grouping, local updates and the full 16-sample example, including the
-two-start GIC diagnostic and reproduction code.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="benchmark-scales">Automatic rank recovery on full chromatograms<a class="anchor" aria-label="anchor" href="#benchmark-scales"></a>
+<h2 id="search-the-shared-spectra">Search the shared spectra<a class="anchor" aria-label="anchor" href="#search-the-shared-spectra"></a>
 </h2>
-<p>We simulated <strong>16 full chromatograms</strong> of <strong>10,000
-scans × 550 ion channels</strong> (m/z 30–579), about 50 minutes per
-injection. Each of the <strong>1,000 compounds</strong> occurred in
-eight randomly chosen samples, giving <strong>8,000 peaks</strong> in
-total. Of these compounds, 990 had exponentially modified Gaussian (EMG)
-peaks and ten had shark-fin acid peaks. Both broadened with increasing
-concentration. The simulation included overdispersed counts, a smooth
-background, up to 2.93 seconds of retention drift and about 2% variation
-in scan spacing.</p>
-<p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
-factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For
-MS-DIAL, mzmine and the windowed alsace workflow, the rank column counts
-aligned peak groups before library matching. A dash in the rank column
-denotes an unreported estimate.</p>
-<table class="table">
-<colgroup>
-<col width="8%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-</colgroup>
-<thead><tr class="header">
-<th>Workflow</th>
-<th align="right">Seconds/sample</th>
-<th align="right">Estimated rank (true 1,000)</th>
-<th align="right">True compounds recovered / 1,000</th>
-<th align="right">TP (sensitivity)</th>
-<th align="right">FP</th>
-<th align="right">FN</th>
-<th align="right">Acid TP / 80</th>
-<th align="right">Median absolute area error, % [P25, P75]</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>GCMSprime</td>
-<td align="right">26.79</td>
-<td align="right"><strong>1,000 (exact)</strong></td>
-<td align="right">1,000</td>
-<td align="right">8,000 (100%)</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">80 / 80</td>
-<td align="right">0.095 [0.041, 0.197]</td>
-</tr>
-<tr class="even">
-<td>MS-DIAL</td>
-<td align="right">13.39</td>
-<td align="right">1,199 (aligned groups)</td>
-<td align="right">1,000 (989 aligned)</td>
-<td align="right">7,728 (96.6%)</td>
-<td align="right">2,168</td>
-<td align="right">272</td>
-<td align="right">77 / 80</td>
-<td align="right">11.87 [4.39, 23.22]</td>
-</tr>
-<tr class="odd">
-<td>mzmine GC-EI (Wavelet)</td>
-<td align="right">4.24</td>
-<td align="right">1,626 (aligned groups)</td>
-<td align="right">1,000</td>
-<td align="right">7,570 (94.6%)</td>
-<td align="right">832</td>
-<td align="right">430</td>
-<td align="right">66 / 80</td>
-<td align="right">3.59 [1.46, 9.56]</td>
-</tr>
-<tr class="even">
-<td>eRah</td>
-<td align="right">25.94</td>
-<td align="right">—</td>
-<td align="right">1,000</td>
-<td align="right">7,172 (89.7%)</td>
-<td align="right">5,615</td>
-<td align="right">828</td>
-<td align="right">70 / 80</td>
-<td align="right">12.03 [5.62, 25.70]</td>
-</tr>
-<tr class="odd">
-<td>AMDIS</td>
-<td align="right">28.99</td>
-<td align="right">—</td>
-<td align="right">1,000</td>
-<td align="right">7,878 (98.5%)</td>
-<td align="right">9,122</td>
-<td align="right">122</td>
-<td align="right">80 / 80</td>
-<td align="right">20.74 [14.34, 33.82]</td>
-</tr>
-<tr class="even">
-<td>xcms + CAMERA (per sample)</td>
-<td align="right">4.22</td>
-<td align="right">—</td>
-<td align="right">998</td>
-<td align="right">7,261 (90.8%)</td>
-<td align="right">890</td>
-<td align="right">739</td>
-<td align="right">31 / 80</td>
-<td align="right">29.70 [23.15, 38.41]</td>
-</tr>
-<tr class="odd">
-<td>xcms + CAMERA (multisample)</td>
-<td align="right">9.78</td>
-<td align="right">4,167 (1,904 with calls)</td>
-<td align="right">698</td>
-<td align="right">4,682 (58.5%)</td>
-<td align="right">11,401</td>
-<td align="right">3,318</td>
-<td align="right">18 / 80</td>
-<td align="right">50.87 [40.10, 61.17]</td>
-</tr>
-<tr class="even">
-<td>MSHub</td>
-<td align="right">15.05</td>
-<td align="right">1,414</td>
-<td align="right">928</td>
-<td align="right">7,179 (89.7%)</td>
-<td align="right">12,184</td>
-<td align="right">821</td>
-<td align="right">50 / 80</td>
-<td align="right">15.42 [5.96, 35.47]</td>
-</tr>
-<tr class="odd">
-<td>alsace (unimodal windowed MCR-ALS)</td>
-<td align="right">182.63</td>
-<td align="right">1,506 (aligned groups)</td>
-<td align="right">973</td>
-<td align="right">7,732 (96.7%)</td>
-<td align="right">4,361</td>
-<td align="right">268</td>
-<td align="right">74 / 80</td>
-<td align="right">16.81 [12.81, 21.72]</td>
-</tr>
-</tbody>
-</table>
-<p>Ron Wehrens and colleagues’ <strong>alsace</strong> fits multiset
-multivariate curve resolution by alternating least squares (MCR-ALS). We
-fitted a shared nonnegative spectrum for each local component and a
-separate unimodal elution profile in each injection using
-<code>ALS::als(uniC = TRUE)</code>. We joined reciprocal spectral
-matches across neighbouring windows, allowing retention time to drift
-between injections. When two windows assigned an injection conflicting
-peak apices, we kept the higher fitted total-ion peak. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/alsace-windows.R" class="external-link">Benchmark
-recipe</a></p>
-<p>A compound counts as recovered if it matched in at least one
-injection. Area errors are absolute percentage errors among correctly
-matched peaks. Brackets give their 25th and 75th percentiles.</p>
-<div class="section level3">
-<h3 id="cross-sample-compound-grouping">Cross-sample compound grouping<a class="anchor" aria-label="anchor" href="#cross-sample-compound-grouping"></a>
-</h3>
-<p>We linked each reported group to every true compound with a correct
-reciprocal match in at least one injection (spectral cosine ≥0.70 within
-±30 RI). A <strong>one-to-one</strong> pair means that all verified
-members of the group matched one compound and that compound appeared in
-no other group. The next column requires all eight true occurrences as
-well. A <strong>split</strong> counts one compound found in two or more
-groups. A <strong>mixed group</strong> contains verified peaks from two
-or more compounds. Unmatched peaks provide no evidence about group
-identity.</p>
-<table class="table">
-<colgroup>
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Workflow</th>
-<th align="right">Reported groups</th>
-<th align="right">True compounds in groups</th>
-<th align="right">One-to-one</th>
-<th align="right">One-to-one, all 8 peaks</th>
-<th align="right">Split compounds</th>
-<th align="right">Mixed groups</th>
-<th align="right">Groups with no correct match</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">GCMSprime</td>
-<td align="right">1,000</td>
-<td align="right">1,000</td>
-<td align="right">1,000</td>
-<td align="right">1,000</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">MS-DIAL</td>
-<td align="right">1,199</td>
-<td align="right">989</td>
-<td align="right">453</td>
-<td align="right">335</td>
-<td align="right">151</td>
-<td align="right">288</td>
-<td align="right">390</td>
-</tr>
-<tr class="odd">
-<td align="left">mzmine GC-EI (Wavelet)</td>
-<td align="right">1,626</td>
-<td align="right">1,000</td>
-<td align="right">961</td>
-<td align="right">715</td>
-<td align="right">32</td>
-<td align="right">6</td>
-<td align="right">597</td>
-</tr>
-<tr class="even">
-<td align="left">GNPS/MSHub</td>
-<td align="right">1,414</td>
-<td align="right">928</td>
-<td align="right">788</td>
-<td align="right">659</td>
-<td align="right">140</td>
-<td align="right">0</td>
-<td align="right">342</td>
-</tr>
-<tr class="odd">
-<td align="left">xcms + CAMERA (multisample)</td>
-<td align="right">4,167</td>
-<td align="right">698</td>
-<td align="right">564</td>
-<td align="right">393</td>
-<td align="right">59</td>
-<td align="right">56</td>
-<td align="right">3,453</td>
-</tr>
-<tr class="even">
-<td align="left">alsace (unimodal windowed MCR-ALS)</td>
-<td align="right">1,506</td>
-<td align="right">973</td>
-<td align="right">907</td>
-<td align="right">895</td>
-<td align="right">56</td>
-<td align="right">5</td>
-<td align="right">467</td>
-</tr>
-</tbody>
-</table>
-<p>The windowed alsace fit placed 907 true compounds in one-to-one
-groups, split 56 compounds across groups and produced five groups with
-verified matches to different compounds. MS-DIAL detected all 1,000 true
-compounds in individual injections, with 989 represented among the
-aligned groups. The per-sample CAMERA run returned 8,151 pseudospectra
-without cross-sample IDs. In multisample mode, CAMERA formed 4,167
-native pseudospectra. Of those, 1,904 had at least four detected ions in
-one or more samples, and 714 had a correct compound match. The plots use
-the per-sample CAMERA result, which had the higher occurrence F1 (0.899
-versus 0.389). <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv" class="external-link">Group
-summary</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv" class="external-link">Individual
-groups and verified compounds</a></p>
-<p>All eight programs received the same CDFs. The time for each is one
-full run divided by 16, including required input conversion and native
-analysis. For GCMSprime this included PSF calibration and results
-export. Simulation and accuracy scoring ran separately.</p>
-<p>We calibrated the PSF against a separately generated 20-peak
-standard, grouped the ions into 32 channels for initial screening and
-allowed up to eight parallel sample initialisations. The benchmark
-enabled local rank search with
-<code>batch = list(workers = 8L, coupling = list(penalty_search = TRUE))</code>.
-The blind fit used the observed data throughout. Its final original-ion
-GIC was <strong>32,610,787.50</strong>.</p>
-<p><a href="benchmarks.html#r-versions">Compare rank, GIC, area accuracy
-and run time under R 4.5.0 and 4.6.2</a>.</p>
-<p><a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv" class="external-link">Stage
-times</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/run-order.csv" class="external-link">Timing
-and peak memory</a></p>
-<p>The fitted peaks followed the concentration-dependent broadening in
-both peak classes. Across all 8,000 occurrences the median profile
-cosine was <strong>0.999994</strong>, the median absolute peak area
-error was <strong>0.095% [0.041%, 0.197%]</strong> and the adjusted R²
-for log₁₀ peak area was <strong>0.999983</strong>.</p>
-<p>To compare whole elution profiles, we chose the EMG compound and the
-acid with the largest total simulated area in their respective classes
-before examining any fit. Solid curves show fitted profiles and dashed
-curves the simulated profiles, in total-ion intensity per scan. Colours
-run from low to high simulated area. Each compound occurred in eight
-samples and had zero true intensity in the other eight. The mean profile
-cosine includes all eight positive occurrences, with a missed peak
-scoring zero.</p>
-<p><a href="../reference/figures/simulated-16-regular-profiles.png"><img src="../reference/figures/simulated-16-regular-profiles.png" alt="Recovered and simulated profiles for the selected EMG compound"></a></p>
-<p><a href="../reference/figures/simulated-16-acid-profiles.png"><img src="../reference/figures/simulated-16-acid-profiles.png" alt="Recovered and simulated profiles for the selected shark-fin acid"></a></p>
-<p><a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html">Eight-program
-comparison and reproduction code</a>.</p>
-<p><span id="empirical-gic-gap"></span></p>
-<p><span id="optimality-gap-to-ground-truth-initialised-solution"></span></p>
-</div>
-<div class="section level3">
-<h3 id="convergence-behaviour">Convergence behaviour<a class="anchor" aria-label="anchor" href="#convergence-behaviour"></a>
-</h3>
-<p>In a separate run on the same 16 chromatograms, the blind fit showed
-smooth, monotonic descent in the original-ion GIC over eight sweeps. Its
-final GIC differed by only <strong>0.19%</strong> from that of a second
-fit started at the true elution profiles and compound identities and run
-for the same eight sweeps. Both fits estimated spectra, areas, elution
-profiles and background from the observed counts.</p>
-<p><a href="../reference/figures/full-benchmark-gic-gap.png"><img src="../reference/figures/full-benchmark-gic-gap.png" alt="Original-ion GIC over eight sweeps of the blind fit on 16 full chromatograms"></a></p>
-<p>The curve joins 29 recorded updates. Several can occur within a sweep
-as the active set changes. The percentage gap is the absolute difference
-in final GIC divided by the magnitude of the truth-initialised fit’s
-GIC.</p>
-<p><a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-trace.csv" class="external-link">Block-level
-GIC trace</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv" class="external-link">Final
-GIC values</a>.</p>
-</div>
-<div class="section level3">
-<h3 id="earlier-attempts-at-automatic-nmf-or-ntf-best-rank-recovery">Earlier attempts at automatic NMF or NTF best rank recovery<a class="anchor" aria-label="anchor" href="#earlier-attempts-at-automatic-nmf-or-ntf-best-rank-recovery"></a>
-</h3>
-<p>L0glm selects candidate peaks jointly across ions by fitting a
-grouped L₀ regression on a time-varying PSF dictionary as a sequence of
-convex adaptive-ridge subproblems. With peaks aligned across samples,
-logconNMF updates the active set of compounds and retains deletions,
-residual-supported additions and fusions of neighbouring features when
-they lower the GIC on the original ions.</p>
-<p>Among the published tests of conventional NMF on noisy simulated data
-that we reviewed, the largest rank recovered exactly was
-<strong>150</strong>, which Squires et al. selected by minimum
-description length on a 1,000 × 2,000 matrix. <a href="https://doi.org/10.1162/NECO_a_00980" class="external-link">Squires et al., Figs.
-1–2</a></p>
-<p>In chromatographic applications of MCR-ALS, PARAFAC and PARAFAC2,
-analysts typically specify candidate ranks and inspect the fitted
-spectra, elution profiles and residuals. A common practice is to divide
-the chromatogram into windows containing roughly one to ten components.
-<a href="https://doi.org/10.1002/cem.801" class="external-link">Bro &amp; Kiers</a> · <a href="https://doi.org/10.1016/j.chroma.2017.04.052" class="external-link">Johnsen et al.</a> ·
-<a href="https://doi.org/10.1016/j.chemolab.2008.10.004" class="external-link">van Stokkum et
-al.</a></p>
-<p>We found no earlier published demonstration of a simultaneous
-chromatographic factorisation that selected 1,000 distinct compounds and
-verified their identities across all 8,000 occurrences. For example, the
-PARAFAC2-based GC–MS workflow PARADISe fits one retention window at a
-time. By default it evaluates models with one to eight components per
-window, including any components used for the baseline. The user can
-raise that upper limit. The rank of <strong>1,000</strong> recovered
-across the full batch is <strong>125 times</strong> the default upper
-rank for a single PARADISe window. <a href="https://doi.org/10.1016/j.chroma.2017.04.052" class="external-link">Johnsen et al.</a> ·
-<a href="https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1" class="external-link">PARADISe
-protocol, §12.1</a></p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="comparing-a-single-injection-with-the-joint-fit">Comparing a single injection with the joint fit<a class="anchor" aria-label="anchor" href="#comparing-a-single-injection-with-the-joint-fit"></a>
-</h2>
-<p>The multiset MCR window comparison uses the same acid-containing
-scans in sample 002 alone and in all 16 injections together. It includes
-independent rank diagnostics, fits with a supplied component count and
-PSF warm starts, and measures the cost of full-chromatogram windowing.
-<a href="benchmarks.html#mcr-window">Multiset MCR and tensor
-benchmarks</a></p>
+<p>With a DB-5 alkane standard, calibrate each sample and use the median
+retention index across occurrences of each compound.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">experiment</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotateRI.html">annotateRI</a></span><span class="op">(</span><span class="va">experiment</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span></span>
+<span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"methylalkanes"</span><span class="op">)</span></span>
+<span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">experiment</span><span class="op">)</span>, <span class="va">lib</span>,</span>
+<span>                      ri <span class="op">=</span> <span class="va">experiment</span><span class="op">$</span><span class="va">retentionIndices</span><span class="op">$</span><span class="va">retention_index</span>,</span>
+<span>                      phase <span class="op">=</span> <span class="st">"DB5"</span>, ri_tolerance <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span><span class="op">)</span></span></code></pre></div>
+<p>Replace the bundled library with <a href="spectral-libraries.html">your own MSP or an open collection</a>.
+For the <a href="icicle-search.html">complete ICICLE library</a>, pass
+the annotated batch directly to <code><a href="../reference/searchICICLE.html">searchICICLE()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="calibrated-beer-example">Calibrated beer example<a class="anchor" aria-label="anchor" href="#calibrated-beer-example"></a>
@@ -601,7 +250,7 @@ In this example, <code>calibration_range=c(6, Inf)</code> excludes the
 solvent and early contaminated region from PSF calibration; the
 analytical samples retain their full time range and all 518 measured
 mass channels.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">standard</span> <span class="op">&lt;-</span> <span class="st">"chromatograms/standards/alkanes.cdf"</span></span>
 <span><span class="va">experiment</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"chromatograms"</span>, output_dir<span class="op">=</span><span class="st">"beer_results"</span>,</span>
 <span>  alkanes_file<span class="op">=</span><span class="va">standard</span>, calibration_range<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="cn">Inf</span><span class="op">)</span>, precluster<span class="op">=</span><span class="fl">32L</span>,</span>
@@ -685,11 +334,11 @@ background; coloured lines are the fitted compounds.</p>
 <img src="../reference/figures/beer-54040014_a-local.png" alt="Local full-fit profiles for beer sample 54040014_a"><div class="figcaption">Local full-fit profiles for beer sample
 54040014_a</div>
 </div>
-<p>The fitted components can be inspected sample by sample, and common
-spectra can be searched against a library with each sample’s
-alkane-derived retention indices. Pass <code>library=</code> and
-<code>search=</code> to <code><a href="../reference/gcmsDeco.html">gcmsDeco()</a></code> to include those
-identifications in per-sample MSP and Excel exports.</p>
+<p>Use <code>library=</code> and <code>search=</code> in
+<code><a href="../reference/gcmsDeco.html">gcmsDeco()</a></code> to include per-sample identifications in MSP and
+Excel reports. The <a href="library-search.html#identify-a-multisample-experiment">library
+search tutorial</a> shows how to inspect those calls alongside the
+shared compound IDs.</p>
 <p>Set <code>coupled=FALSE</code> to export independent fits. Set
 <code>batch=list(resume=TRUE)</code> to reuse independently fitted
 samples whose source-file metadata and fitting settings match the cache.
@@ -697,87 +346,58 @@ Simultaneous refinement is then computed from those fits.</p>
 <p>See <a href="../reference/GCMSbatch.html">GCMSbatch</a> for options
 and <a href="gcms-deconvolution.html">single-sample deconvolution</a>
 for diagnostic plots, profile fitting and spectral recovery.</p>
+<p><span id="benchmark-scales"></span></p>
+</div>
+<div class="section level2">
+<h2 id="how-well-does-the-joint-fit-recover-compounds">How well does the joint fit recover compounds?<a class="anchor" aria-label="anchor" href="#how-well-does-the-joint-fit-recover-compounds"></a>
+</h2>
+<p>In the 16-sample simulation the fit selected <strong>1,000 factors
+for 1,000 compounds</strong> and recovered all <strong>8,000 peaks with
+zero false positives</strong>. It took 26.79 seconds per sample and used
+7.17 GiB of peak memory. On the same eight peaks in sample 002, adding
+the other injections reduced median absolute peak area error from 1.73%
+to 0.636% in a separate window test.</p>
+<p><span id="cross-sample-compound-grouping"></span></p>
+<p><span id="comparing-a-single-injection-with-the-joint-fit"></span></p>
+<p><a href="benchmarks.html#cross-sample-compound-grouping">Cross-sample
+grouping</a> · <a href="software-comparison.html#mcr-window">Window
+comparison</a> · <a href="benchmarks.html#correctness-of-inferred-elution-profiles">Elution
+profiles</a> · <a href="benchmarks.html#r-versions">R version
+comparison</a></p>
+<p><span id="empirical-gic-gap"></span></p>
+<p><span id="optimality-gap-to-ground-truth-initialised-solution"></span></p>
+<div class="section level3">
+<h3 id="convergence-behaviour">Convergence behaviour<a class="anchor" aria-label="anchor" href="#convergence-behaviour"></a>
+</h3>
+<p>In a separate run on the same 16 chromatograms, the blind fit showed
+smooth, monotonic descent in the original-ion GIC over eight sweeps. Its
+final GIC differed by only <strong>0.19%</strong> from that of a second
+fit started at the true elution profiles and compound identities and run
+for the same eight sweeps. Both fits estimated spectra, areas, elution
+profiles and background from the observed counts.</p>
+<p><a href="../reference/figures/full-benchmark-gic-gap.png"><img src="../reference/figures/full-benchmark-gic-gap.png" alt="Original-ion GIC over eight sweeps of the blind fit on 16 full chromatograms"></a></p>
+<p>The curve joins 29 recorded updates. Several can occur within a sweep
+as the active set changes. The percentage gap is the absolute difference
+in final GIC divided by the magnitude of the truth-initialised fit’s
+GIC.</p>
+<p><a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-trace.csv" class="external-link">Block-level
+GIC trace</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv" class="external-link">Final
+GIC values</a>.</p>
+<p><span id="earlier-attempts-at-automatic-nmf-or-ntf-best-rank-recovery"></span></p>
+<p>See the <a href="software-comparison.html#automatic-rank-selection">comparison of
+automatic rank selection methods</a> and the <a href="https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html" class="external-link">simultaneous
+NMF tutorial</a>.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="sample-scalability-benchmark">100-sample scalability benchmark<a class="anchor" aria-label="anchor" href="#sample-scalability-benchmark"></a>
 </h2>
-<p>The 100 full chromatograms contained 10,000 scans and 550 channels
-each. Every one of the 5,000 distinct simulated compounds occurred in
-ten randomly chosen samples. This held the mean density at 500 peaks per
-sample (452–539) while reducing the proportion of samples containing
-each compound from 50% to 10%. The fitter received the CDFs and an
-independent PSF standard. The spectral library, retention-index scoring
-key and true profiles were reserved for simulation and validation. It
-used 32 initial mass-channel groups, original-ion refinement and
-automatic local rank search.</p>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Quantity</th>
-<th align="right">Result</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">True / estimated shared rank</td>
-<td align="right">5,000 / 5,003</td>
-</tr>
-<tr class="even">
-<td align="left">True compounds with at least one reciprocal
-detection</td>
-<td align="right">5,000 / 5,000</td>
-</tr>
-<tr class="odd">
-<td align="left">True positive / false positive / missed
-occurrences</td>
-<td align="right">50,000 / 1 / 0</td>
-</tr>
-<tr class="even">
-<td align="left">Sensitivity / precision</td>
-<td align="right">100% / 99.998%</td>
-</tr>
-<tr class="odd">
-<td align="left">Shark-fin acid occurrences recovered</td>
-<td align="right">500 / 500</td>
-</tr>
-<tr class="even">
-<td align="left">Median absolute peak area error, matched peaks (% [P25,
-P75])</td>
-<td align="right">0.062 [0.028, 0.119]</td>
-</tr>
-<tr class="odd">
-<td align="left">Median absolute peak area error, matched acids (% [P25,
-P75])</td>
-<td align="right">0.066 [0.027, 0.133]</td>
-</tr>
-<tr class="even">
-<td align="left">Original-ion quasi-GIC</td>
-<td align="right">243,809,331.9</td>
-</tr>
-<tr class="odd">
-<td align="left">Elapsed time per sample / whole batch</td>
-<td align="right">80.15 s / 133.58 min</td>
-</tr>
-<tr class="even">
-<td align="left">Sampled peak process-tree working set</td>
-<td align="right">8.095 GiB</td>
-</tr>
-</tbody>
-</table>
-<p>The run used 16 logical processors and included PSF calibration,
-reading the CDFs, building the dictionary, rank search and native
-exports. Truth scoring ran afterwards. The GCMSbenchmark scorer compared
-every called spectrum to all 5,000 references in each of the 100 samples
-and awarded one credit per reciprocal match within ±30 retention-index
-units at cosine ≥0.70. The shared rank counts fitted spectral factors
-across the batch. For 4,997 compounds, a single fitted factor accounted
-for all ten occurrences. The other three compounds each received two
-identities across their ten positive samples (9 + 1, 9 + 1 and 8 + 2).
-The one false-positive occurrence was a call for compound 4,886 in
-sample 29, where it was absent. <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000" class="external-link">Simulation,
-code and measured results</a></p>
+<p>With 100 simulated chromatograms the fit recovered all 50,000 peaks
+with only one false positive. It estimated <strong>5,003 components for
+5,000 compounds</strong>. Three compounds each split across two fitted
+spectra. The batch took 133.58 minutes on a 64 GB laptop, with a peak
+working set of 8.1 GiB. <a href="benchmarks.html#scalability">Design,
+rank and quantification results</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Search 87 million predicted ICICLE spectra • GCMSprime</title>
+<title>Search 87 million ICICLE in-silico predicted EI spectra • GCMSprime</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -17,7 +17,7 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Search 87 million predicted ICICLE spectra">
+<meta property="og:title" content="Search 87 million ICICLE in-silico predicted EI spectra">
 <meta name="description" content="Identify candidate structures from EI spectra and DB-5 retention indices in R. Try the offline example, search a complete sample batch and calibrate first-hit probabilities.">
 <meta property="og:description" content="Identify candidate structures from EI spectra and DB-5 retention indices in R. Try the offline example, search a complete sample batch and calibrate first-hit probabilities.">
 <meta property="og:image" content="https://tomwenseleers.github.io/GCMSprime/reference/figures/logo.png">
@@ -49,7 +49,7 @@
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
-    <li><a class="dropdown-item" href="../articles/icicle-search.html">Search 87 million predicted ICICLE spectra</a></li>
+    <li><a class="dropdown-item" href="../articles/icicle-search.html">Search 87 million ICICLE in-silico predicted EI spectra</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
@@ -80,7 +80,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Search 87 million predicted ICICLE spectra</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Search 87 million ICICLE in-silico predicted EI spectra</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime/vignettes/articles/icicle-search.Rmd" class="external-link"><code>vignettes/articles/icicle-search.Rmd</code></a></small>
@@ -89,19 +89,18 @@
 
     
     
-<p>GCMSprime can search <a href="https://doi.org/10.5281/zenodo.22854374" class="external-link">87,260,988 predicted EI
-mass spectra</a> with <a href="retention-prediction.html">precomputed
-retention indices</a> for DB-5-type columns. A batch of 16 samples
-containing the same compound in eight samples contributes one shared
-spectrum and one median retention index (RI) for that compound. The
-search runs locally in R with compiled C++ code. It requires neither a
-GPU nor Python.</p>
+<p>GCMSprime can search <a href="https://doi.org/10.5281/zenodo.22854374" class="external-link">87,260,988 ICICLE
+in-silico predicted EI spectra</a> with <a href="retention-prediction.html">precomputed retention indices</a> for
+DB-5-type columns. A batch of 16 samples containing the same compound in
+eight samples contributes one shared spectrum and one median retention
+index (RI) for that compound. The search runs locally in R with compiled
+C++ code. It requires neither a GPU nor Python.</p>
 <div class="section level2">
 <h2 id="try-it-without-downloading-a-library">Try it without downloading a library<a class="anchor" aria-label="anchor" href="#try-it-without-downloading-a-library"></a>
 </h2>
-<p>The package includes the first 256 predictions from part 00. This
-example uses six rounded intensities from spectrum 9. The names of the
-vector are the nominal ion masses.</p>
+<p>The package includes the first 256 spectra from part 00. This example
+uses six rounded intensities from spectrum 9. The names of the vector
+are the nominal ion masses.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"49"</span><span class="op">=</span><span class="fl">34</span>, <span class="st">"62"</span><span class="op">=</span><span class="fl">100</span>, <span class="st">"63"</span><span class="op">=</span><span class="fl">24</span>, <span class="st">"64"</span><span class="op">=</span><span class="fl">32</span>, <span class="st">"98"</span><span class="op">=</span><span class="fl">38</span>, <span class="st">"100"</span><span class="op">=</span><span class="fl">24</span><span class="op">)</span></span>
@@ -119,18 +118,14 @@ benchmark</a> uses independent experimental spectra.</p>
 <div class="section level2">
 <h2 id="set-up-the-library-once">Set up the library once<a class="anchor" aria-label="anchor" href="#set-up-the-library-once"></a>
 </h2>
-<p>Start with part 00, which contains 8,726,099 spectra. The first call
-downloads the original HDF5 files, verifies their checksums, checks the
-connectivity keys row by row and writes a reusable index. Allow about
-<strong>24 GB</strong> for the files and index together.</p>
+<p>To search <strong>all 87,260,988 spectra</strong>, allow about
+<strong>230 GB</strong> for the original downloads and the index
+together. Setup verifies checksums, checks the connectivity keys row by
+row and reuses completed parts. If interrupted between parts, resume
+with the same call.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"hdf5r"</span><span class="op">)</span></span>
-<span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setupICICLE.html">setupICICLE</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>For the <strong>complete collection</strong>, allow about <strong>230
-GB</strong> including the downloads. Completed parts are reused. You can
-interrupt setup between parts and resume with the same call.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setupICICLE.html">setupICICLE</a></span><span class="op">(</span>parts<span class="op">=</span><span class="fl">0</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setupICICLE.html">setupICICLE</a></span><span class="op">(</span>parts <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span></span></code></pre></div>
 <p>In a new R session, <code>db &lt;- openICICLE()</code> opens all the
 installed parts. Use <code>openICICLE(parts=0)</code> for just the first
 one. You can search offline using only the paired <code>.sqlite</code>
@@ -138,6 +133,13 @@ and <code>.idx</code> files. To keep the originals and index on a
 separate drive, use
 e.g. <code>setupICICLE(parts=0:9, cache_dir="D:/GCMS")</code> and
 subsequently <code>openICICLE("D:/GCMS/icicle-index")</code>.</p>
+<details><summary>
+Use a smaller collection
+</summary><p>If disk space is limited,
+<code>db &lt;- setupICICLE(parts = 0)</code> indexes the first 8,726,099
+spectra only. Allow about 24 GB including downloads. This search
+considers fewer structures.</p>
+</details>
 </div>
 <div class="section level2">
 <h2 id="search-one-sample-or-a-complete-batch">Search one sample or a complete batch<a class="anchor" aria-label="anchor" href="#search-one-sample-or-a-complete-batch"></a>
@@ -145,7 +147,7 @@ subsequently <code>openICICLE("D:/GCMS/icicle-index")</code>.</p>
 <p>After <a href="get-started.html#fit-a-batch-of-chromatograms">fitting
 the chromatograms</a>, use the alkane standard to calibrate the measured
 RIs. For an already annotated fit, skip the first line.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotateRI.html">annotateRI</a></span><span class="op">(</span><span class="va">fit</span>, phase<span class="op">=</span><span class="st">"DB5"</span><span class="op">)</span></span>
 <span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">fit</span>, index<span class="op">=</span><span class="va">db</span>, n_matches<span class="op">=</span><span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">first</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span>, <span class="va">rank</span><span class="op">==</span><span class="fl">1</span><span class="op">)</span></span>
@@ -163,7 +165,7 @@ appropriate phase.</p>
 <p>If you already have spectra in a matrix <code>S</code>, put compounds
 in rows and label each column with its m/z. Supply one measured DB-5 RI
 per row in <code>ri</code>.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">S</span>, ri<span class="op">=</span><span class="va">ri</span>, index<span class="op">=</span><span class="va">db</span>, preset<span class="op">=</span><span class="st">"extended"</span>,</span>
 <span>                     n_matches<span class="op">=</span><span class="fl">20</span>, ncores<span class="op">=</span><span class="fl">16</span>, audit<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">hits</span><span class="op">$</span><span class="va">timings</span></span>
@@ -202,7 +204,7 @@ their first 14 letters in query order. Mark known out-of-library
 standards as <code>"absent"</code> and unknown identities as
 <code>NA</code>. Include representative failures as well as
 successes.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">training</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">standards</span>, ri<span class="op">=</span><span class="va">standard_ri</span>, index<span class="op">=</span><span class="va">db</span>, audit<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calibrateICICLE.html">calibrateICICLE</a></span><span class="op">(</span><span class="va">training</span>, truth<span class="op">=</span><span class="va">known_keys</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"icicle_confidence.rds"</span><span class="op">)</span></span>
@@ -223,7 +225,7 @@ should be correct.</p>
 <p>If you have a representative set of identified standards, you can
 also use them to change the order of the candidates. Reuse the search
 with <code>audit=TRUE</code> from the previous section.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">local_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calibrateICICLE.html">calibrateICICLE</a></span><span class="op">(</span><span class="va">training</span>, truth<span class="op">=</span><span class="va">known_keys</span>, rerank<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">fit</span>, index<span class="op">=</span><span class="va">db</span>, confidence<span class="op">=</span><span class="va">local_model</span><span class="op">)</span></span></code></pre></div>
 <p>This fits a correction to the original score and then calibrates
@@ -259,7 +261,7 @@ bin.</div>
 standards. <code>test_keys</code> must be in query order. Each row below
 compares the average probability with the proportion correct in that
 interval.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">validation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">test_spectra</span>, ri<span class="op">=</span><span class="va">test_ri</span>, index<span class="op">=</span><span class="va">db</span>,</span>
 <span>                           confidence<span class="op">=</span><span class="va">local_model</span><span class="op">)</span></span>
 <span><span class="va">top</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">validation</span><span class="op">$</span><span class="va">matches</span>, <span class="va">rank</span><span class="op">==</span><span class="fl">1</span><span class="op">)</span></span>

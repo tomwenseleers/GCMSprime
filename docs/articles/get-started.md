@@ -71,70 +71,6 @@ remotes::install_github(c(
 ))
 ```
 
-## Try a library search immediately
-
-GCMSprime includes a small example library. You can try it before
-preparing a chromatogram or downloading any data.
-
-``` r
-
-s <- c("49"=34, "62"=100, "63"=24, "64"=32, "98"=38, "100"=24)
-demo <- searchICICLE(s, ri=637, index=exampleICICLE())
-demo$matches[, c("rank", "smiles", "cosine", "delta_RI")]
-```
-
-The six rounded intensities come from the example prediction for
-1,2-dichloroethane. To use the [large ICICLE
-index](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.md)
-for DB-5 data, you can skip the MSP import below and go straight to
-[fitting a batch](#fit-a-batch-of-chromatograms).
-
-## Prepare a reference library
-
-If your reference library is already in MSP format, use it directly. To
-convert a vendor-formatted Agilent or Shimadzu library, including a
-licensed NIST library, use
-[OpenChrom](https://www.openchrom.net/download).
-
-1.  At first launch, choose **Yes** at the **Vendor plugins missing**
-    prompt. Select **Agilent ChemStation GC-MS** for an Agilent library
-    or **Shimadzu MS Database** for a Shimadzu library. Install the
-    converter and restart OpenChrom.
-2.  Open **Data Analysis**. In the file browser, double-click the
-    Agilent `.L` library folder or the Shimadzu `.spc` file.
-3.  Choose **File → Save As…**, select the NIST text format (`*.msp`)
-    and save the library as `library.msp`.
-
-From the R working directory containing `library.msp`, import it once.
-SQLite is convenient for a full NIST library.
-
-``` r
-
-library(GCMSprime)
-lib <- importlib("library.msp", backend = "sqlite", db_file = "library.sqlite")
-```
-
-For a small reference library, `lib <- importlib("MACE")` downloads the
-experimental EI spectra from [MACE Release
-9](https://doi.org/10.24355/dbbs.084-202608061011-0). For branched
-hydrocarbons, `lib <- importlib("methylalkanes")` opens 541 predicted
-spectra offline. Use `retentionIndices(lib)` to check which indices are
-experimental and which are predicted. For compounds with known
-structures, you can also [predict missing
-indices](https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction.md)
-from SMILES or InChI. The [library import
-guide](https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.md)
-also covers mixed libraries, GCMS-ID CSV and ICICLE HDF5 predictions.
-For
-[ICICLE](https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.html#select-icicle-predictions-for-download-or-local-import),
-[`importlib()`](https://tomwenseleers.github.io/GCMSprime/reference/importlib.md)
-downloads and attaches precomputed DB1, DB5 and DBWAX retention indices
-for the selected parts. Install `hdf5r` for this option.
-
-For the SQLite example, in a later session run
-[`library(GCMSprime)`](https://tomwenseleers.github.io/GCMSprime/) and
-`lib <- openLibrary("library.sqlite")` to reopen the index.
-
 ## Fit a batch of chromatograms
 
 Run this command in the R console to see your current working directory.
@@ -192,6 +128,53 @@ Open `results/experiment.xlsx` for the compound and area tables.
 `results/consensus.msp` contains the shared spectra. In R, `coef(fit)`
 returns those spectra as a compound-by-ion matrix.
 
+## Prepare a reference library
+
+Choose one of the following options for `lib`. If you want to search
+only ICICLE, go straight to the [complete ICICLE
+index](#search-predicted-icicle-spectra-for-the-same-batch).
+
+``` r
+
+lib <- importlib("methylalkanes")   # 541 spectra included with GCMSprime
+# lib <- importlib("MACE")          # open experimental EI library
+# lib <- importlib("MoNA")          # MassBank of North America
+# lib <- importlib("library.msp")   # local MSP file
+```
+
+Use `retentionIndices(lib)` to see which column types have measured or
+predicted retention indices. See [supported
+libraries](https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.md)
+or [predict missing indices from
+structures](https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction.md).
+
+Convert an Agilent or Shimadzu library and keep a local SQLite copy
+
+If your reference library is already in MSP format, use it directly. To
+convert a vendor-formatted Agilent or Shimadzu library, including a
+licensed NIST library, use
+[OpenChrom](https://www.openchrom.net/download).
+
+1.  At first launch, choose **Yes** at the **Vendor plugins missing**
+    prompt. Select **Agilent ChemStation GC-MS** for an Agilent library
+    or **Shimadzu MS Database** for a Shimadzu library. Install the
+    converter and restart OpenChrom.
+2.  Open **Data Analysis**. In the file browser, double-click the
+    Agilent `.L` library folder or the Shimadzu `.spc` file.
+3.  Choose **File → Save As…**, select the NIST text format (`*.msp`)
+    and save the library as `library.msp`.
+
+From the R working directory containing `library.msp`, import it once.
+SQLite is convenient for a full NIST library.
+
+``` r
+
+library(GCMSprime)
+lib <- importlib("library.msp", backend = "sqlite", db_file = "library.sqlite")
+```
+
+In later sessions, use `lib <- openLibrary("library.sqlite")`.
+
 ## Search the shared spectra
 
 With an alkane standard, use the column phase to restrict the search by
@@ -228,25 +211,32 @@ both are available.
 write.csv(hits$matches, "results/library_matches.csv", row.names = FALSE)
 ```
 
-### Search predicted ICICLE spectra for the same batch
+### Search ICICLE in-silico predicted EI spectra for the same batch
 
-For a DB-5-type column you can search millions of predicted spectra
-without a commercial library. The following setup downloads and indexes
-the first 8.7 million spectra. Allow about 24 GB, or about 230 GB if you
-request all ten parts with `parts=0:9`. In a later R session use
-`db <- openICICLE()`.
+For a DB-5-type column, search the full set of 87,260,988 predicted EI
+spectra with precomputed GCMSprime retention indices. Allow about **230
+GB** for downloads and the index. This one-time setup can take several
+hours.
 
 ``` r
 
 install.packages("hdf5r")
-db <- setupICICLE()                 # once
-fit <- annotateRI(fit, phase="DB5") # once per fit, if needed
-hits <- searchICICLE(fit, index=db)
-write.csv(hits$matches, "results/icicle_candidates.csv", row.names=FALSE)
+db <- setupICICLE(parts = 0:9)
 ```
 
-GCMSprime searches each shared spectrum once. The [ICICLE
-tutorial](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.md)
-shows how to inspect alternative structures and calibrate first-hit
-probabilities. See also the [identification
-benchmark](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#icicle-identification).
+In later sessions use `db <- openICICLE()`. If you skipped the library
+search above, first run `fit <- annotateRI(fit, phase = "DB5")` using
+your alkane standard.
+
+``` r
+
+hits <- searchICICLE(fit, index = db)
+write.csv(hits$matches, "results/icicle_candidates.csv", row.names = FALSE)
+```
+
+[Try the offline
+example](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.html#try-it-without-downloading-a-library)
+· [Calibrate first-hit
+probabilities](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.html#estimate-first-hit-probabilities-from-standards)
+· [Identification
+benchmark](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#icicle-identification)

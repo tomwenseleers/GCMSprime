@@ -1,6 +1,6 @@
-# Search 87 million predicted ICICLE spectra
+# Search 87 million ICICLE in-silico predicted EI spectra
 
-GCMSprime can search [87,260,988 predicted EI mass
+GCMSprime can search [87,260,988 ICICLE in-silico predicted EI
 spectra](https://doi.org/10.5281/zenodo.22854374) with [precomputed
 retention
 indices](https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction.md)
@@ -11,9 +11,9 @@ with compiled C++ code. It requires neither a GPU nor Python.
 
 ## Try it without downloading a library
 
-The package includes the first 256 predictions from part 00. This
-example uses six rounded intensities from spectrum 9. The names of the
-vector are the nominal ion masses.
+The package includes the first 256 spectra from part 00. This example
+uses six rounded intensities from spectrum 9. The names of the vector
+are the nominal ion masses.
 
 ``` r
 
@@ -36,24 +36,15 @@ uses independent experimental spectra.
 
 ## Set up the library once
 
-Start with part 00, which contains 8,726,099 spectra. The first call
-downloads the original HDF5 files, verifies their checksums, checks the
-connectivity keys row by row and writes a reusable index. Allow about
-**24 GB** for the files and index together.
+To search **all 87,260,988 spectra**, allow about **230 GB** for the
+original downloads and the index together. Setup verifies checksums,
+checks the connectivity keys row by row and reuses completed parts. If
+interrupted between parts, resume with the same call.
 
 ``` r
 
 install.packages("hdf5r")
-db <- setupICICLE()
-```
-
-For the **complete collection**, allow about **230 GB** including the
-downloads. Completed parts are reused. You can interrupt setup between
-parts and resume with the same call.
-
-``` r
-
-db <- setupICICLE(parts=0:9)
+db <- setupICICLE(parts = 0:9)
 ```
 
 In a new R session, `db <- openICICLE()` opens all the installed parts.
@@ -62,6 +53,12 @@ using only the paired `.sqlite` and `.idx` files. To keep the originals
 and index on a separate drive, use
 e.g. `setupICICLE(parts=0:9, cache_dir="D:/GCMS")` and subsequently
 `openICICLE("D:/GCMS/icicle-index")`.
+
+Use a smaller collection
+
+If disk space is limited, `db <- setupICICLE(parts = 0)` indexes the
+first 8,726,099 spectra only. Allow about 24 GB including downloads.
+This search considers fewer structures.
 
 ## Search one sample or a complete batch
 

@@ -364,7 +364,7 @@ spectra <- function(x,which=NULL,format=c("matrix","list"),nominal=FALSE,
 #' @param which Spectrum indices, or observation IDs for a GCMSri database.
 #' @param phase Optional DB1, DB5, DBWAX or unknown phase filter.
 #' @return A long data frame with one row per recorded index.
-#'   For ICICLE predictions, \code{half95} is the half-width of the model's
+#'   For retention indices predicted by GCMSprime for ICICLE, \code{half95} is the half-width of the model's
 #'   95 percent prediction interval in RI units. Missing estimates have no row.
 #' @export
 retentionIndices <- function(x,which=NULL,phase=NULL) {

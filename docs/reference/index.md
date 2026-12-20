@@ -72,7 +72,7 @@
 - [`asPredictedRI()`](https://tomwenseleers.github.io/GCMSprime/reference/asPredictedRI.md)
   : Save predicted indices in a separate SQLite retention-index database
 
-## Search ICICLE predictions and calibrate first-hit probabilities
+## Search ICICLE in-silico predicted EI spectra and calibrate first-hit probabilities
 
 - [`setupICICLE()`](https://tomwenseleers.github.io/GCMSprime/reference/setupICICLE.md)
   [`openICICLE()`](https://tomwenseleers.github.io/GCMSprime/reference/setupICICLE.md)

@@ -96,3 +96,34 @@ footer { border-top:1px solid #dce8ec; margin-top:4rem; padding-top:1.7rem; font
 /* Long method names wrap within the viewport. */
 .navbar .dropdown-menu { max-width: min(36rem, calc(100vw - 2rem)); }
 .navbar .dropdown-item { white-space: normal; line-height: 1.4; }
+
+/* Keep the workflow and benchmark results legible in the main column. */
+.template-home .l0-hero { padding:2rem; gap:1.2rem; margin-bottom:1rem; }
+.template-home .l0-hero .l0-eyebrow { text-transform:uppercase; }
+.template-home .l0-hero .l0-lead strong { color:#fff; }
+.template-home .l0-hero h1 { font-size:clamp(2rem,3.4vw,2.7rem); margin-bottom:1rem; }
+.template-home .l0-hero-logo { width:clamp(120px,13vw,164px); }
+.template-home .l0-hero > p { flex-basis:auto; }
+.template-home .l0-actions { margin:1.2rem 0 0; }
+.template-home .l0-stat-grid { margin-bottom:1.4rem; }
+.template-home .l0-stat-grid a { padding:1.1rem; }
+.template-home .l0-stat-grid strong { font-size:clamp(1.25rem,2vw,1.56rem); }
+.template-home .l0-stat-grid span { font-size:.89rem; }
+main details { margin:1rem 0; }
+main details > summary { color:#076f77; font-weight:650; }
+main details[open] > summary { margin-bottom:1rem; }
+@media(max-width:991px) {
+  .template-home .l0-hero { padding:1.45rem; }
+  .template-home .l0-hero h1 { font-size:1.85rem; text-wrap:balance; }
+  .template-home .l0-stat-grid { grid-template-columns:1fr; gap:.5rem; }
+  .template-home .l0-stat-grid a { display:flex; align-items:center; gap:1rem; padding:.7rem 1rem; }
+  .template-home .l0-stat-grid strong { flex:0 0 9rem; }
+  .template-home .l0-stat-grid span { margin-top:0; }
+}
+@media(max-width:600px) {
+  .template-home .l0-hero { display:block; }
+  .template-home .l0-hero-logo { display:none; }
+  .template-home .l0-hero .l0-eyebrow { max-width:none; min-height:0; }
+  .template-home .l0-stat-grid a { flex-wrap:wrap; gap:.25rem .75rem; }
+  .template-home .l0-stat-grid span { flex:1 1 11rem; }
+}

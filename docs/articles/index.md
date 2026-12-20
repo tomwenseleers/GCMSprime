@@ -35,7 +35,7 @@
 - [Retention indices and library
   search](https://tomwenseleers.github.io/GCMSprime/articles/library-search.md):
 
-- [Search 87 million predicted ICICLE
+- [Search 87 million ICICLE in-silico predicted EI
   spectra](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.md):
 
   Identify candidate structures from EI spectra and DB-5 retention
@@ -44,12 +44,18 @@
 
 ### Benchmarks
 
-- [Benchmarks against other
-  software](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.md):
+- [GC–MS
+  benchmarks](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.md):
 
-  Deconvolution on 16 simulated chromatograms and identification of
-  1,000 experimental spectra against 87 million predicted ICICLE
-  spectra.
+  Compare eight deconvolution workflows, check scalability on 100
+  chromatograms and assess ICICLE identifications on measured spectra.
+
+- [Comparison with other GC–MS
+  software](https://tomwenseleers.github.io/GCMSprime/articles/software-comparison.md):
+
+  How the benchmarked programs handle overlapping peaks, cross-sample
+  grouping and model selection, with separate comparisons of chemometric
+  methods and commercial software.
 
 ### Algorithm and theory
 

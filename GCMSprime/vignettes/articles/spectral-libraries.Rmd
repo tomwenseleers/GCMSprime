@@ -33,7 +33,7 @@ searchable even when other sources contain the same compound.
 | Golm and MoNA | Automatic download or GC-MS MSP text | [Golm Metabolome Database](http://gmd.mpimp-golm.mpg.de/download/), [MoNA](https://mona.fiehnlab.ucdavis.edu/downloads) |
 | MACE Release 9 | `"MACE"` or local EI .mspec | [Schulz and Möllerke (2026)](https://doi.org/10.24355/dbbs.084-202608061011-0) |
 | GCMS-ID predictions | Selected downloads or extracted CSV | [Paper](https://doi.org/10.1093/nar/gkae425), [downloads](https://gcms-id.ca/downloads) |
-| ICICLE predictions | Selected or local HDF5 parts, optional `hdf5r` | [Lederbauer et al. (2026)](https://doi.org/10.1021/acs.analchem.6c06136), [Zenodo data](https://zenodo.org/records/22854374), [code](https://github.com/coleygroup/icicle) |
+| ICICLE in-silico predicted EI spectra | Selected or local HDF5 parts, optional `hdf5r` | [Lederbauer et al. (2026)](https://doi.org/10.1021/acs.analchem.6c06136), [Zenodo data](https://zenodo.org/records/22854374), [code](https://github.com/coleygroup/icicle) |
 | GCMSprime methylalkanes | `"methylalkanes"` or [bundled MSP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/GCMSprime/inst/extdata/methylalkanes.msp) | Predicted EI spectra. Checked [PubChem RI annotations](https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/annotations/heading/Kovats%20Retention%20Index/JSON?page=1) and phase-specific estimates |
 
 The combination of `source` and `source_record` locates an input spectrum.
@@ -241,7 +241,7 @@ the extracted file into the cache using the filename given in the error.
 For a reusable SQLite index specify a new `db_file`. Automatic SQLite
 storage for downloads otherwise uses a temporary file.
 
-## Select ICICLE predictions for download or local import
+## Select ICICLE in-silico predicted EI spectra for download or local import {#select-icicle-predictions-for-download-or-local-import}
 
 For **indexed DB-5 searches**, use `db <- setupICICLE()` once and
 `db <- openICICLE()` in later sessions. Search with

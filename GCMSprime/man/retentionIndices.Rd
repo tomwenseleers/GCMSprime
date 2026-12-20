@@ -15,7 +15,7 @@ retentionIndices(x, which = NULL, phase = NULL)
 }
 \value{
 A long data frame with one row per recorded index.
-  For ICICLE predictions, \code{half95} is the half-width of the model's
+  For retention indices predicted by GCMSprime for ICICLE, \code{half95} is the half-width of the model's
   95 percent prediction interval in RI units. Missing estimates have no row.
 }
 \description{

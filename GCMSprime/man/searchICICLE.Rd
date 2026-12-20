@@ -91,7 +91,7 @@ score units of the leader. The extended preset adds up to 24 Stein-Scott,
 A conditional logistic model first ranks compact approximations containing
 up to 32 ions. A second conditional logistic model uses the original
 intensities. Both models were trained on simulated queries generated from
-public ICICLE predictions. The reported score is the sum of
+ICICLE in-silico predicted EI spectra. The reported score is the sum of
 \code{spectral_score} and \code{ri_score}. The RI term favours agreement
 with precise predictions and is zero for a missing prediction in the
 default model. With a local ranking adjustment the RI contribution can
