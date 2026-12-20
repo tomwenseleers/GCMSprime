@@ -73,13 +73,6 @@ when you supply a CDF file instead of a [batch directory](https://tomwenseleers.
 GCMSprime also fits calibration curves using external standards to estimate
 how much of each compound is present in your sample.
 
-[![Peak areas for dodecane, tetradecane and hexadecane at three relative concentrations, with fitted power curves and pointwise 95% confidence intervals.](GCMSprime/pkgdown/assets/alkane-calibration.png)](GCMSprime/pkgdown/assets/alkane-calibration.png)
-
-*Points show measured peak areas from three alkane ladder runs. Lines show
-fitted medians with pointwise 95% confidence intervals (shading). Both axes
-are logarithmic. We assumed equal injection volumes and interpreted the
-run labels 10, 100 and 1000 as dilution factors.*
-
 [Learn how to quantify compounds with pure standards or alkane ladders](https://tomwenseleers.github.io/GCMSprime/articles/quantification.html)
 
 <a id="2-search-a-spectral-library"></a>
