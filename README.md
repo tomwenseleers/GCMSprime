@@ -70,48 +70,17 @@ when you supply a CDF file instead of a [batch directory](https://tomwenseleers.
 
 ## 2. Quantify compounds with external standards
 
-How much of each compound was present in the original extract?
-GCMSprime uses standards run at known concentrations to relate peak
-area to the amount injected. It then uses the injection and extraction
-volumes to calculate the total amount in the extract.
+GCMSprime also fits calibration curves using external standards to estimate
+how much of each compound is present in your sample.
 
-- **Pure standards.** For each compound you want to quantify, run a
-  dilution series of the pure compound to obtain its own calibration curve.
-- **Alkane ladders.** For hydrocarbons and related compounds, you can
-  obtain a semi-quantitative estimate from the calibration curve of the
-  linear alkane that elutes closest to each peak. GCMSprime assumes equal
-  detector response per unit mass unless you supply
-  [relative response factors](https://tomwenseleers.github.io/GCMSprime/articles/quantification.html#correct-relative-sensitivity).
+[![Peak areas for dodecane, tetradecane and hexadecane at three relative concentrations, with fitted power curves and pointwise 95% confidence intervals.](GCMSprime/pkgdown/assets/alkane-calibration.png)](GCMSprime/pkgdown/assets/alkane-calibration.png)
 
-For example, to use the alkane ladders from section 1 for quantification,
-include runs at several concentrations in `chromatograms/standards/`.
-GCMSprime reads both `0,001` and `0.001` in filenames as 0.001 µg/µL
-per alkane. Here we injected 1 µL of each standard and 2 µL of each
-100 µL extract.
+*Points show measured peak areas from three alkane ladder runs. Lines show
+fitted medians with pointwise 95% confidence intervals (shading). Both axes
+are logarithmic. We assumed equal injection volumes and interpreted the
+run labels 10, 100 and 1000 as dilution factors.*
 
-```r
-std <- standardPeaks(fit$standards)
-cal <- calibrateAmounts(
-  std, injection_volume = 1
-)
-amounts <- quantify(
-  fit, cal, injection_volume = 2,
-  extraction_volume = 100
-)
-cols <- c("sample", "compound",
-          "standard", "amount_ug",
-          "lower_ug", "upper_ug",
-          "status")
-head(amounts[cols])
-```
-
-The `amount_ug` column gives the total amount in the extract. In this
-example, we injected one fiftieth of each extract, so an estimated
-0.006 µg in the injection corresponds to **0.30 µg** in the full extract.
-
-The [quantification tutorial](https://tomwenseleers.github.io/GCMSprime/articles/quantification.html) covers pure
-standards in `standards/pure/`, nonlinear curves, batch effects and
-95% confidence or tolerance intervals.
+[Learn how to quantify compounds with pure standards or alkane ladders](https://tomwenseleers.github.io/GCMSprime/articles/quantification.html)
 
 <a id="2-search-a-spectral-library"></a>
 

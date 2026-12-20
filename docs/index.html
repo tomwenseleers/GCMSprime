@@ -123,37 +123,17 @@ With <a class="link-light" href="articles/quantification.html">external standard
 <div class="section level2">
 <h2 id="id_2-quantify-compounds-with-external-standards">2. Quantify compounds with external standards<a class="anchor" aria-label="anchor" href="#id_2-quantify-compounds-with-external-standards"></a>
 </h2>
-<p>How much of each compound was present in the original extract? GCMSprime uses standards run at known concentrations to relate peak area to the amount injected. It then uses the injection and extraction volumes to calculate the total amount in the extract.</p>
-<ul>
-<li>
-<strong>Pure standards.</strong> For each compound you want to quantify, run a dilution series of the pure compound to obtain its own calibration curve.</li>
-<li>
-<strong>Alkane ladders.</strong> For hydrocarbons and related compounds, you can obtain a semi-quantitative estimate from the calibration curve of the linear alkane that elutes closest to each peak. GCMSprime assumes equal detector response per unit mass unless you supply <a href="articles/quantification.html#correct-relative-sensitivity">relative response factors</a>.</li>
-</ul>
-<p>For example, to use the alkane ladders from section 1 for quantification, include runs at several concentrations in <code>chromatograms/standards/</code>. GCMSprime reads both <code>0,001</code> and <code>0.001</code> in filenames as 0.001 µg/µL per alkane. Here we injected 1 µL of each standard and 2 µL of each 100 µL extract.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">std</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/standardPeaks.html">standardPeaks</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">standards</span><span class="op">)</span></span>
-<span><span class="va">cal</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/calibrateAmounts.html">calibrateAmounts</a></span><span class="op">(</span></span>
-<span>  <span class="va">std</span>, injection_volume <span class="op">=</span> <span class="fl">1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">amounts</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/quantify.html">quantify</a></span><span class="op">(</span></span>
-<span>  <span class="va">fit</span>, <span class="va">cal</span>, injection_volume <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  extraction_volume <span class="op">=</span> <span class="fl">100</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sample"</span>, <span class="st">"compound"</span>,</span>
-<span>          <span class="st">"standard"</span>, <span class="st">"amount_ug"</span>,</span>
-<span>          <span class="st">"lower_ug"</span>, <span class="st">"upper_ug"</span>,</span>
-<span>          <span class="st">"status"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">amounts</span><span class="op">[</span><span class="va">cols</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
-<p>The <code>amount_ug</code> column gives the total amount in the extract. In this example, we injected one fiftieth of each extract, so an estimated 0.006 µg in the injection corresponds to <strong>0.30 µg</strong> in the full extract.</p>
-<p>The <a href="articles/quantification.html">quantification tutorial</a> covers pure standards in <code>standards/pure/</code>, nonlinear curves, batch effects and 95% confidence or tolerance intervals.</p>
+<p>GCMSprime also fits calibration curves using external standards to estimate how much of each compound is present in your sample.</p>
+<p><a href="alkane-calibration.png"><img src="alkane-calibration.png" alt="Peak areas for dodecane, tetradecane and hexadecane at three relative concentrations, with fitted power curves and pointwise 95% confidence intervals."></a></p>
+<p><em>Points show measured peak areas from three alkane ladder runs. Lines show fitted medians with pointwise 95% confidence intervals (shading). Both axes are logarithmic. We assumed equal injection volumes and interpreted the run labels 10, 100 and 1000 as dilution factors.</em></p>
+<p><a href="articles/quantification.html">Learn how to quantify compounds with pure standards or alkane ladders</a></p>
 <p><span id="spectral-library-search"></span> <span id="id_2-search-a-spectral-library"></span></p>
 </div>
 <div class="section level2">
 <h2 id="id_3-search-a-spectral-library">3. Search a spectral library<a class="anchor" aria-label="anchor" href="#id_3-search-a-spectral-library"></a>
 </h2>
 <p>Choose an <a href="articles/spectral-libraries.html#convert-an-agilent-or-shimadzu-library-with-openchrom">Agilent or Shimadzu library exported to MSP</a>, an <a href="articles/spectral-libraries.html">open library</a> such as MACE or MoNA, or GCMSprime’s <a href="articles/spectral-libraries.html#search-the-bundled-methylalkane-library">541 predicted methylalkane spectra</a>. Search each shared spectrum once, here within ±30 RI units on a DB-5 column.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"methylalkanes"</span><span class="op">)</span>  <span class="co"># or "MACE", "MoNA", "library.msp"</span></span>
 <span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="va">lib</span>, phase <span class="op">=</span> <span class="st">"DB5"</span>, ri_tolerance <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>                      ri <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">retentionIndices</span><span class="op">$</span><span class="va">retention_index</span><span class="op">)</span></span>
@@ -165,11 +145,11 @@ With <a class="link-light" href="articles/quantification.html">external standard
 <h2 id="id_4-search-87-million-icicle-in-silico-predicted-ei-spectra">4. Search 87 million ICICLE in-silico predicted EI spectra<a class="anchor" aria-label="anchor" href="#id_4-search-87-million-icicle-in-silico-predicted-ei-spectra"></a>
 </h2>
 <p>GCMSprime compares each measured spectrum and DB-5 RI with <a href="https://doi.org/10.5281/zenodo.22854374" class="external-link">ICICLE spectra</a> and <a href="articles/retention-prediction.html">RIs predicted by GCMSprime</a>. Allow about <strong>230 GB</strong> for the complete library, including downloads and the local index. Set it up once.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"hdf5r"</span><span class="op">)</span></span>
 <span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/setupICICLE.html">setupICICLE</a></span><span class="op">(</span>parts <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span></span></code></pre></div>
 <p>In later sessions, reopen the index with <code>db &lt;- openICICLE()</code>. Searches run offline.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">icicle</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">fit</span>, index <span class="op">=</span> <span class="va">db</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">icicle</span><span class="op">$</span><span class="va">matches</span>, <span class="st">"results/icicle_candidates.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>Searching <strong>1,000 experimental NIST spectra</strong> against <strong>87 million ICICLE in-silico predicted EI spectra</strong> took <strong>under 10 seconds</strong> with the index cached and 16 threads. The correct molecular connectivity ranked first for <strong>65%</strong> of queries and in the top five for <strong>85%</strong>.</p>
@@ -182,7 +162,7 @@ With <a class="link-light" href="articles/quantification.html">external standard
 <details><summary>
 Windows installation commands
 </summary><p>In a fresh R session, paste this block into the console. R selects the matching Windows binaries and installs the dependencies from CRAN.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L0glm"</span>, <span class="st">"logconNMF"</span>, <span class="st">"GCMSprime"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>,</span>
 <span>    <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>, <span class="st">"jsonlite"</span><span class="op">)</span>,</span>
