@@ -33,6 +33,17 @@
 - [`writeGCMSCDF()`](https://tomwenseleers.github.io/GCMSprime/reference/writeGCMSCDF.md)
   : Write a chromatogram matrix as an ANDI-MS CDF file
 
+## External standards and amounts in whole extracts
+
+- [`standardPeaks()`](https://tomwenseleers.github.io/GCMSprime/reference/standardPeaks.md)
+  : Review external standard peaks before calibration
+- [`calibrateAmounts()`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateAmounts.md)
+  [`plot(`*`<GCMSamounts>`*`)`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateAmounts.md)
+  [`print(`*`<GCMSamounts>`*`)`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateAmounts.md)
+  : Calibrate GC-MS peak areas against injected amounts
+- [`quantify()`](https://tomwenseleers.github.io/GCMSprime/reference/quantify.md)
+  : Estimate compound amounts in the original extract
+
 ## Simulate sample series
 
 - [`simulateGCMSSamples()`](https://tomwenseleers.github.io/GCMSprime/reference/simulateGCMSSamples.md)

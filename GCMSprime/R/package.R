@@ -6,6 +6,10 @@
 #' full spectra and integrated areas, with MSP and optional Excel output.
 #' Directory fits align samples and report a common compound list.
 #'
+#' Use \code{\link{standardPeaks}} to review external standards,
+#' \code{\link{calibrateAmounts}} to fit response curves and
+#' \code{\link{quantify}} to estimate amounts in the original extracts.
+#'
 #' Use \code{\link{calibrateRI}} to estimate retention indices from alkane
 #' standards and \code{\link{identifyCompounds}} to rank candidates from
 #' a reference library. A ranked match records spectral and retention-index

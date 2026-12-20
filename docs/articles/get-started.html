@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9025</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9026</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
 <li><a class="dropdown-item" href="../articles/gcms-deconvolution.html">GC/MS deconvolution for single samples</a></li>
     <li><a class="dropdown-item" href="../articles/multisample.html">GC/MS deconvolution for large multi-sample batches</a></li>
+    <li><a class="dropdown-item" href="../articles/quantification.html">Quantify compounds with external standards</a></li>
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
@@ -125,10 +126,10 @@ files, export spreadsheets and search spectral libraries.</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span></code></pre></div>
 <p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code>.</p>
 <p>If you already have the dependencies, you can also download GCMSprime
-0.1.0.9025 for manual installation. Choose the ZIP that matches your R
+0.1.0.9026 for manual installation. Choose the ZIP that matches your R
 version.</p>
-<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9025.zip" class="external-link">R
-4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9025.zip" class="external-link">R
+<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9026.zip" class="external-link">R
+4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9026.zip" class="external-link">R
 4.6.x ZIP</a></p>
 </div>
 <div class="section level3">
@@ -246,6 +247,23 @@ import it once. SQLite is convenient for a full NIST library.</p>
 </details>
 </div>
 <div class="section level2">
+<h2 id="estimate-amounts-in-the-extracts">Estimate amounts in the extracts<a class="anchor" aria-label="anchor" href="#estimate-amounts-in-the-extracts"></a>
+</h2>
+<p>If you ran several concentrations of the alkane ladder, use those
+standards to convert areas to µg per extract. For example, with 1 µL
+standard injections, 2 µL sample injections and 100 µL extracts, the
+following code uses the nearest eluting alkane and assumes equal
+detector response.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calibrateAmounts.html">calibrateAmounts</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">standards</span>, injection_volume <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/quantify.html">quantify</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">cal</span>, injection_volume <span class="op">=</span> <span class="fl">2</span>, extraction_volume <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">q</span>, <span class="st">"results/amounts.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p>The <a href="quantification.html">external standards tutorial</a>
+covers filename conventions, reviewing standards, relative response
+factors and calibration against pure compounds. Keep pure standards in
+<code>standards/pure/</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="search-the-shared-spectra">Search the shared spectra<a class="anchor" aria-label="anchor" href="#search-the-shared-spectra"></a>
 </h2>
 <p>With an alkane standard, use the column phase to restrict the search
@@ -255,7 +273,7 @@ corresponding phases. GCMSprime calibrates each sample against its
 standard, then takes the median RI across occurrences of each compound.
 The search returns up to five reference spectra within ±30 RI units on
 that phase.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">phase</span> <span class="op">&lt;-</span> <span class="st">"DB5"</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotateRI.html">annotateRI</a></span><span class="op">(</span><span class="va">fit</span>, phase <span class="op">=</span> <span class="va">phase</span><span class="op">)</span></span>
 <span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="va">lib</span>,</span>
@@ -263,14 +281,14 @@ that phase.</p>
 <span>  phase <span class="op">=</span> <span class="va">phase</span>, ri_tolerance <span class="op">=</span> <span class="fl">30</span>, n_matches <span class="op">=</span> <span class="fl">5L</span><span class="op">)</span></span></code></pre></div>
 <p>If you have no alkane standard or the library lacks RIs for your
 column, use this spectral-only search instead.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/librarySearch.html">librarySearch</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="va">lib</span>, ri_tolerance <span class="op">=</span> <span class="cn">Inf</span>, n_matches <span class="op">=</span> <span class="fl">5L</span><span class="op">)</span></span></code></pre></div>
 <p>Save the ranked candidates alongside the area table. The
 <code>compound</code> column identifies the fitted compound,
 <code>rank</code> orders its candidate matches, and
 <code>delta_RI</code> gives the library RI minus the measured RI when
 both are available.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span>, <span class="st">"results/library_matches.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="search-predicted-icicle-spectra-for-the-same-batch">Search ICICLE in-silico predicted EI spectra for the same batch<a class="anchor" aria-label="anchor" href="#search-predicted-icicle-spectra-for-the-same-batch"></a>
@@ -279,14 +297,14 @@ both are available.</p>
 EI spectra with precomputed GCMSprime retention indices. Allow about
 <strong>230 GB</strong> for downloads and the index. This one-time setup
 can take several hours.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"hdf5r"</span><span class="op">)</span></span>
 <span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setupICICLE.html">setupICICLE</a></span><span class="op">(</span>parts <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span></span></code></pre></div>
 <p>In later sessions use <code>db &lt;- openICICLE()</code>. If you
 skipped the library search above, first run
 <code>fit &lt;- annotateRI(fit, phase = "DB5")</code> using your alkane
 standard.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">fit</span>, index <span class="op">=</span> <span class="va">db</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span>, <span class="st">"results/icicle_candidates.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><a href="icicle-search.html#try-it-without-downloading-a-library">Try

@@ -41,6 +41,8 @@ navbar:
           href: articles/gcms-deconvolution.html
         - text: GC/MS deconvolution for large multi-sample batches
           href: articles/multisample.html
+        - text: Quantify compounds with external standards
+          href: articles/quantification.html
         - text: Spectral library import
           href: articles/spectral-libraries.html
         - text: Predict retention indices from structures
@@ -74,7 +76,7 @@ authors:
 
 articles:
   - title: Tutorials
-    contents: [articles/get-started, articles/gcms-deconvolution, articles/multisample, articles/spectral-libraries, articles/retention-prediction, articles/library-search, articles/icicle-search]
+    contents: [articles/get-started, articles/gcms-deconvolution, articles/multisample, articles/quantification, articles/spectral-libraries, articles/retention-prediction, articles/library-search, articles/icicle-search]
   - title: Benchmarks
     contents: [articles/benchmarks, articles/software-comparison]
   - title: Algorithm and theory
@@ -84,6 +86,8 @@ redirects:
 reference:
   - title: Deconvolution, quantification and reports
     contents: [gcmsDeco, GCMSbatch, plot.GCMSdeco, writeGCMSCDF]
+  - title: External standards and amounts in whole extracts
+    contents: [standardPeaks, calibrateAmounts, quantify]
   - title: Simulate sample series
     contents: [simulateGCMSSamples]
   - title: Import and inspect spectral libraries

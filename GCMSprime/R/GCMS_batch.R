@@ -28,8 +28,10 @@ GCMS_batch_files <- function(directory,output_dir,sample_order=NULL,alkanes_file
   paths<-paths[!startsWith(tolower(paths),paste0(tolower(out),"/"))]
   relative<-substring(paths,nchar(directory)+2L)
   is_standard<-grepl("(^|/)standards(/|$)",relative,ignore.case=TRUE)
+  is_pure<-grepl("(^|/)standards/pure/",relative,ignore.case=TRUE)
   if(!is.null(alkanes_file))is_standard<-is_standard|tolower(paths)==tolower(normalizePath(alkanes_file,winslash="/",mustWork=TRUE))
-  standards<-paths[is_standard];paths<-paths[!is_standard];relative<-relative[!is_standard]
+  pure_standards<-paths[is_pure]
+  standards<-paths[is_standard & !is_pure];paths<-paths[!is_standard];relative<-relative[!is_standard]
   if(length(paths)<2L)stop("Directory input needs at least two sample CDFs outside standards/.")
   metadata<-lapply(paths,GCMS_cdf_metadata)
   dates<-vapply(metadata,function(x)as.numeric(x$acquired_at),0)
@@ -52,14 +54,18 @@ GCMS_batch_files <- function(directory,output_dir,sample_order=NULL,alkanes_file
   }
   list(manifest=data.frame(sample_id=id,sample_name=name,group=group,cdf_file=paths,
     acquired_at=as.POSIXct(dates,origin="1970-01-01",tz="UTC"),alkanes_file=selected,
-    stringsAsFactors=FALSE),metadata=metadata,standards=standards)
+    stringsAsFactors=FALSE),metadata=metadata,standards=standards,pure_standards=pure_standards)
 }
 
 #' Multisample GC/MS deconvolution, alignment and shared spectral recovery
 #'
 #' Supply a directory to [gcmsDeco()] to process an experiment. Sample group
 #' subdirectories are retained, and `standards/` contains alkane calibrations.
-#' The closest standard in acquisition time calibrates each sample. Results
+#' The closest alkane standard in acquisition time calibrates each sample.
+#' Files under `standards/pure/` are reserved for external pure compounds.
+#' They are excluded from both the sample fit and automatic ladder selection.
+#' Pass the returned `standards` or `pure_standards` paths to [standardPeaks()]
+#' for amount calibration. Results
 #' share spectra through [logconNMF::logconNMF()] while keeping original scan grids.
 #'
 #' @name GCMSbatch
@@ -290,7 +296,8 @@ GCMSdeco_directory <- function(cdf_file,msp_file=NULL,family,lambda,nwindows,
   manifest$GIC<-vapply(paths,function(p)GIC(readRDS(p)),0)
   areas<-if(is.null(common))NULL else common$areas
   object<-structure(list(samples=manifest,paths=paths,coupled=common,areas=areas,ion_threshold=ion_threshold,
-    standards=found$standards,output_dir=output_dir,channel_groups=channel_map,
+    standards=found$standards,pure_standards=found$pure_standards,
+    output_dir=output_dir,channel_groups=channel_map,
     parallel=if(!is.null(starts)) common$parallel else list(ncores=ncores,workers=workers,threads=threads),
     seconds=c(clustering=clustering_time,initial=initial_time,coupled=coupled_time,
       exports=proc.time()[["elapsed"]]-begun-clustering_time-initial_time-coupled_time,

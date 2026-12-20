@@ -13,7 +13,7 @@ are retained in the final spectra."><meta property="og:image" content="https://t
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9025</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9026</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,7 @@ are retained in the final spectra."><meta property="og:image" content="https://t
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/gcms-deconvolution.html">GC/MS deconvolution for single samples</a></li>
     <li><a class="dropdown-item" href="../articles/multisample.html">GC/MS deconvolution for large multi-sample batches</a></li>
+    <li><a class="dropdown-item" href="../articles/quantification.html">Quantify compounds with external standards</a></li>
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
@@ -144,7 +145,8 @@ are retained in the final spectra.</p>
 
 <dl><dt id="arg-cdf-file">cdf_file<a class="anchor" aria-label="anchor" href="#arg-cdf-file"></a></dt>
 <dd><p>A directory of sample subdirectories with a <code>standards</code>
-subdirectory, or a local ANDI-MS <code>.cdf</code> path or HTTP(S) URL. The optional
+subdirectory for alkane ladders and optional <code>standards/pure/</code> for
+pure standards, or a local ANDI-MS <code>.cdf</code> path or HTTP(S) URL. The optional
 <span class="pkg">ncdf4</span> package is required. Masses are binned to the nearest integer
 m/z; traces between the minimum and maximum recorded mass are retained.</p></dd>
 

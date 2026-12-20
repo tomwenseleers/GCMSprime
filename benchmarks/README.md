@@ -1,5 +1,10 @@
 # Reproduce the examples
 
+- [Quantification with external standards](external-standards.R) simulates
+  17 CDF files and checks recovered whole-extract masses with alkane ladders,
+  relative response factors and pure standards. Run
+  `Rscript benchmarks/external-standards.R` with GCMSprime, ncdf4 and openxlsx.
+
 - [The two bundled CDF windows](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html)
   include the fitting calls, timing protocol and downloadable spectra.
 - [The full-chromatogram comparison](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html) uses 16 shared inputs, 10,000 scans, 550 channels and 1,000 true compounds. [Simulation, software settings and figures](../GCMSbenchmark/README.md).

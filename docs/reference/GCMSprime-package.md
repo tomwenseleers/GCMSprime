@@ -2,10 +2,11 @@
 
 Chromatogram deconvolution, compound spectra, integrated areas and
 reproducible reports, built on sparse log-concave matrix factorization.
-Spectral library tools preserve chemical metadata and retention-index
-provenance. Indexed ICICLE searches combine predicted electron
-ionization spectra with retention indices and support calibration
-against independent standards.
+External alkane or pure compound standards convert peak areas to amounts
+in whole extracts with inverse calibration intervals. Spectral library
+tools preserve chemical metadata and retention-index provenance. Indexed
+ICICLE searches combine predicted electron ionization spectra with
+retention indices and support calibration against independent standards.
 
 ## Details
 
@@ -14,6 +15,14 @@ resolves overlapping GC-MS signals from a single CDF file or a directory
 of related samples. It returns fitted peak profiles, full spectra and
 integrated areas, with MSP and optional Excel output. Directory fits
 align samples and report a common compound list.
+
+Use
+[`standardPeaks`](https://tomwenseleers.github.io/GCMSprime/reference/standardPeaks.md)
+to review external standards,
+[`calibrateAmounts`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateAmounts.md)
+to fit response curves and
+[`quantify`](https://tomwenseleers.github.io/GCMSprime/reference/quantify.md)
+to estimate amounts in the original extracts.
 
 Use
 [`calibrateRI`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateRI.md)

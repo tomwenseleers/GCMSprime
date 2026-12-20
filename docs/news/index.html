@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9025</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9026</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,6 +20,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/gcms-deconvolution.html">GC/MS deconvolution for single samples</a></li>
     <li><a class="dropdown-item" href="../articles/multisample.html">GC/MS deconvolution for large multi-sample batches</a></li>
+    <li><a class="dropdown-item" href="../articles/quantification.html">Quantify compounds with external standards</a></li>
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
@@ -47,6 +48,15 @@
       <small>Source: <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.0.9026" id="gcmsprime-0109026">GCMSprime 0.1.0.9026<a class="anchor" aria-label="anchor" href="#gcmsprime-0109026"></a></h2>
+<ul><li>
+<code><a href="../reference/standardPeaks.html">standardPeaks()</a></code> reads external standard concentrations from CDF names with decimal points or commas. Inspect the peak assignments and check them against a spectral library. Directory fits reserve <code>standards/pure/</code> for pure compounds and exclude those files from alkane selection.</li>
+<li>
+<code><a href="../reference/calibrateAmounts.html">calibrateAmounts()</a></code> fits increasing power, proportional or segmented response curves to injected masses. The model supports unequal precision and either a shared shape with batch-specific sensitivity or separate curves. Replicated standards allow a lack-of-fit test.</li>
+<li>
+<code><a href="../reference/quantify.html">quantify()</a></code> reports micrograms in each whole extract, with inverse confidence or tolerance limits. Choose pure standards or the nearest eluting alkane, optionally with compound-specific response factors. Unknown batches, ambiguous matches and out-of-range signals are flagged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0.9025" id="gcmsprime-0109025">GCMSprime 0.1.0.9025<a class="anchor" aria-label="anchor" href="#gcmsprime-0109025"></a></h2>
 <ul><li><p>Search the ICICLE collection locally with <code><a href="../reference/setupICICLE.html">setupICICLE()</a></code>, <code><a href="../reference/setupICICLE.html">openICICLE()</a></code> and <code><a href="../reference/searchICICLE.html">searchICICLE()</a></code>. The offline <code><a href="../reference/setupICICLE.html">exampleICICLE()</a></code> library makes it possible to try the workflow immediately. The native search combines EI spectra with DB-5-family retention indices and searches each shared component once per batch.</p></li>

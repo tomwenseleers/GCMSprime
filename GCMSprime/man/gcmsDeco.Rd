@@ -80,7 +80,8 @@ gcmsDeco(
 }
 \arguments{
 \item{cdf_file}{A directory of sample subdirectories with a \code{standards}
-subdirectory, or a local ANDI-MS \code{.cdf} path or HTTP(S) URL. The optional
+subdirectory for alkane ladders and optional \verb{standards/pure/} for
+pure standards, or a local ANDI-MS \code{.cdf} path or HTTP(S) URL. The optional
 \pkg{ncdf4} package is required. Masses are binned to the nearest integer
 m/z; traces between the minimum and maximum recorded mass are retained.}
 

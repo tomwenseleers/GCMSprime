@@ -83,6 +83,15 @@ sample](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.md
 when you supply a CDF file instead of a [batch
 directory](https://tomwenseleers.github.io/GCMSprime/articles/multisample.md).
 
+With [external
+standards](https://tomwenseleers.github.io/GCMSprime/articles/quantification.md),
+[`calibrateAmounts()`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateAmounts.md)
+and
+[`quantify()`](https://tomwenseleers.github.io/GCMSprime/reference/quantify.md)
+convert peak areas to **µg in each whole extract**. Use a pure
+compound’s calibration curve or the nearest eluting alkane, with
+optional relative response factors and batch-specific calibration.
+
 ## 2. Search a spectral library
 
 Choose an [Agilent or Shimadzu library exported to
@@ -394,6 +403,17 @@ responsibility for the work presented here.
 - [`writeGCMSCDF()`](https://tomwenseleers.github.io/GCMSprime/reference/writeGCMSCDF.md)
   : Write a chromatogram matrix as an ANDI-MS CDF file
 
+## External standards and amounts in whole extracts
+
+- [`standardPeaks()`](https://tomwenseleers.github.io/GCMSprime/reference/standardPeaks.md)
+  : Review external standard peaks before calibration
+- [`calibrateAmounts()`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateAmounts.md)
+  [`plot(`*`<GCMSamounts>`*`)`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateAmounts.md)
+  [`print(`*`<GCMSamounts>`*`)`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateAmounts.md)
+  : Calibrate GC-MS peak areas against injected amounts
+- [`quantify()`](https://tomwenseleers.github.io/GCMSprime/reference/quantify.md)
+  : Estimate compound amounts in the original extract
+
 ## Simulate sample series
 
 - [`simulateGCMSSamples()`](https://tomwenseleers.github.io/GCMSprime/reference/simulateGCMSSamples.md)
@@ -499,6 +519,13 @@ responsibility for the work presented here.
 
   Analyze sample directories with alkane calibration, shared spectra and
   sample-specific compound areas.
+
+- [Quantify compounds with external
+  standards](https://tomwenseleers.github.io/GCMSprime/articles/quantification.md):
+
+  Convert deconvoluted GC-MS peak areas to micrograms in the full
+  extract using alkane ladders or pure standards, with batch effects and
+  inverse calibration intervals.
 
 - [Spectral library
   import](https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.md):

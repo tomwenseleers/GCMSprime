@@ -68,7 +68,11 @@ thread allocation, output files and stage timings. Use
 \description{
 Supply a directory to \code{\link[=gcmsDeco]{gcmsDeco()}} to process an experiment. Sample group
 subdirectories are retained, and \verb{standards/} contains alkane calibrations.
-The closest standard in acquisition time calibrates each sample. Results
+The closest alkane standard in acquisition time calibrates each sample.
+Files under \verb{standards/pure/} are reserved for external pure compounds.
+They are excluded from both the sample fit and automatic ladder selection.
+Pass the returned \code{standards} or \code{pure_standards} paths to \code{\link[=standardPeaks]{standardPeaks()}}
+for amount calibration. Results
 share spectra through \code{\link[logconNMF:logconNMF]{logconNMF::logconNMF()}} while keeping original scan grids.
 }
 \details{

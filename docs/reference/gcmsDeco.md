@@ -88,7 +88,8 @@ print(x, ...)
 
 - cdf_file:
 
-  A directory of sample subdirectories with a `standards` subdirectory,
+  A directory of sample subdirectories with a `standards` subdirectory
+  for alkane ladders and optional `standards/pure/` for pure standards,
   or a local ANDI-MS `.cdf` path or HTTP(S) URL. The optional ncdf4
   package is required. Masses are binned to the nearest integer m/z;
   traces between the minimum and maximum recorded mass are retained.

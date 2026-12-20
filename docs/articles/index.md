@@ -20,6 +20,13 @@
   Analyze sample directories with alkane calibration, shared spectra and
   sample-specific compound areas.
 
+- [Quantify compounds with external
+  standards](https://tomwenseleers.github.io/GCMSprime/articles/quantification.md):
+
+  Convert deconvoluted GC-MS peak areas to micrograms in the full
+  extract using alkane ladders or pure standards, with batch effects and
+  inverse calibration intervals.
+
 - [Spectral library
   import](https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.md):
 

@@ -69,6 +69,11 @@ Open `results/experiment.xlsx` for peak areas and `results/consensus.msp`
 for the shared spectra. The [same function fits a single sample](articles/gcms-deconvolution.html)
 when you supply a CDF file instead of a [batch directory](articles/multisample.html).
 
+With [external standards](articles/quantification.html), `calibrateAmounts()`
+and `quantify()` convert peak areas to **µg in each whole extract**.
+Use a pure compound's calibration curve or the nearest eluting alkane,
+with optional relative response factors and batch-specific calibration.
+
 <span id="spectral-library-search"></span>
 
 ## 2. Search a spectral library

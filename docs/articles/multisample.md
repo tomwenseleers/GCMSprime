@@ -42,7 +42,13 @@ GIC(experiment)
 plot(experiment, sample=1L, type="lines", file="sample1_traces.pdf")
 ```
 
-The `standards` subdirectory is reserved for calibration chromatograms.
+Keep alkane ladders in `standards/`. Put pure compound standards in
+`standards/pure/` so the program excludes them from both the analytical
+samples and the automatic choice of a ladder. The result lists their
+paths in `experiment$standards` and `experiment$pure_standards`,
+respectively. For concentration series, see [quantification with
+external
+standards](https://tomwenseleers.github.io/GCMSprime/articles/quantification.md).
 Analytical samples are sorted using their acquisition timestamps,
 including time-zone information. Group labels come from their relative
 directories. Each sample uses the nearest alkane standard in acquisition

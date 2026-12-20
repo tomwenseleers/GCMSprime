@@ -9,6 +9,7 @@
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/index.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/library-search.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/multisample.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/GCMSprime/articles/quantification.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/retention-prediction.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/software-comparison.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.html</loc></url>
@@ -18,6 +19,7 @@
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/annotateLibraryRI.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/annotateRI.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/asPredictedRI.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/GCMSprime/reference/calibrateAmounts.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/calibrateICICLE.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/calibrateRI.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/GCMSbatch.html</loc></url>
@@ -33,6 +35,7 @@
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/librarySearchEvidence.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/plot.GCMSdeco.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/predictRI.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/GCMSprime/reference/quantify.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/readGCMSID.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/readMACE.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/readMSP.html</loc></url>
@@ -43,6 +46,7 @@
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/setupRI.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/simulateGCMSSamples.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/spectra.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/GCMSprime/reference/standardPeaks.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/writeGCMSCDF.html</loc></url>
 </urlset>
 

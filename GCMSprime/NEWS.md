@@ -1,3 +1,18 @@
+# GCMSprime 0.1.0.9026
+
+- `standardPeaks()` reads external standard concentrations from CDF names
+  with decimal points or commas. Inspect the peak assignments and check
+  them against a spectral library. Directory fits reserve `standards/pure/`
+  for pure compounds and exclude those files from alkane selection.
+- `calibrateAmounts()` fits increasing power, proportional or segmented
+  response curves to injected masses. The model supports unequal precision
+  and either a shared shape with batch-specific sensitivity or separate
+  curves. Replicated standards allow a lack-of-fit test.
+- `quantify()` reports micrograms in each whole extract, with inverse
+  confidence or tolerance limits. Choose pure standards or the nearest
+  eluting alkane, optionally with compound-specific response factors.
+  Unknown batches, ambiguous matches and out-of-range signals are flagged.
+
 # GCMSprime 0.1.0.9025
 
 - Search the ICICLE collection locally with `setupICICLE()`,

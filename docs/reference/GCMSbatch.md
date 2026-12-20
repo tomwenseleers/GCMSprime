@@ -3,8 +3,13 @@
 Supply a directory to
 [`gcmsDeco()`](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.md)
 to process an experiment. Sample group subdirectories are retained, and
-`standards/` contains alkane calibrations. The closest standard in
-acquisition time calibrates each sample. Results share spectra through
+`standards/` contains alkane calibrations. The closest alkane standard
+in acquisition time calibrates each sample. Files under
+`standards/pure/` are reserved for external pure compounds. They are
+excluded from both the sample fit and automatic ladder selection. Pass
+the returned `standards` or `pure_standards` paths to
+[`standardPeaks()`](https://tomwenseleers.github.io/GCMSprime/reference/standardPeaks.md)
+for amount calibration. Results share spectra through
 [`logconNMF::logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.html)
 while keeping original scan grids.
 

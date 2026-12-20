@@ -83,6 +83,15 @@ sample](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.md
 when you supply a CDF file instead of a [batch
 directory](https://tomwenseleers.github.io/GCMSprime/articles/multisample.md).
 
+With [external
+standards](https://tomwenseleers.github.io/GCMSprime/articles/quantification.md),
+[`calibrateAmounts()`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateAmounts.md)
+and
+[`quantify()`](https://tomwenseleers.github.io/GCMSprime/reference/quantify.md)
+convert peak areas to **µg in each whole extract**. Use a pure
+compound’s calibration curve or the nearest eluting alkane, with
+optional relative response factors and batch-specific calibration.
+
 ## 2. Search a spectral library
 
 Choose an [Agilent or Shimadzu library exported to

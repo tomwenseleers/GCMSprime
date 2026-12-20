@@ -1,14 +1,14 @@
 Package: GCMSprime
 Type: Package
 Title: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R
-Version: 0.1.0.9025
+Version: 0.1.0.9026
 Date: 2026-12-20
 Authors@R: c(
     person("Tom", "Wenseleers", role = c("aut", "cre"),
            email = "tom.wenseleers@kuleuven.be"),
     person("Christophe", "Vanderaa", role = "aut",
            email = "christophe.vanderaa@kuleuven.be"))
-Description: Chromatogram deconvolution, compound spectra, integrated areas and reproducible reports, built on sparse log-concave matrix factorization. Spectral library tools preserve chemical metadata and retention-index provenance. Indexed ICICLE searches combine predicted electron ionization spectra with retention indices and support calibration against independent standards.
+Description: Chromatogram deconvolution, compound spectra, integrated areas and reproducible reports, built on sparse log-concave matrix factorization. External alkane or pure compound standards convert peak areas to amounts in whole extracts with inverse calibration intervals. Spectral library tools preserve chemical metadata and retention-index provenance. Indexed ICICLE searches combine predicted electron ionization spectra with retention indices and support calibration against independent standards.
 License: GPL (>= 2)
 Encoding: UTF-8
 Depends: R (>= 4.1.0)

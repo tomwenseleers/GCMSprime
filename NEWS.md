@@ -1,3 +1,37 @@
+# GCMSprime 0.1.0.9026
+
+- `standardPeaks()` reads external standard concentrations from CDF names
+  with decimal points or commas. Inspect the peak assignments and check
+  them against a spectral library. Directory fits reserve `standards/pure/`
+  for pure compounds and exclude those files from alkane selection.
+- `calibrateAmounts()` fits increasing power, proportional or segmented
+  response curves to injected masses. The model supports unequal precision
+  and either a shared shape with batch-specific sensitivity or separate
+  curves. Replicated standards allow a lack-of-fit test.
+- `quantify()` reports micrograms in each whole extract, with inverse
+  confidence or tolerance limits. Choose pure standards or the nearest
+  eluting alkane, optionally with compound-specific response factors.
+  Unknown batches, ambiguous matches and out-of-range signals are flagged.
+
+# GCMSprime 0.1.0.9025
+
+- Search the ICICLE collection locally with `setupICICLE()`,
+  `openICICLE()` and `searchICICLE()`. The offline `exampleICICLE()`
+  library makes it possible to try the workflow immediately.
+  The native search combines EI spectra with DB-5-family retention
+  indices and searches each shared component once per batch.
+- `calibrateICICLE()` estimates first-hit probabilities from independent
+  standards. The optional `rerank = TRUE` learns a local adjustment to
+  the ranking. The fitted model stays on the user's computer.
+- `librarySearch()` accepts the new index directly. Single-sample
+  `identifyCompounds()` exports include the tentative connectivity key
+  and, when available, the estimated first-hit probability.
+
+- ICICLE imports now use the nominal masses declared in the HDF5 file.
+  Published spectra start at m/z 0. Reimport cached files to correct the
+  one-unit shift in previously imported spectra. Retention indices are
+  unchanged. Custom files without bin metadata retain one-based masses.
+
 # GCMSprime 0.1.0.9024
 
 - The original ICICLE HDF5 files use LZF compression for the connectivity

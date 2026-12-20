@@ -41,13 +41,13 @@ In later sessions, just run
 [`library(GCMSprime)`](https://tomwenseleers.github.io/GCMSprime/).
 
 If you already have the dependencies, you can also download GCMSprime
-0.1.0.9025 for manual installation. Choose the ZIP that matches your R
+0.1.0.9026 for manual installation. Choose the ZIP that matches your R
 version.
 
 [R 4.5.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9025.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9026.zip)
 · [R 4.6.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9025.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9026.zip)
 
 ### Building from source
 
@@ -174,6 +174,27 @@ lib <- importlib("library.msp", backend = "sqlite", db_file = "library.sqlite")
 ```
 
 In later sessions, use `lib <- openLibrary("library.sqlite")`.
+
+## Estimate amounts in the extracts
+
+If you ran several concentrations of the alkane ladder, use those
+standards to convert areas to µg per extract. For example, with 1 µL
+standard injections, 2 µL sample injections and 100 µL extracts, the
+following code uses the nearest eluting alkane and assumes equal
+detector response.
+
+``` r
+
+cal <- calibrateAmounts(fit$standards, injection_volume = 1)
+q <- quantify(fit, cal, injection_volume = 2, extraction_volume = 100)
+write.csv(q, "results/amounts.csv", row.names = FALSE)
+```
+
+The [external standards
+tutorial](https://tomwenseleers.github.io/GCMSprime/articles/quantification.md)
+covers filename conventions, reviewing standards, relative response
+factors and calibration against pure compounds. Keep pure standards in
+`standards/pure/`.
 
 ## Search the shared spectra
 
