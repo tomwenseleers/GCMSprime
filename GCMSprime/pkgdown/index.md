@@ -43,6 +43,14 @@ without being told how many compounds to expect.
 represents one injection within a panel. Both compounds broaden as their
 concentration increases.*
 
+**Peak area accuracy across eight programs**
+
+[![Estimated versus true peak areas in 16 simulated chromatograms. GCMSprime’s 8,000 points closely follow the diagonal.](reference/figures/simulated-16-area-predictions.png)](reference/figures/simulated-16-area-predictions.png)
+
+*The dashed diagonal marks exact agreement. For GCMSprime, the adjusted R²
+on the log₁₀ scale was **0.999983** across all 8,000 peaks.*
+[Compare all eight programs](articles/benchmarks.html#quantification-and-spectral-recovery)
+
 On a 64 GB laptop, GCMSprime took **26.79 seconds per sample** for 16
 chromatograms and **80.15 seconds per sample** for [100 chromatograms](articles/benchmarks.html#scalability).
 The larger fit used **8.1 GiB** of peak memory and estimated 5,003 components
@@ -103,8 +111,7 @@ write.csv(icicle$matches, "results/icicle_candidates.csv", row.names = FALSE)
 Searching **1,000 experimental NIST spectra** against **87,260,988 ICICLE in-silico predicted EI spectra**
 took **9.53 seconds** with the index cached and 16 threads. The correct
 molecular connectivity ranked first for **65.0%** and in the top five for
-**85.3%**. Training on separate NIST standards raised these figures to
-**69.2%** and **88.8%**, but reduced accuracy on an external MACE panel.
+**85.3%**.
 
 [ICICLE tutorial](articles/icicle-search.html) · [Identification benchmarks and validation](articles/benchmarks.html#icicle-identification)
 
