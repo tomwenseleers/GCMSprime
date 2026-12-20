@@ -3,7 +3,8 @@
 <div class="l0-hero">
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">GCMSprime &nbsp; / &nbsp; GC–MS analysis in R</p>
-<h1>Separate overlapping peaks.<br><span>Identify compounds.</span></h1>
+<h1>Separate peaks.<br><span>Quantify compounds.</span><br>Match spectra.</h1>
+<p class="l0-lead">Use <a class="link-light" href="articles/quantification.html">external standards</a> to convert peak areas to <strong>µg per extract</strong> with 95% confidence or tolerance intervals.</p>
 <p class="l0-lead">Only GCMSprime recovered <strong>all 8,000 peaks with zero false positives</strong> in our comparison of eight programs on 16 simulated chromatograms.</p>
 <div class="l0-actions"><a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/benchmarks.html">See the benchmarks</a></div>
 </div>
@@ -69,14 +70,45 @@ Open `results/experiment.xlsx` for peak areas and `results/consensus.msp`
 for the shared spectra. The [same function fits a single sample](articles/gcms-deconvolution.html)
 when you supply a CDF file instead of a [batch directory](articles/multisample.html).
 
-With [external standards](articles/quantification.html), `calibrateAmounts()`
-and `quantify()` convert peak areas to **µg in each whole extract**.
-Use a pure compound's calibration curve or the nearest eluting alkane,
-with optional relative response factors and batch-specific calibration.
+## 2. Quantify compounds with external standards
+
+If a 2 µL injection contains 0.006 µg of a compound, the full 100 µL
+extract contains **0.30 µg**, assuming the extract is well mixed and
+injected directly. `quantify()` reports this total as `amount_ug`.
+
+- **Pure standards** give each identified compound its own calibration curve.
+- **Alkane ladders** give a semi-quantitative estimate for related compounds
+  using the nearest eluting linear alkane. This assumes equal detector
+  response unless you supply [relative response factors](articles/quantification.html#correct-relative-sensitivity).
+
+For the batch above, use ladders at several concentrations in
+`chromatograms/standards/`. GCMSprime reads `0,001` and `0.001` in filenames
+as 0.001 µg/µL per alkane. Here the standard injections are 1 µL.
+
+```r
+std <- standardPeaks(fit$standards)
+cal <- calibrateAmounts(
+  std, injection_volume = 1
+)
+amounts <- quantify(
+  fit, cal, injection_volume = 2,
+  extraction_volume = 100
+)
+cols <- c("sample", "compound",
+          "standard", "amount_ug",
+          "lower_ug", "upper_ug",
+          "status")
+head(amounts[cols])
+```
+
+The [quantification tutorial](articles/quantification.html) covers pure
+standards in `standards/pure/`, nonlinear curves, batch effects and
+95% confidence or tolerance intervals.
 
 <span id="spectral-library-search"></span>
+<span id="id_2-search-a-spectral-library"></span>
 
-## 2. Search a spectral library
+## 3. Search a spectral library
 
 Choose an [Agilent or Shimadzu library exported to MSP](articles/spectral-libraries.html#convert-an-agilent-or-shimadzu-library-with-openchrom),
 an [open library](articles/spectral-libraries.html) such as MACE or MoNA, or
@@ -93,8 +125,9 @@ head(hits$matches)
 [Searching without RIs and comparing alternative hits](articles/library-search.html)
 
 <span id="identify-compounds-with-icicle"></span>
+<span id="id_3-search-87-million-icicle-in-silico-predicted-ei-spectra"></span>
 
-## 3. Search 87 million ICICLE in-silico predicted EI spectra
+## 4. Search 87 million ICICLE in-silico predicted EI spectra
 
 GCMSprime compares each measured spectrum and DB-5 RI with [ICICLE spectra](https://doi.org/10.5281/zenodo.22854374)
 and [RIs predicted by GCMSprime](articles/retention-prediction.html).

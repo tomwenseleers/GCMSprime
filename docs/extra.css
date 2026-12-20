@@ -98,6 +98,7 @@ footer { border-top:1px solid #dce8ec; margin-top:4rem; padding-top:1.7rem; font
 .navbar .dropdown-item { white-space: normal; line-height: 1.4; }
 
 /* Keep the workflow and benchmark results legible in the main column. */
+.template-home main h2[id] { scroll-margin-top:2rem; }
 .template-home .l0-hero { padding:2rem; gap:1.2rem; margin-bottom:1rem; }
 .template-home .l0-hero .l0-eyebrow { text-transform:uppercase; }
 .template-home .l0-hero .l0-lead strong { color:#fff; }
@@ -114,7 +115,7 @@ main details > summary { color:#076f77; font-weight:650; }
 main details[open] > summary { margin-bottom:1rem; }
 @media(max-width:991px) {
   .template-home .l0-hero { padding:1.45rem; }
-  .template-home .l0-hero h1 { font-size:1.85rem; text-wrap:balance; }
+  .template-home .l0-hero h1 { font-size:clamp(1.625rem,8vw,1.85rem); text-wrap:balance; }
   .template-home .l0-stat-grid { grid-template-columns:1fr; gap:.5rem; }
   .template-home .l0-stat-grid a { display:flex; align-items:center; gap:1rem; padding:.7rem 1rem; }
   .template-home .l0-stat-grid strong { flex:0 0 9rem; }
