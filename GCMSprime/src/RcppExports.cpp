@@ -34,6 +34,112 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// icicle_write_cpp
+void icicle_write_cpp(std::string file, std::string index, int part, int start, int total, Rcpp::NumericMatrix y, Rcpp::IntegerMatrix ri, Rcpp::CharacterVector keys, Rcpp::CharacterVector smiles, int ncores);
+RcppExport SEXP _GCMSprime_icicle_write_cpp(SEXP fileSEXP, SEXP indexSEXP, SEXP partSEXP, SEXP startSEXP, SEXP totalSEXP, SEXP ySEXP, SEXP riSEXP, SEXP keysSEXP, SEXP smilesSEXP, SEXP ncoresSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type file(fileSEXP);
+    Rcpp::traits::input_parameter< std::string >::type index(indexSEXP);
+    Rcpp::traits::input_parameter< int >::type part(partSEXP);
+    Rcpp::traits::input_parameter< int >::type start(startSEXP);
+    Rcpp::traits::input_parameter< int >::type total(totalSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type y(ySEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerMatrix >::type ri(riSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type keys(keysSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type smiles(smilesSEXP);
+    Rcpp::traits::input_parameter< int >::type ncores(ncoresSEXP);
+    icicle_write_cpp(file, index, part, start, total, y, ri, keys, smiles, ncores);
+    return R_NilValue;
+END_RCPP
+}
+// icicle_rank_cpp
+Rcpp::NumericMatrix icicle_rank_cpp(Rcpp::NumericMatrix x, Rcpp::NumericVector ri, Rcpp::RawVector raw, Rcpp::IntegerMatrix ids, Rcpp::IntegerVector q, Rcpp::IntegerVector r, Rcpp::NumericVector weights, int ncores, bool diagnostics);
+RcppExport SEXP _GCMSprime_icicle_rank_cpp(SEXP xSEXP, SEXP riSEXP, SEXP rawSEXP, SEXP idsSEXP, SEXP qSEXP, SEXP rSEXP, SEXP weightsSEXP, SEXP ncoresSEXP, SEXP diagnosticsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type x(xSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type ri(riSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RawVector >::type raw(rawSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerMatrix >::type ids(idsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type q(qSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type r(rSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< int >::type ncores(ncoresSEXP);
+    Rcpp::traits::input_parameter< bool >::type diagnostics(diagnosticsSEXP);
+    rcpp_result_gen = Rcpp::wrap(icicle_rank_cpp(x, ri, raw, ids, q, r, weights, ncores, diagnostics));
+    return rcpp_result_gen;
+END_RCPP
+}
+// icicle_loss_cpp
+Rcpp::List icicle_loss_cpp(Rcpp::NumericMatrix x, Rcpp::NumericVector offset, Rcpp::NumericVector target, Rcpp::IntegerVector sizes, Rcpp::NumericVector beta);
+RcppExport SEXP _GCMSprime_icicle_loss_cpp(SEXP xSEXP, SEXP offsetSEXP, SEXP targetSEXP, SEXP sizesSEXP, SEXP betaSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type x(xSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type offset(offsetSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type target(targetSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type sizes(sizesSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type beta(betaSEXP);
+    rcpp_result_gen = Rcpp::wrap(icicle_loss_cpp(x, offset, target, sizes, beta));
+    return rcpp_result_gen;
+END_RCPP
+}
+// icicle_shortlist_cpp
+Rcpp::List icicle_shortlist_cpp(Rcpp::NumericMatrix x, Rcpp::NumericVector ri, std::vector<std::string> files, std::vector<std::string> indexes, std::vector<int> numbers, double tolerance, int screen, Rcpp::IntegerVector high, std::vector<int> keep, int ncores, double penalty, std::vector<double> weights, double inner, double bypass, int missing);
+RcppExport SEXP _GCMSprime_icicle_shortlist_cpp(SEXP xSEXP, SEXP riSEXP, SEXP filesSEXP, SEXP indexesSEXP, SEXP numbersSEXP, SEXP toleranceSEXP, SEXP screenSEXP, SEXP highSEXP, SEXP keepSEXP, SEXP ncoresSEXP, SEXP penaltySEXP, SEXP weightsSEXP, SEXP innerSEXP, SEXP bypassSEXP, SEXP missingSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type x(xSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type ri(riSEXP);
+    Rcpp::traits::input_parameter< std::vector<std::string> >::type files(filesSEXP);
+    Rcpp::traits::input_parameter< std::vector<std::string> >::type indexes(indexesSEXP);
+    Rcpp::traits::input_parameter< std::vector<int> >::type numbers(numbersSEXP);
+    Rcpp::traits::input_parameter< double >::type tolerance(toleranceSEXP);
+    Rcpp::traits::input_parameter< int >::type screen(screenSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type high(highSEXP);
+    Rcpp::traits::input_parameter< std::vector<int> >::type keep(keepSEXP);
+    Rcpp::traits::input_parameter< int >::type ncores(ncoresSEXP);
+    Rcpp::traits::input_parameter< double >::type penalty(penaltySEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< double >::type inner(innerSEXP);
+    Rcpp::traits::input_parameter< double >::type bypass(bypassSEXP);
+    Rcpp::traits::input_parameter< int >::type missing(missingSEXP);
+    rcpp_result_gen = Rcpp::wrap(icicle_shortlist_cpp(x, ri, files, indexes, numbers, tolerance, screen, high, keep, ncores, penalty, weights, inner, bypass, missing));
+    return rcpp_result_gen;
+END_RCPP
+}
+// icicle_check_cpp
+Rcpp::IntegerVector icicle_check_cpp(std::vector<std::string> files, std::vector<std::string> indexes, std::vector<int> numbers);
+RcppExport SEXP _GCMSprime_icicle_check_cpp(SEXP filesSEXP, SEXP indexesSEXP, SEXP numbersSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::vector<std::string> >::type files(filesSEXP);
+    Rcpp::traits::input_parameter< std::vector<std::string> >::type indexes(indexesSEXP);
+    Rcpp::traits::input_parameter< std::vector<int> >::type numbers(numbersSEXP);
+    rcpp_result_gen = Rcpp::wrap(icicle_check_cpp(files, indexes, numbers));
+    return rcpp_result_gen;
+END_RCPP
+}
+// icicle_fetch_cpp
+Rcpp::List icicle_fetch_cpp(Rcpp::IntegerMatrix ids, std::vector<std::string> files, std::vector<int> numbers, int ncores, bool intensities);
+RcppExport SEXP _GCMSprime_icicle_fetch_cpp(SEXP idsSEXP, SEXP filesSEXP, SEXP numbersSEXP, SEXP ncoresSEXP, SEXP intensitiesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::IntegerMatrix >::type ids(idsSEXP);
+    Rcpp::traits::input_parameter< std::vector<std::string> >::type files(filesSEXP);
+    Rcpp::traits::input_parameter< std::vector<int> >::type numbers(numbersSEXP);
+    Rcpp::traits::input_parameter< int >::type ncores(ncoresSEXP);
+    Rcpp::traits::input_parameter< bool >::type intensities(intensitiesSEXP);
+    rcpp_result_gen = Rcpp::wrap(icicle_fetch_cpp(ids, files, numbers, ncores, intensities));
+    return rcpp_result_gen;
+END_RCPP
+}
 // library_search_cpp
 DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass, List indices, NumericVector query_ri, double tolerance, int top, IntegerVector methods, int threads, NumericVector ion_weights, LogicalVector count_known, int reference_mode, IntegerVector groups, int min_shared);
 RcppExport SEXP _GCMSprime_library_search_cpp(SEXP querySEXP, SEXP librarySEXP, SEXP massSEXP, SEXP indicesSEXP, SEXP query_riSEXP, SEXP toleranceSEXP, SEXP topSEXP, SEXP methodsSEXP, SEXP threadsSEXP, SEXP ion_weightsSEXP, SEXP count_knownSEXP, SEXP reference_modeSEXP, SEXP groupsSEXP, SEXP min_sharedSEXP) {
@@ -143,6 +249,12 @@ END_RCPP
 static const R_CallMethodDef CallEntries[] = {
     {"_GCMSprime_icicle_lzf_cpp", (DL_FUNC) &_GCMSprime_icicle_lzf_cpp, 2},
     {"_GCMSprime_icicle_keys_cpp", (DL_FUNC) &_GCMSprime_icicle_keys_cpp, 2},
+    {"_GCMSprime_icicle_write_cpp", (DL_FUNC) &_GCMSprime_icicle_write_cpp, 10},
+    {"_GCMSprime_icicle_rank_cpp", (DL_FUNC) &_GCMSprime_icicle_rank_cpp, 9},
+    {"_GCMSprime_icicle_loss_cpp", (DL_FUNC) &_GCMSprime_icicle_loss_cpp, 5},
+    {"_GCMSprime_icicle_shortlist_cpp", (DL_FUNC) &_GCMSprime_icicle_shortlist_cpp, 15},
+    {"_GCMSprime_icicle_check_cpp", (DL_FUNC) &_GCMSprime_icicle_check_cpp, 3},
+    {"_GCMSprime_icicle_fetch_cpp", (DL_FUNC) &_GCMSprime_icicle_fetch_cpp, 5},
     {"_GCMSprime_library_search_cpp", (DL_FUNC) &_GCMSprime_library_search_cpp, 14},
     {"_GCMSprime_ion_frequency_cpp", (DL_FUNC) &_GCMSprime_ion_frequency_cpp, 3},
     {"_GCMSprime_msp_open_cpp", (DL_FUNC) &_GCMSprime_msp_open_cpp, 1},

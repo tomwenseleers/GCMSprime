@@ -57,6 +57,15 @@ GCMS_write_xlsx <- function(model,time,mass,compounds,path,cdf_file,alkanes_file
       paste(search_settings$method,collapse=", "),search_settings$reference_count,
       if(is.null(calibration)) "explicit query RI" else calibration$timing,
       if(is.null(calibration$width_source)) "not supplied" else calibration$width_source)))
+  if(identical(search_settings$method,"ICICLE")) {
+    metadata$value[metadata$field=="RI tolerance"] <- paste(search_settings$ri_tolerance,"(outer band)")
+    metadata <- rbind(metadata,data.frame(
+      field=c("ICICLE parts","ICICLE preset","ICICLE model","Missing predicted RI",
+              "Local ranking adjustment","First-hit probability model"),
+      value=c(paste(search_settings$parts,collapse=", "),search_settings$preset,
+              search_settings$model,paste("up to",search_settings$missing,"spectral candidates"),
+              search_settings$adapted,search_settings$calibrated)))
+  }
   tables<-list(Compounds=compounds,Run=metadata)
   if(!is.null(matches)) tables$Matches<-matches
   if(inherits(calibration,"RIcalibration")) tables$RI_calibration<-calibration$anchors

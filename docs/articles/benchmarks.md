@@ -1,5 +1,11 @@
 # Benchmarks against other software
 
+This page covers two separate questions. How accurately does each
+program [resolve and quantify overlapping
+peaks](#sixteen-simulated-chromatograms)? How often does GCMSprime
+[identify the correct structure in ICICLE](#icicle-identification) given
+an experimental spectrum and retention index?
+
 ## Automatic rank recovery on full chromatograms
 
 We simulated **16 full chromatograms** of **10,000 scans × 550 ion
@@ -369,7 +375,55 @@ trace](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst
 · [Final GIC
 values](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv).
 
-## Reproduce the benchmark
+## Identification against 87 million ICICLE spectra
+
+We searched **1,000 experimental NIST 23 replicate EI spectra** with
+measured DB-5-family retention indices against the [ICICLE
+predictions](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.md).
+Each query represents a different compound. A correct hit has the same
+14-letter InChIKey connectivity, irrespective of stereochemistry. Counts
+are out of 1,000, including compounds absent from the part searched.
+
+| Library and search | In shortlist | First hit | Top 5 | Top 20 | Seconds for 1,000 |
+|:---|---:|---:|---:|---:|---:|
+| Part 00, 8,726,099 spectra | 975 | 678 | 882 | 957 | 1.62 |
+| All 87,260,988 spectra, fast | 967 | 650 | 853 | 923 | 9.53 |
+| All, fast with local ranking | 967 | **692** | **888** | **946** | 9.47 |
+| All, extended | 978 | 651 | 855 | 922 | 32.81 |
+
+Part 00 already contained 994 of the 1,000 structures. The complete
+library contained all 1,000 and many more competing structures. The
+extended search retained more correct structures for rescoring but gave
+little improvement in first hits. Local ranking improved the order of
+the same 967 shortlisted structures. Of the **359 first hits** assigned
+at least 90% probability with this adjustment, **348 (96.9%)** were
+correct.
+
+**How independent is this test?** The query spectra were excluded from
+ranking and probability fitting. The separate RI predictor had seen 725
+of these structures in training. In the 130-compound RI test and
+scaffold holdouts, fast search placed 54 first and 93 within five. Local
+ranking raised these counts to 65 and 98. On 156 external MACE spectra
+with no direct NIST key or CAS mapping, the same adjustment reduced
+first hits from 41 to 35. Check transfer to your samples before adopting
+a local model. See the [calibration
+results](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.html#check-calibration).
+
+**Timing and filtering.** These are wall times for the R 4.5.0 search on
+a 64 GB Windows laptop with 16 threads and a reusable index. They
+include reading and rescoring the original intensities and returning 20
+candidates per query. Download, index construction, one-off fitting on
+3,688 separate NIST replicate spectra (6.62 seconds after retrieval) and
+scoring against the answer key are excluded. R 4.6.2 returned the same
+ranked structures. Treat differences of a few hundredths of a second as
+timing variation. In a separate check with a fixed ±150 RI window, the
+[simple ion
+filter](https://tomwenseleers.github.io/GCMSprime/reference/searchICICLE.md)
+retained 990 of 991 eligible correct references while eliminating 85.7%
+of the comparisons. [Benchmark code and aggregate
+results](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/icicle-search).
+
+## Reproduce the deconvolution benchmark
 
 The optional alsace run uses alsace 1.30.0, ALS 0.0.7, ptw and
 NMFbenchmarks for the local rank test. The archived alsace version can
@@ -814,7 +868,7 @@ raise that upper limit. The rank of **1,000** recovered across the full
 batch is **125 times** the default upper rank for a single PARADISe
 window. [Johnsen et al.](https://doi.org/10.1016/j.chroma.2017.04.052) ·
 [PARADISe protocol,
-§12.1](https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1)
+\`12.1](https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1)
 
 ### Commercial GC–MS software
 

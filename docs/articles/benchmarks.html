@@ -18,8 +18,8 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Benchmarks against other software">
-<meta name="description" content="Peak-area accuracy, spectral ion support and elution-profile recovery across eight programs on 16 RI-aware simulated GC–MS chromatograms.">
-<meta property="og:description" content="Peak-area accuracy, spectral ion support and elution-profile recovery across eight programs on 16 RI-aware simulated GC–MS chromatograms.">
+<meta name="description" content="Deconvolution on 16 simulated chromatograms and identification of 1,000 experimental spectra against 87 million predicted ICICLE spectra.">
+<meta property="og:description" content="Deconvolution on 16 simulated chromatograms and identification of 1,000 experimental spectra against 87 million predicted ICICLE spectra.">
 <meta property="og:image" content="https://tomwenseleers.github.io/GCMSprime/reference/figures/logo.png">
 <meta property="og:image:alt" content="GCMSprime hex logo showing resolved chromatographic peaks and their mass spectra">
 </head>
@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9024</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9025</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,7 @@
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
+    <li><a class="dropdown-item" href="../articles/icicle-search.html">Search 87 million predicted ICICLE spectra</a></li>
   </ul>
 </li>
 <li class="active nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
@@ -88,6 +89,10 @@
 
     
     
+<p>This page covers two separate questions. How accurately does each
+program <a href="#sixteen-simulated-chromatograms">resolve and quantify
+overlapping peaks</a>? How often does GCMSprime <a href="#icicle-identification">identify the correct structure in
+ICICLE</a> given an experimental spectrum and retention index?</p>
 <div class="section level2">
 <h2 id="sixteen-simulated-chromatograms">Automatic rank recovery on full chromatograms<a class="anchor" aria-label="anchor" href="#sixteen-simulated-chromatograms"></a>
 </h2>
@@ -952,7 +957,96 @@ GIC values</a>.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="reproduce-the-benchmark">Reproduce the benchmark<a class="anchor" aria-label="anchor" href="#reproduce-the-benchmark"></a>
+<h2 id="icicle-identification">Identification against 87 million ICICLE spectra<a class="anchor" aria-label="anchor" href="#icicle-identification"></a>
+</h2>
+<p>We searched <strong>1,000 experimental NIST 23 replicate EI
+spectra</strong> with measured DB-5-family retention indices against the
+<a href="icicle-search.html">ICICLE predictions</a>. Each query
+represents a different compound. A correct hit has the same 14-letter
+InChIKey connectivity, irrespective of stereochemistry. Counts are out
+of 1,000, including compounds absent from the part searched.</p>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Library and search</th>
+<th align="right">In shortlist</th>
+<th align="right">First hit</th>
+<th align="right">Top 5</th>
+<th align="right">Top 20</th>
+<th align="right">Seconds for 1,000</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Part 00, 8,726,099 spectra</td>
+<td align="right">975</td>
+<td align="right">678</td>
+<td align="right">882</td>
+<td align="right">957</td>
+<td align="right">1.62</td>
+</tr>
+<tr class="even">
+<td align="left">All 87,260,988 spectra, fast</td>
+<td align="right">967</td>
+<td align="right">650</td>
+<td align="right">853</td>
+<td align="right">923</td>
+<td align="right">9.53</td>
+</tr>
+<tr class="odd">
+<td align="left">All, fast with local ranking</td>
+<td align="right">967</td>
+<td align="right"><strong>692</strong></td>
+<td align="right"><strong>888</strong></td>
+<td align="right"><strong>946</strong></td>
+<td align="right">9.47</td>
+</tr>
+<tr class="even">
+<td align="left">All, extended</td>
+<td align="right">978</td>
+<td align="right">651</td>
+<td align="right">855</td>
+<td align="right">922</td>
+<td align="right">32.81</td>
+</tr>
+</tbody>
+</table>
+<p>Part 00 already contained 994 of the 1,000 structures. The complete
+library contained all 1,000 and many more competing structures. The
+extended search retained more correct structures for rescoring but gave
+little improvement in first hits. Local ranking improved the order of
+the same 967 shortlisted structures. Of the <strong>359 first
+hits</strong> assigned at least 90% probability with this adjustment,
+<strong>348 (96.9%)</strong> were correct.</p>
+<p><strong>How independent is this test?</strong> The query spectra were
+excluded from ranking and probability fitting. The separate RI predictor
+had seen 725 of these structures in training. In the 130-compound RI
+test and scaffold holdouts, fast search placed 54 first and 93 within
+five. Local ranking raised these counts to 65 and 98. On 156 external
+MACE spectra with no direct NIST key or CAS mapping, the same adjustment
+reduced first hits from 41 to 35. Check transfer to your samples before
+adopting a local model. See the <a href="icicle-search.html#check-calibration">calibration results</a>.</p>
+<p><strong>Timing and filtering.</strong> These are wall times for the R
+4.5.0 search on a 64 GB Windows laptop with 16 threads and a reusable
+index. They include reading and rescoring the original intensities and
+returning 20 candidates per query. Download, index construction, one-off
+fitting on 3,688 separate NIST replicate spectra (6.62 seconds after
+retrieval) and scoring against the answer key are excluded. R 4.6.2
+returned the same ranked structures. Treat differences of a few
+hundredths of a second as timing variation. In a separate check with a
+fixed ±150 RI window, the <a href="../reference/searchICICLE.html">simple ion filter</a> retained 990
+of 991 eligible correct references while eliminating 85.7% of the
+comparisons. <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/icicle-search" class="external-link">Benchmark
+code and aggregate results</a>.</p>
+</div>
+<div class="section level2">
+<h2 id="reproduce-the-benchmark">Reproduce the deconvolution benchmark<a class="anchor" aria-label="anchor" href="#reproduce-the-benchmark"></a>
 </h2>
 <p>The optional alsace run uses alsace 1.30.0, ALS 0.0.7, ptw and
 NMFbenchmarks for the local rank test. The archived alsace version can
@@ -1836,7 +1930,7 @@ raise that upper limit. The rank of <strong>1,000</strong> recovered
 across the full batch is <strong>125 times</strong> the default upper
 rank for a single PARADISe window. <a href="https://doi.org/10.1016/j.chroma.2017.04.052" class="external-link">Johnsen et al.</a> ·
 <a href="https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1" class="external-link">PARADISe
-protocol, §12.1</a></p>
+protocol, `12.1</a></p>
 </div>
 <div class="section level3">
 <h3 id="commercial-gcms-deconvolution-software">Commercial GC–MS software<a class="anchor" aria-label="anchor" href="#commercial-gcms-deconvolution-software"></a>

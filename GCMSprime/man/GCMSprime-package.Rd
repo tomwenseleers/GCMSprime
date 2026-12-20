@@ -6,7 +6,9 @@
 \alias{GCMSprime-package}
 \title{Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R}
 \description{
-Chromatogram deconvolution, compound spectra, integrated areas and reproducible reports, built on sparse log-concave matrix factorization. Spectral library tools preserve chemical metadata and retention-index provenance.
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
+Chromatogram deconvolution, compound spectra, integrated areas and reproducible reports, built on sparse log-concave matrix factorization. Spectral library tools preserve chemical metadata and retention-index provenance. Indexed ICICLE searches combine predicted electron ionization spectra with retention indices and support calibration against independent standards.
 }
 \details{
 \code{\link{gcmsDeco}} resolves overlapping GC-MS signals from a single
@@ -17,7 +19,10 @@ Directory fits align samples and report a common compound list.
 Use \code{\link{calibrateRI}} to estimate retention indices from alkane
 standards and \code{\link{identifyCompounds}} to rank candidates from
 a reference library. A ranked match records spectral and retention-index
-agreement for inspection.
+agreement for inspection. For a large in silico library, use
+\code{\link{setupICICLE}} once and \code{\link{searchICICLE}} to search
+each shared spectrum using its DB-5 retention index. With independent
+standards, \code{\link{calibrateICICLE}} estimates first-hit accuracy.
 
 \code{\link{importlib}} combines spectral libraries, including an offline
 library of predicted methylalkane spectra. Use \code{\link{importRI}} for

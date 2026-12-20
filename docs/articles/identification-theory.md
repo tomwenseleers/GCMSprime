@@ -7,7 +7,9 @@ resembles a reference. GCMSprime first filters candidates by retention
 index and column class, then ranks their spectral agreement. The
 [library-search
 tutorial](https://tomwenseleers.github.io/GCMSprime/articles/library-search.md)
-gives the executable workflow.
+gives the executable workflow. The [indexed ICICLE
+search](#indexed-icicle-scoring) includes the uncertainty in each
+predicted RI in the ranking.
 
 ## Identification algorithm
 
@@ -110,8 +112,10 @@ column classes during import. Slash-delimited uncertainty summaries
 remain available in the raw RI value. For an explicitly justified
 benchmark assignment, `unknown_phase="DB5"` also admits unlabelled RI
 values. These matches carry `ri_assumed=TRUE`, and the Excel and MSP
-reports state the assignment. References with missing RIs remain
-excluded from a constrained search.
+reports state the assignment. In a constrained search of an imported
+library, references with missing RIs are excluded. The [indexed ICICLE
+search](#indexed-icicle-scoring) considers references without RI
+predictions separately.
 
 ## Spectral comparisons and angular distance
 
@@ -242,6 +246,76 @@ annotation](https://doi.org/10.1021/jasms.3c00353), including
 enhancement of frequently observed ions. The inverse-frequency option
 here emphasizes ion rarity, and its benefit is checked directly on EI
 spectra.
+
+## Indexed ICICLE scoring
+
+[The indexed
+search](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.md)
+uses two conditional logistic regressions. The first ranks compact
+spectra, each represented by up to 32 nominal ion masses and six-bit
+intensity codes. The second uses the original intensities over m/z
+33–550. Screening uses the three strongest positive query ions, the five
+strongest positive reference ions and the highest observed ion in each
+spectrum. The [search
+presets](https://tomwenseleers.github.io/GCMSprime/reference/searchICICLE.md)
+specify how these checks depend on RI distance. Both stages work without
+an assumed molecular ion.
+
+For simulated query i, let T_i be its source spectrum, C_i the candidate
+set including T_i, and x\_{ij} the spectral comparisons for candidate j.
+At each stage we fit coefficients b by minimising
+
+\sum_i \left\\\log\sum\_{j\in C_i}\exp(x\_{ij}^{\mathsf T}b)
+-x\_{iT_i}^{\mathsf T}b\right\\ +\tfrac{\lambda}{2}\lVert b\rVert_2^2 .
+
+The final comparisons include weighted and unweighted cosine
+similarities, Hellinger affinity, Jensen–Shannon similarity, overlap of
+detected ions and variation in the ratios of shared ion intensities. We
+generated 12,288 queries by perturbing public ICICLE predictions,
+allowing for relative abundance errors, missing ions, counting noise and
+low-level interference. Of these, 12,179 fell inside the training RI
+window. The [training
+recipe](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/icicle-search)
+gives the exact candidate construction and penalties.
+
+For a predicted RI with 95% interval half-width h and a difference d
+between predicted and observed RI, define s^2 = 5^2 +
+(h/t\_{3,0.975})^2. The ranking score is
+
+\tfrac12 x\_{ij}^{\mathsf T} b +\log\left\[\frac{3000}{s}
+f\_{t_3}(d/s)\right\] -1.5\log(h/60).
+
+Here f\_{t_3} is the standard Student density with three degrees of
+freedom. Its tails allow for occasional large RI errors. The middle term
+compares that density with a uniform reference over 3,000 RI units. The
+last term gives extra weight to precise predictions and can favour
+structures familiar to the RI model. A missing width uses 60 RI units.
+When the predicted RI itself is missing, both RI terms are zero and the
+reference competes for places in a separate shortlist. The score is
+recomputed on the original ions after retrieval. The two stages do not
+accumulate evidence.
+
+The relative weights and scale floor were selected using development
+queries. The resulting score orders candidates. [Calibration on
+independent
+standards](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.html#estimate-first-hit-probabilities-from-standards)
+uses a ridge logistic regression to estimate the chance that the first
+candidate has the correct connectivity. Its predictors include the lead
+over the runner-up. The
+[benchmark](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#icicle-identification)
+reports performance on distinct test structures.
+
+With `rerank=TRUE` the reference score becomes an offset in a local
+conditional logistic regression. For each query with the verified
+connectivity on its shortlist we fit a correction z\_{ij}^{\mathsf T}a.
+The predictors include the spectral comparisons, RI discrepancies at
+different scales and the predicted interval width. The penalty is
+3\lVert a\rVert_2^2 on standardised covariates. If several records have
+the correct connectivity they share the response weight equally. Up to
+five folds grouped by connectivity supply out-of-fold scores for the
+probability model. The final adjustment uses all eligible standards.
+Unretrieved and known absent structures contribute errors to probability
+calibration whenever the search returned a first hit.
 
 ## Accuracy and speed
 

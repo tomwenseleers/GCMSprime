@@ -3,7 +3,7 @@
 #' Add retention indices and ranked library matches to an existing deconvolution,
 #' without refitting its profiles or spectra.
 #' @param x A gcmsDeco object.
-#' @param library A GCMSlibrary.
+#' @param library A GCMSlibrary or an ICICLE index returned by \code{\link{setupICICLE}}.
 #' @param ... Search options passed to librarySearch(), including calibration,
 #'   phase, ri_tolerance, method and n_matches.
 #' @param msp_file Optional new annotated MSP output path.
@@ -42,6 +42,12 @@ identifyCompounds <- function(x,library,...,msp_file=NULL,xlsx_file=NULL) {
   for(field in c('name','cas','library_id','score','delta_RI','method','source','source_file','source_id','source_record','format','origin','ri_origin','ri_phase','ri_assumed')) {
     value<-best[[field]]
     c[[paste0('match_',field)]]<-if(is.null(value)) rep(NA,nrow(c)) else value[at]
+  }
+  # A second annotation must not retain an earlier ranker's confidence.
+  c$match_inchikey14 <- c$match_smiles <- c$match_p_correct <- NULL
+  if (identical(found$settings$method,"ICICLE")) {
+    for (field in intersect(c("inchikey14","smiles","p_correct"),names(best)))
+      c[[paste0("match_",field)]] <- best[[field]][at]
   }
   x$compounds<-c;x$identification<-found
   x$seconds['librarySearch']<-found$seconds

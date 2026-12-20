@@ -9,7 +9,7 @@ identifyCompounds(x, library, ..., msp_file = NULL, xlsx_file = NULL)
 \arguments{
 \item{x}{A gcmsDeco object.}
 
-\item{library}{A GCMSlibrary.}
+\item{library}{A GCMSlibrary or an ICICLE index returned by \code{\link{setupICICLE}}.}
 
 \item{...}{Search options passed to librarySearch(), including calibration,
 phase, ri_tolerance, method and n_matches.}

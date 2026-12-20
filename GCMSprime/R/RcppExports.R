@@ -9,6 +9,30 @@ icicle_keys_cpp <- function(block, rows) {
     .Call(`_GCMSprime_icicle_keys_cpp`, block, rows)
 }
 
+icicle_write_cpp <- function(file, index, part, start, total, y, ri, keys, smiles, ncores) {
+    invisible(.Call(`_GCMSprime_icicle_write_cpp`, file, index, part, start, total, y, ri, keys, smiles, ncores))
+}
+
+icicle_rank_cpp <- function(x, ri, raw, ids, q, r, weights, ncores = 8L, diagnostics = FALSE) {
+    .Call(`_GCMSprime_icicle_rank_cpp`, x, ri, raw, ids, q, r, weights, ncores, diagnostics)
+}
+
+icicle_loss_cpp <- function(x, offset, target, sizes, beta) {
+    .Call(`_GCMSprime_icicle_loss_cpp`, x, offset, target, sizes, beta)
+}
+
+icicle_shortlist_cpp <- function(x, ri, files, indexes, numbers, tolerance, screen, high, keep, ncores, penalty, weights, inner, bypass, missing) {
+    .Call(`_GCMSprime_icicle_shortlist_cpp`, x, ri, files, indexes, numbers, tolerance, screen, high, keep, ncores, penalty, weights, inner, bypass, missing)
+}
+
+icicle_check_cpp <- function(files, indexes, numbers) {
+    .Call(`_GCMSprime_icicle_check_cpp`, files, indexes, numbers)
+}
+
+icicle_fetch_cpp <- function(ids, files, numbers, ncores = 8L, intensities = TRUE) {
+    .Call(`_GCMSprime_icicle_fetch_cpp`, ids, files, numbers, ncores, intensities)
+}
+
 library_search_cpp <- function(query, library, mass, indices, query_ri, tolerance, top, methods, threads, ion_weights, count_known, reference_mode, groups, min_shared) {
     .Call(`_GCMSprime_library_search_cpp`, query, library, mass, indices, query_ri, tolerance, top, methods, threads, ion_weights, count_known, reference_mode, groups, min_shared)
 }

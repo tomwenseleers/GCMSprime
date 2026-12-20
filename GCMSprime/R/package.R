@@ -9,7 +9,10 @@
 #' Use \code{\link{calibrateRI}} to estimate retention indices from alkane
 #' standards and \code{\link{identifyCompounds}} to rank candidates from
 #' a reference library. A ranked match records spectral and retention-index
-#' agreement for inspection.
+#' agreement for inspection. For a large in silico library, use
+#' \code{\link{setupICICLE}} once and \code{\link{searchICICLE}} to search
+#' each shared spectrum using its DB-5 retention index. With independent
+#' standards, \code{\link{calibrateICICLE}} estimates first-hit accuracy.
 #'
 #' \code{\link{importlib}} combines spectral libraries, including an offline
 #' library of predicted methylalkane spectra. Use \code{\link{importRI}} for

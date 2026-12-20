@@ -24,7 +24,10 @@ librarySearch(
   reference_count = c("auto", "query", "library"),
   ion_weights = NULL,
   distinct = FALSE,
-  min_shared = 0L
+  min_shared = 0L,
+  preset = NULL,
+  confidence = NULL,
+  audit = FALSE
 )
 
 # S3 method for class 'GCMSmatches'
@@ -39,10 +42,16 @@ print(x, ...)
 - x:
 
   A gcmsDeco fit, or a compound-by-mass matrix with numeric mass names.
+  An indexed ICICLE search also accepts a named spectrum or a coupled
+  batch.
 
 - library:
 
-  A GCMSlibrary returned by readMSP(), readGCMSID() or openLibrary().
+  A GCMSlibrary returned by readMSP(), readGCMSID() or openLibrary(), or
+  an ICICLEindex from
+  [`setupICICLE`](https://tomwenseleers.github.io/GCMSprime/reference/setupICICLE.md)
+  or
+  [`openICICLE`](https://tomwenseleers.github.io/GCMSprime/reference/setupICICLE.md).
 
 - calibration:
 
@@ -126,6 +135,13 @@ print(x, ...)
   Minimum number of positive-weight ions detected in both spectra.
   Applied before ranking in both search modes.
 
+- preset, confidence, audit:
+
+  Options for an indexed
+  [`searchICICLE`](https://tomwenseleers.github.io/GCMSprime/reference/searchICICLE.md)
+  call. The default preset is fast. Ordinary libraries use the scoring
+  and RI arguments below.
+
 - row.names, optional:
 
   Additional data-frame arguments.
@@ -145,6 +161,12 @@ half-width in RI units). The latter does not automatically change
 `ri_tolerance`.
 
 ## Details
+
+For an `ICICLEindex`, this function calls
+[`searchICICLE`](https://tomwenseleers.github.io/GCMSprime/reference/searchICICLE.md).
+Use its presets for retrieval and scoring. The indexed search returns a
+ranking score on its own scale and uses predicted RI uncertainty. The
+remaining details concern ordinary `GCMSlibrary` objects.
 
 RI filtering precedes spectral scoring. Only the chosen phase class is
 accepted within ri_tolerance; missing query RI produces no constrained
@@ -231,28 +253,28 @@ as.data.frame(hit)
 #> 5           200            1000           query                     1     1005
 #> 6           200            1000           query                     1     1005
 #> 7           200            1000           query                     1     1005
-#>   delta_RI rank       name  cas inchikey inchikey14              source
-#> 1       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
-#> 2       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
-#> 3       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
-#> 4       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
-#> 5       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
-#> 6       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
-#> 7       -5    1 compound A <NA>     <NA>       <NA> fileac14d8a71c9.msp
-#>           source_file source_id source_record format  origin license ri_phase
-#> 1 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 2 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 3 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 4 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 5 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 6 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
-#> 7 fileac14d8a71c9.msp      <NA>             1    msp unknown    <NA>      DB5
-#>   ri_assumed ri_origin           ri_source query_total compound score
-#> 1      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
-#> 2      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
-#> 3      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
-#> 4      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
-#> 5      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
-#> 6      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
-#> 7      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000
+#>   delta_RI rank       name  cas inchikey inchikey14               source
+#> 1       -5    1 compound A <NA>     <NA>       <NA> file84dc32513946.msp
+#> 2       -5    1 compound A <NA>     <NA>       <NA> file84dc32513946.msp
+#> 3       -5    1 compound A <NA>     <NA>       <NA> file84dc32513946.msp
+#> 4       -5    1 compound A <NA>     <NA>       <NA> file84dc32513946.msp
+#> 5       -5    1 compound A <NA>     <NA>       <NA> file84dc32513946.msp
+#> 6       -5    1 compound A <NA>     <NA>       <NA> file84dc32513946.msp
+#> 7       -5    1 compound A <NA>     <NA>       <NA> file84dc32513946.msp
+#>            source_file source_id source_record format  origin license ri_phase
+#> 1 file84dc32513946.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 2 file84dc32513946.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 3 file84dc32513946.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 4 file84dc32513946.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 5 file84dc32513946.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 6 file84dc32513946.msp      <NA>             1    msp unknown    <NA>      DB5
+#> 7 file84dc32513946.msp      <NA>             1    msp unknown    <NA>      DB5
+#>   ri_assumed ri_origin            ri_source query_total compound score
+#> 1      FALSE   unknown file84dc32513946.msp        1000        1  1000
+#> 2      FALSE   unknown file84dc32513946.msp        1000        1  1000
+#> 3      FALSE   unknown file84dc32513946.msp        1000        1  1000
+#> 4      FALSE   unknown file84dc32513946.msp        1000        1  1000
+#> 5      FALSE   unknown file84dc32513946.msp        1000        1  1000
+#> 6      FALSE   unknown file84dc32513946.msp        1000        1  1000
+#> 7      FALSE   unknown file84dc32513946.msp        1000        1  1000
 ```

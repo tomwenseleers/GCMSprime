@@ -72,6 +72,18 @@
 - [`asPredictedRI()`](https://tomwenseleers.github.io/GCMSprime/reference/asPredictedRI.md)
   : Save predicted indices in a separate SQLite retention-index database
 
+## Search ICICLE predictions and calibrate first-hit probabilities
+
+- [`setupICICLE()`](https://tomwenseleers.github.io/GCMSprime/reference/setupICICLE.md)
+  [`openICICLE()`](https://tomwenseleers.github.io/GCMSprime/reference/setupICICLE.md)
+  [`exampleICICLE()`](https://tomwenseleers.github.io/GCMSprime/reference/setupICICLE.md)
+  [`print(`*`<ICICLEindex>`*`)`](https://tomwenseleers.github.io/GCMSprime/reference/setupICICLE.md)
+  : Set up or reopen an indexed ICICLE spectral library
+- [`searchICICLE()`](https://tomwenseleers.github.io/GCMSprime/reference/searchICICLE.md)
+  : Search predicted EI spectra with measured retention indices
+- [`calibrateICICLE()`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateICICLE.md)
+  : Calibrate the probability that the first ICICLE hit is correct
+
 ## Calibrate retention indices and identify compounds
 
 - [`calibrateRI()`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateRI.md)

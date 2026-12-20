@@ -47,6 +47,8 @@ navbar:
           href: articles/retention-prediction.html
         - text: Retention indices and library search
           href: articles/library-search.html
+        - text: Search 87 million predicted ICICLE spectra
+          href: articles/icicle-search.html
     benchmarks:
       text: Benchmarks
       href: articles/benchmarks.html
@@ -72,7 +74,7 @@ authors:
 
 articles:
   - title: Tutorials
-    contents: [articles/get-started, articles/gcms-deconvolution, articles/multisample, articles/spectral-libraries, articles/retention-prediction, articles/library-search]
+    contents: [articles/get-started, articles/gcms-deconvolution, articles/multisample, articles/spectral-libraries, articles/retention-prediction, articles/library-search, articles/icicle-search]
   - title: Benchmarks
     contents: [articles/benchmarks]
   - title: Algorithm and theory
@@ -89,6 +91,8 @@ reference:
     contents: [importlib, importRI, annotateLibraryRI, readMSP, readMACE, readGCMSID, libraryMetadata, spectra, retentionIndices]
   - title: Predict retention indices from chemical structures
     contents: [setupRI, predictRI, asPredictedRI]
+  - title: Search ICICLE predictions and calibrate first-hit probabilities
+    contents: [setupICICLE, searchICICLE, calibrateICICLE]
   - title: Calibrate retention indices and identify compounds
     contents: [calibrateRI, annotateRI, librarySearch, librarySearchEvidence, libraryIonWeights, identifyCompounds]
   - title: Shared tools and package overview

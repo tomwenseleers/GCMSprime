@@ -15,7 +15,7 @@ icicle_local_part <- function(file) {
 
 # Each column in R is one spectrum in the original HDF5 file. Read only
 # selected columns. Zero is reserved for a missing value in the integer file.
-icicle_ri_reader <- function(f,part,n) {
+icicle_ri_reader <- function(f,part,n,db5=FALSE) {
   k <- as.integer(sub("part","",part))
   a <- hdf5r::h5attributes(f)
   phases <- c("DB1","DB5","DBWAX")
@@ -34,8 +34,9 @@ icicle_ri_reader <- function(f,part,n) {
   function(rows,key) {
     if (!identical(as.character(keys[rows]),key))
       stop("ICICLE RI connectivity key mismatch in ",part,".")
-    x <- ri[,rows,drop=FALSE]
+    x <- if (db5) ri[3:4,rows,drop=FALSE] else ri[,rows,drop=FALSE]
     if (anyNA(x) || any(x < 0)) stop("Invalid ICICLE RI or interval width.")
+    if (db5) return(x)
     x[x==0L] <- NA_integer_
     x <- x/100000
     j <- which(!is.na(x[c(1,3,5),,drop=FALSE]),arr.ind=TRUE)
@@ -96,6 +97,22 @@ icicle_key_reader <- function(ds) {
   }
 }
 
+# Official files declare min_mz=0. Custom arrays without a binning attribute
+# used one-based masses in the original importer.
+icicle_first_mass <- function(h) {
+  if (!"spectrum_binning" %in% hdf5r::h5attr_names(h)) return(1L)
+  x <- as.character(hdf5r::h5attr(h,"spectrum_binning"))
+  value <- function(k) {
+    found <- regmatches(x,regexec(paste0("\\b",k,"\\s*=\\s*([-0-9.]+)"),x,perl=TRUE))
+    if (length(found)!=1L || length(found[[1L]])!=2L) return(NA_real_)
+    as.numeric(found[[1L]][2L])
+  }
+  start <- value("min_mz")
+  if (!start %in% 0:1 || !isTRUE(value("bin_width")==1))
+    stop("Expected ICICLE bins of width 1 starting at m/z 0 or 1.")
+  as.integer(start)
+}
+
 # Read the published h5py layout with hdf5r's reversed dimension order.
 icicle_stream <- function(input, append_columns, batch_size) {
   if (!requireNamespace("hdf5r",quietly=TRUE))
@@ -111,6 +128,7 @@ icicle_stream <- function(input, append_columns, batch_size) {
       !all(vapply(ds[1:4],function(x) length(x$dims)==1L && x$dims==dims[2],TRUE)))
     stop("Expected ICICLE spectra with 750 bins and matching metadata lengths.")
   if (length(input$rows) && max(input$rows)>dims[2]) stop("icicle_rows outside this part.")
+  first_mass <- icicle_first_mass(h)
   read_keys <- icicle_key_reader(ds$inchikey14)
   read_ri <- NULL
   if (!is.na(input$ri_file)) {
@@ -124,6 +142,9 @@ icicle_stream <- function(input, append_columns, batch_size) {
     rows <- ids[start:min(n,start+batch_size-1)]
     y <- ds$intensities[,rows,drop=FALSE]
     if (any(!is.finite(y) | y<0)) stop("Invalid ICICLE intensities.")
+    # m/z 0 is not a physical ion. After dropping it the R row number
+    # is the nominal m/z, including the last bin (749).
+    if (first_mass==0L) y <- y[-1L,,drop=FALSE]
     key <- read_keys(rows)
     smi <- as.character(ds$smiles[rows])
     mw <- as.numeric(ds$mw[rows])

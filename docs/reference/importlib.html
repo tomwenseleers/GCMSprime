@@ -11,7 +11,7 @@ Each spectrum receives a global ID while retaining its source and original recor
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9024</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9025</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@ Each spectrum receives a global ID while retaining its source and original recor
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
+    <li><a class="dropdown-item" href="../articles/icicle-search.html">Search 87 million predicted ICICLE spectra</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
 <li class="nav-item dropdown">
@@ -207,7 +208,9 @@ for each selected ICICLE part (default TRUE). This adds about 265 to
   decodes the connectivity keys directly from the stored HDF5 chunks.
   MACE and ICICLE files are checked against repository MD5 values. Other
   files are checked against local checksums recorded on first use.
-  The 750 bins correspond to nominal masses 1 to 750. The 14-character
+  Published ICICLE files declare 750 bins starting at m/z 0. GCMSprime
+  imports positive masses 1 to 749. Custom files without the
+  <code>spectrum_binning</code> attribute retain masses 1 to 750. The 14-character
   connectivity key is stored in inchikey14, never as a full InChIKey.
   GCMSprime pairs each original part with its
   <a href="https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1" class="external-link">precomputed indices</a>
@@ -247,10 +250,10 @@ Retrieval workflow: <a href="https://github.com/coleygroup/icicle" class="extern
 <span class="r-in"><span><span class="fu"><a href="libraryMetadata.html">libraryMetadata</a></span><span class="op">(</span><span class="va">lib</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   id    name formula  cas inchi inchikey smiles license    source source_id</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  1 example    &lt;NA&gt; &lt;NA&gt;  &lt;NA&gt;     &lt;NA&gt;   &lt;NA&gt;    &lt;NA&gt; Standards      &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         origin source_line npeaks pseudocount         source_file source_record</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 experimental           1      2          NA fileac146193449.msp             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   format inchikey14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    msp       &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         origin source_line npeaks pseudocount          source_file</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 experimental           1      2          NA file84dc19f21fbb.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   source_record format inchikey14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1             1    msp       &lt;NA&gt;</span>
 <span class="r-in"><span><span class="va">branched</span> <span class="op">&lt;-</span> <span class="fu">importlib</span><span class="op">(</span><span class="st">"methylalkanes"</span>, max_spectra <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">branched</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   id value phase_class column convention       origin</span>

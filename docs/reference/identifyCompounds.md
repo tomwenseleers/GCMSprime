@@ -17,7 +17,8 @@ identifyCompounds(x, library, ..., msp_file = NULL, xlsx_file = NULL)
 
 - library:
 
-  A GCMSlibrary.
+  A GCMSlibrary or an ICICLE index returned by
+  [`setupICICLE`](https://tomwenseleers.github.io/GCMSprime/reference/setupICICLE.md).
 
 - ...:
 

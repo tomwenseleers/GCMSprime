@@ -4,8 +4,8 @@
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">GC/MS DECONVOLUTION · QUANTIFICATION · IDENTIFICATION</p>
 <h1>Accurate integration.<br><span>Cleaner spectra.</span></h1>
-<p class="l0-lead">Fast and scalable GC/MS deconvolution and quantification for single samples or large multisample experiments to separate overlapping peaks, with inbuilt spectral library search.</p>
-<div class="l0-actions"><a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/library-search.html">Search spectral libraries</a></div>
+<p class="l0-lead">Resolve overlapping GC/MS peaks, quantify compounds across samples and search your own libraries or 87 million predicted EI spectra.</p>
+<div class="l0-actions"><a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/icicle-search.html">Search ICICLE</a></div>
 <p class="l0-hero-note">R · Full mass spectra · CDF input · MSP &amp; Excel output</p>
 </div>
 <img class="l0-hero-logo" src="logo-dark.svg" alt="GCMSprime hex logo showing resolved chromatographic peaks and their mass spectra" width="240" height="280">
@@ -14,7 +14,7 @@
 <div class="l0-stat-grid">
 <a href="articles/get-started.html"><strong>Deconvolve</strong><span>Resolve overlapping compounds and recover their spectra</span></a>
 <a href="reference/gcmsDeco.html"><strong>Quantify</strong><span>Integrated areas, fitted profiles and complete reports</span></a>
-<a href="articles/library-search.html"><strong>Identify</strong><span>Fast spectral matching with column-specific retention indices</span></a>
+<a href="articles/icicle-search.html"><strong>Identify</strong><span>Search ICICLE with measured retention indices</span></a>
 </div>
 
 A GC–MS run records mixtures of ions whenever compounds overlap in time.
@@ -30,6 +30,14 @@ agreement and the reference source recorded alongside each score.
 
 See the [16-sample benchmark](#benchmarks-against-other-software) for peak-area
 and spectral recovery across eight programs.
+
+**Search 87 million predicted EI spectra in R.** With a measured DB-5
+retention index, GCMSprime can rank candidate structures from the complete
+ICICLE collection. Searching 1,000 experimental spectra took **9.53 seconds**
+on a 16-thread Windows laptop with the index already cached. The correct
+connectivity was among the first five hits for **853 of 1,000 compounds**,
+rising to **888** after fitting a local ranking adjustment on separate standards.
+[Try the offline example](articles/icicle-search.html) · [Identification benchmark](articles/benchmarks.html#icicle-identification)
 
 ## Installation
 
@@ -52,11 +60,16 @@ library(GCMSprime)
 
 In later sessions, just run `library(GCMSprime)`.
 
-If you already have the dependencies, you can also download GCMSprime 0.1.0.9024 for manual installation. Choose the ZIP that matches your R version.
+If you already have the dependencies, you can also download GCMSprime 0.1.0.9025 for manual installation. Choose the ZIP that matches your R version.
 
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9024.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9024.zip)
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9025.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9025.zip)
 
 ### Building from source
+
+GCMSprime links to SQLite. On Debian or Ubuntu install `libsqlite3-dev`.
+On macOS the command line developer tools supply SQLite. On Windows the
+precompiled ZIP above includes the search code and needs no separate
+SQLite installation.
 
 Use this option on macOS or Linux with the R build tools installed, or to compile the development version on Windows. Windows source builds require [Rtools](https://cran.r-project.org/bin/windows/Rtools/) (Rtools45 for R 4.5 and 4.6).
 
@@ -70,6 +83,45 @@ remotes::install_github(c(
 ```
 
 The R package includes the conditional Poisson and quasi-Poisson solver. It fits the original ion counts with compiled C++ kernels and uses OpenMP when available. Solver selection is automatic for the requested noise model and memory settings.
+
+## Identify compounds with ICICLE
+
+Try the search with the 256 predictions included in the package. This
+example uses six rounded ion intensities from 1,2-dichloroethane.
+
+```r
+library(GCMSprime)
+s <- c("49"=34, "62"=100, "63"=24, "64"=32, "98"=38, "100"=24)
+hits <- searchICICLE(s, ri=637, index=exampleICICLE())
+hits$matches[, c("rank", "inchikey14", "smiles", "cosine", "delta_RI")]
+```
+
+For your own data, set up part 00 once (8.7 million predictions, about
+24 GB including downloads). Use `setupICICLE(parts=0:9)` for all
+87,260,988 predictions (about 230 GB).
+
+```r
+install.packages("hdf5r")
+db <- setupICICLE()
+```
+
+In later sessions, reopen the index with `openICICLE()`. For a [batch
+fitted with an alkane standard](articles/get-started.html#fit-a-batch-of-chromatograms)
+on a DB-5-type column, search the fitted object `fit` directly.
+
+```r
+db <- openICICLE()
+fit <- annotateRI(fit, phase="DB5")
+hits <- searchICICLE(fit, index=db)
+head(subset(hits$matches, rank==1,
+            select=c(compound, inchikey14, smiles, cosine, delta_RI)))
+```
+
+The same call searches a single chromatogram or a whole batch. A joint
+fit supplies one spectrum per shared component. Independent standards
+can calibrate the probability that the first hit is correct and optionally
+adjust the ranking with `calibrateICICLE(..., rerank=TRUE)`.
+[ICICLE tutorial and calibration](articles/icicle-search.html) · [Performance on measured spectra](articles/benchmarks.html#icicle-identification)
 
 ## Automatic deconvolution for single samples
 
@@ -242,7 +294,7 @@ Among the published tests of conventional NMF on noisy simulated data that we re
 
 Classical chromatographic MCR-ALS, PARAFAC and PARAFAC2 workflows usually fit candidate ranks chosen by the analyst and use diagnostics to assess them. In GC–MS it is common to fit short retention windows with roughly one to ten components each. [Bro & Kiers](https://doi.org/10.1002/cem.801) · [Johnsen et al.](https://doi.org/10.1016/j.chroma.2017.04.052) · [van Stokkum et al.](https://doi.org/10.1016/j.chemolab.2008.10.004)
 
-PARADISe’s default upper rank is eight per retention window and can be increased. Our recovered rank of 1,000 across the full batch is 125 times that local default. [PARADISe protocol, §12.1](https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1)
+PARADISe’s default upper rank is eight per retention window and can be increased. Our recovered rank of 1,000 across the full batch is 125 times that local default. [PARADISe protocol, `12.1](https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1)
 
 | Matrix or tensor method | How rank enters the fit | Limitation for these chromatograms |
 |:--|:--|:--|
@@ -302,6 +354,10 @@ searchable even when other sources contain the same compound.
 
 For GCMS-ID the default is all five collections. Use `gcmsid_sets`
 to restrict the download.
+
+For routine DB-5 searches, [set up the reusable ICICLE index](articles/icicle-search.html).
+Use the general importer below to inspect spectra, choose a subset of rows
+or work with DB-1 or wax columns.
 
 ### Import ICICLE spectra with predicted retention indices
 
@@ -421,7 +477,7 @@ appreciate a citation to the package:
 
 Wenseleers T, Vanderaa C (2026).
 *GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R*.
-R package version 0.1.0.9024,
+R package version 0.1.0.9025,
 <https://tomwenseleers.github.io/GCMSprime/>.
 
 The [Authors and Citation page](authors.html#citation) also provides the

@@ -9,7 +9,7 @@ column-specific retention-index filtering. Fitted ion totals are preserved."><me
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9024</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9025</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,6 +25,7 @@ column-specific retention-index filtering. Fitted ion totals are preserved."><me
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
+    <li><a class="dropdown-item" href="../articles/icicle-search.html">Search 87 million predicted ICICLE spectra</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
 <li class="nav-item dropdown">
@@ -73,7 +74,10 @@ column-specific retention-index filtering. Fitted ion totals are preserved.</p>
 <span>  reference_count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"query"</span>, <span class="st">"library"</span><span class="op">)</span>,</span>
 <span>  ion_weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  distinct <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  min_shared <span class="op">=</span> <span class="fl">0L</span></span>
+<span>  min_shared <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  preset <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  confidence <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  audit <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'GCMSmatches'</span></span>
@@ -88,11 +92,13 @@ column-specific retention-index filtering. Fitted ion totals are preserved.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A gcmsDeco fit, or a compound-by-mass matrix with numeric mass names.</p></dd>
+<dd><p>A gcmsDeco fit, or a compound-by-mass matrix with numeric mass names.
+An indexed ICICLE search also accepts a named spectrum or a coupled batch.</p></dd>
 
 
 <dt id="arg-library">library<a class="anchor" aria-label="anchor" href="#arg-library"></a></dt>
-<dd><p>A GCMSlibrary returned by readMSP(), readGCMSID() or openLibrary().</p></dd>
+<dd><p>A GCMSlibrary returned by readMSP(), readGCMSID() or openLibrary(),
+or an ICICLEindex from <code><a href="setupICICLE.html">setupICICLE</a></code> or <code><a href="setupICICLE.html">openICICLE</a></code>.</p></dd>
 
 
 <dt id="arg-calibration">calibration<a class="anchor" aria-label="anchor" href="#arg-calibration"></a></dt>
@@ -171,6 +177,12 @@ with normalised case and whitespace. Unnamed records remain separate.</p></dd>
 Applied before ranking in both search modes.</p></dd>
 
 
+<dt id="arg-preset-confidence-audit">preset, confidence, audit<a class="anchor" aria-label="anchor" href="#arg-preset-confidence-audit"></a></dt>
+<dd><p>Options for an indexed <code><a href="searchICICLE.html">searchICICLE</a></code> call.
+The default preset is fast. Ordinary libraries use the scoring and RI
+arguments below.</p></dd>
+
+
 <dt id="arg-row-names-optional">row.names, optional<a class="anchor" aria-label="anchor" href="#arg-row-names-optional"></a></dt>
 <dd><p>Additional data-frame arguments.</p></dd>
 
@@ -190,7 +202,12 @@ Applied before ranking in both search modes.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>RI filtering precedes spectral scoring. Only the chosen phase class
+    <p>For an <code>ICICLEindex</code>, this function calls
+  <code><a href="searchICICLE.html">searchICICLE</a></code>. Use its presets for retrieval and scoring.
+  The indexed search returns a ranking score on its own scale and uses
+  predicted RI uncertainty. The remaining details concern ordinary
+  <code>GCMSlibrary</code> objects.</p>
+<p>RI filtering precedes spectral scoring. Only the chosen phase class
   is accepted within ri_tolerance; missing query RI produces no constrained
   matches. Multiple library RI measurements are compared using the closest.
   A compound with fewer eligible references returns fewer than n_matches.
@@ -263,30 +280,30 @@ Applied before ranking in both search modes.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5           200            1000           query                     1     1005</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6           200            1000           query                     1     1005</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7           200            1000           query                     1     1005</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   delta_RI rank       name  cas inchikey inchikey14              source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileac14d8a71c9.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileac14d8a71c9.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileac14d8a71c9.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileac14d8a71c9.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileac14d8a71c9.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileac14d8a71c9.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; fileac14d8a71c9.msp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           source_file source_id source_record format  origin license ri_phase</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 fileac14d8a71c9.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 fileac14d8a71c9.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 fileac14d8a71c9.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 fileac14d8a71c9.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 fileac14d8a71c9.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 fileac14d8a71c9.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 fileac14d8a71c9.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ri_assumed ri_origin           ri_source query_total compound score</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7      FALSE   unknown fileac14d8a71c9.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   delta_RI rank       name  cas inchikey inchikey14               source</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; file84dc32513946.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; file84dc32513946.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; file84dc32513946.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; file84dc32513946.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; file84dc32513946.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; file84dc32513946.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7       -5    1 compound A &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; file84dc32513946.msp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            source_file source_id source_record format  origin license ri_phase</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 file84dc32513946.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 file84dc32513946.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 file84dc32513946.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 file84dc32513946.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 file84dc32513946.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 file84dc32513946.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 file84dc32513946.msp      &lt;NA&gt;             1    msp unknown    &lt;NA&gt;      DB5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ri_assumed ri_origin            ri_source query_total compound score</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      FALSE   unknown file84dc32513946.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      FALSE   unknown file84dc32513946.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      FALSE   unknown file84dc32513946.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      FALSE   unknown file84dc32513946.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      FALSE   unknown file84dc32513946.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      FALSE   unknown file84dc32513946.msp        1000        1  1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7      FALSE   unknown file84dc32513946.msp        1000        1  1000</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

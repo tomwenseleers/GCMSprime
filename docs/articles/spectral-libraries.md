@@ -227,6 +227,13 @@ storage for downloads otherwise uses a temporary file.
 
 ## Select ICICLE predictions for download or local import
 
+For **indexed DB-5 searches**, use `db <- setupICICLE()` once and
+`db <- openICICLE()` in later sessions. Search with
+`searchICICLE(fit, index=db)`. See the [offline example and full-library
+tutorial](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.md).
+The importer below gives access to individual spectra and all three RI
+column classes.
+
 The [ICICLE PubChem release](https://doi.org/10.5281/zenodo.22854374)
 contains 87,260,988 predicted EI spectra in ten HDF5 files. For each
 part you choose,
@@ -311,12 +318,16 @@ Use `ri_tolerance = Inf` for a spectral search that includes them. In
 The separate `ri_prediction_status` describes the prediction for the
 reference structure.
 
-The 750 intensities correspond to nominal m/z 1 through 750, following
-the [authors’ model
-documentation](https://huggingface.co/CRG-MIT/ICICLE). SMILES serves as
-the display name. The original `inchikey14` is available alongside
-SMILES. ICICLE provides no full InChIKey. To inspect nominal molecular
-weight and fragment count use
+The [published HDF5 files](https://doi.org/10.5281/zenodo.22854374)
+declare 750 bins starting at m/z 0 in the `spectrum_binning` attribute.
+GCMSprime skips the zero bin and reads m/z 1 through 749. If you
+imported these files with GCMSprime 0.1.0.9024 or earlier, rebuild the
+library from the cached HDF5 files to correct a one-unit shift in the
+ion masses. The predicted retention indices are unaffected. For custom
+files without this attribute, the assumed range is m/z 1 through 750.
+SMILES serves as the display name. The original `inchikey14` is
+available alongside SMILES. ICICLE provides no full InChIKey. To inspect
+nominal molecular weight and fragment count use
 `libraryMetadata(preview, which = 1, raw = TRUE)`.
 
 ## Prepare vendor exports

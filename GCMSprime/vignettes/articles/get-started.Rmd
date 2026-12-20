@@ -31,11 +31,16 @@ library(GCMSprime)
 
 In later sessions, just run `library(GCMSprime)`.
 
-If you already have the dependencies, you can also download GCMSprime 0.1.0.9024 for manual installation. Choose the ZIP that matches your R version.
+If you already have the dependencies, you can also download GCMSprime 0.1.0.9025 for manual installation. Choose the ZIP that matches your R version.
 
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9024.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9024.zip)
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9025.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9025.zip)
 
 ### Building from source
+
+GCMSprime links to SQLite. On Debian or Ubuntu install `libsqlite3-dev`.
+On macOS the command line developer tools supply SQLite. On Windows the
+precompiled ZIP above includes the search code and needs no separate
+SQLite installation.
 
 Use this option on macOS or Linux with the R build tools installed, or to compile the development version on Windows. Windows source builds require [Rtools](https://cran.r-project.org/bin/windows/Rtools/) (Rtools45 for R 4.5 and 4.6).
 
@@ -47,6 +52,22 @@ remotes::install_github(c(
   "tomwenseleers/GCMSprime/GCMSprime"
 ))
 ```
+
+## Try a library search immediately
+
+GCMSprime includes a small example library. You can try it before preparing
+a chromatogram or downloading any data.
+
+```r
+s <- c("49"=34, "62"=100, "63"=24, "64"=32, "98"=38, "100"=24)
+demo <- searchICICLE(s, ri=637, index=exampleICICLE())
+demo$matches[, c("rank", "smiles", "cosine", "delta_RI")]
+```
+
+The six rounded intensities come from the example prediction for
+1,2-dichloroethane. To use the [large ICICLE index](icicle-search.html)
+for DB-5 data, you can skip the MSP import below and go straight to
+[fitting a batch](#fit-a-batch-of-chromatograms).
 
 ## Prepare a reference library
 
@@ -136,3 +157,22 @@ Save the ranked candidates alongside the area table. The `compound` column ident
 ```r
 write.csv(hits$matches, "results/library_matches.csv", row.names = FALSE)
 ```
+
+### Search predicted ICICLE spectra for the same batch
+
+For a DB-5-type column you can search millions of predicted spectra without
+a commercial library. The following setup downloads and indexes the first
+8.7 million spectra. Allow about 24 GB, or about 230 GB if you request all
+ten parts with `parts=0:9`. In a later R session use `db <- openICICLE()`.
+
+```r
+install.packages("hdf5r")
+db <- setupICICLE()                 # once
+fit <- annotateRI(fit, phase="DB5") # once per fit, if needed
+hits <- searchICICLE(fit, index=db)
+write.csv(hits$matches, "results/icicle_candidates.csv", row.names=FALSE)
+```
+
+GCMSprime searches each shared spectrum once. The [ICICLE tutorial](icicle-search.html)
+shows how to inspect alternative structures and calibrate first-hit probabilities.
+See also the [identification benchmark](benchmarks.html#icicle-identification).

@@ -23,7 +23,10 @@ librarySearch(
   reference_count = c("auto", "query", "library"),
   ion_weights = NULL,
   distinct = FALSE,
-  min_shared = 0L
+  min_shared = 0L,
+  preset = NULL,
+  confidence = NULL,
+  audit = FALSE
 )
 
 \method{as.data.frame}{GCMSmatches}(x, row.names = NULL, optional = FALSE, ...)
@@ -31,9 +34,11 @@ librarySearch(
 \method{print}{GCMSmatches}(x, ...)
 }
 \arguments{
-\item{x}{A gcmsDeco fit, or a compound-by-mass matrix with numeric mass names.}
+\item{x}{A gcmsDeco fit, or a compound-by-mass matrix with numeric mass names.
+An indexed ICICLE search also accepts a named spectrum or a coupled batch.}
 
-\item{library}{A GCMSlibrary returned by readMSP(), readGCMSID() or openLibrary().}
+\item{library}{A GCMSlibrary returned by readMSP(), readGCMSID() or openLibrary(),
+or an ICICLEindex from \code{\link{setupICICLE}} or \code{\link{openICICLE}}.}
 
 \item{calibration}{RIcalibration from calibrateRI(). For gcmsDeco fits, the
 stored alkane standard and calibrated PSF widths are used automatically
@@ -81,6 +86,10 @@ with normalised case and whitespace. Unnamed records remain separate.}
 \item{min_shared}{Minimum number of positive-weight ions detected in both spectra.
 Applied before ranking in both search modes.}
 
+\item{preset, confidence, audit}{Options for an indexed \code{\link{searchICICLE}} call.
+The default preset is fast. Ordinary libraries use the scoring and RI
+arguments below.}
+
 \item{row.names, optional}{Additional data-frame arguments.}
 
 \item{...}{Additional method arguments.}
@@ -98,7 +107,13 @@ Search acquired nominal-mass bins with fast native spectral comparisons and
 column-specific retention-index filtering. Fitted ion totals are preserved.
 }
 \details{
-RI filtering precedes spectral scoring. Only the chosen phase class
+For an \code{ICICLEindex}, this function calls
+  \code{\link{searchICICLE}}. Use its presets for retrieval and scoring.
+  The indexed search returns a ranking score on its own scale and uses
+  predicted RI uncertainty. The remaining details concern ordinary
+  \code{GCMSlibrary} objects.
+
+  RI filtering precedes spectral scoring. Only the chosen phase class
   is accepted within ri_tolerance; missing query RI produces no constrained
   matches. Multiple library RI measurements are compared using the closest.
   A compound with fewer eligible references returns fewer than n_matches.

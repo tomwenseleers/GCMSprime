@@ -15,9 +15,10 @@ librarySearchEvidence(
 )
 }
 \arguments{
-\item{x}{A gcmsDeco fit, or a compound-by-mass matrix with numeric mass names.}
+\item{x}{A gcmsDeco fit or compound-by-mass matrix with numeric mass names.}
 
-\item{library}{A GCMSlibrary returned by readMSP(), readGCMSID() or openLibrary().}
+\item{library}{A GCMSlibrary from readMSP(), importlib() or openLibrary().
+For an indexed library use \code{\link{searchICICLE}} directly.}
 
 \item{calibration}{RIcalibration from calibrateRI(). For gcmsDeco fits, the
 stored alkane standard and calibrated PSF widths are used automatically

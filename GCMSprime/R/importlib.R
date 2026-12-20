@@ -73,7 +73,9 @@
 #'   decodes the connectivity keys directly from the stored HDF5 chunks.
 #'   MACE and ICICLE files are checked against repository MD5 values. Other
 #'   files are checked against local checksums recorded on first use.
-#'   The 750 bins correspond to nominal masses 1 to 750. The 14-character
+#'   Published ICICLE files declare 750 bins starting at m/z 0. GCMSprime
+#'   imports positive masses 1 to 749. Custom files without the
+#'   \code{spectrum_binning} attribute retain masses 1 to 750. The 14-character
 #'   connectivity key is stored in inchikey14, never as a full InChIKey.
 #'   GCMSprime pairs each original part with its
 #'   \href{https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1}{precomputed indices}

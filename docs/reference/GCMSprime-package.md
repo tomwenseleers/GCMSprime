@@ -3,7 +3,9 @@
 Chromatogram deconvolution, compound spectra, integrated areas and
 reproducible reports, built on sparse log-concave matrix factorization.
 Spectral library tools preserve chemical metadata and retention-index
-provenance.
+provenance. Indexed ICICLE searches combine predicted electron
+ionization spectra with retention indices and support calibration
+against independent standards.
 
 ## Details
 
@@ -18,7 +20,15 @@ Use
 to estimate retention indices from alkane standards and
 [`identifyCompounds`](https://tomwenseleers.github.io/GCMSprime/reference/identifyCompounds.md)
 to rank candidates from a reference library. A ranked match records
-spectral and retention-index agreement for inspection.
+spectral and retention-index agreement for inspection. For a large in
+silico library, use
+[`setupICICLE`](https://tomwenseleers.github.io/GCMSprime/reference/setupICICLE.md)
+once and
+[`searchICICLE`](https://tomwenseleers.github.io/GCMSprime/reference/searchICICLE.md)
+to search each shared spectrum using its DB-5 retention index. With
+independent standards,
+[`calibrateICICLE`](https://tomwenseleers.github.io/GCMSprime/reference/calibrateICICLE.md)
+estimates first-hit accuracy.
 
 [`importlib`](https://tomwenseleers.github.io/GCMSprime/reference/importlib.md)
 combines spectral libraries, including an offline library of predicted

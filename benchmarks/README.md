@@ -6,6 +6,10 @@
 
 - [100-sample disk-backed benchmark with 5,000 generating compounds](rank5000/README.md).
 
+- [Identification against 87 million ICICLE spectra](icicle-search/README.md)
+  compares first-hit and top-five accuracy, calibration and elapsed search
+  time for 1,000 experimental spectra with measured retention indices.
+
 - Run `Rscript benchmarks/library_search_weights.R path/to/MoNA-export-GC-MS_Spectra.msp output`
   to compare spectral scores. The
   [run record](results/library_search_weighted_run.csv) identifies the MSP

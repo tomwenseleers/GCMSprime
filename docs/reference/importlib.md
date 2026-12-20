@@ -162,10 +162,12 @@ install a current version of hdf5r. Select remote parts or supply local
 HDF5. If the LZF filter is unavailable GCMSprime decodes the
 connectivity keys directly from the stored HDF5 chunks. MACE and ICICLE
 files are checked against repository MD5 values. Other files are checked
-against local checksums recorded on first use. The 750 bins correspond
-to nominal masses 1 to 750. The 14-character connectivity key is stored
-in inchikey14, never as a full InChIKey. GCMSprime pairs each original
-part with its [precomputed
+against local checksums recorded on first use. Published ICICLE files
+declare 750 bins starting at m/z 0. GCMSprime imports positive masses 1
+to 749. Custom files without the `spectrum_binning` attribute retain
+masses 1 to 750. The 14-character connectivity key is stored in
+inchikey14, never as a full InChIKey. GCMSprime pairs each original part
+with its [precomputed
 indices](https://github.com/tomwenseleers/GCMSprime/releases/tag/icicle-ri-v1)
 by source row, checking the connectivity key. Local copies of complete
 published parts are recognised by checksum. Keep both files together for
@@ -213,10 +215,10 @@ lib <- importlib(c(Standards = f), origin = "experimental")
 libraryMetadata(lib)
 #>   id    name formula  cas inchi inchikey smiles license    source source_id
 #> 1  1 example    <NA> <NA>  <NA>     <NA>   <NA>    <NA> Standards      <NA>
-#>         origin source_line npeaks pseudocount         source_file source_record
-#> 1 experimental           1      2          NA fileac146193449.msp             1
-#>   format inchikey14
-#> 1    msp       <NA>
+#>         origin source_line npeaks pseudocount          source_file
+#> 1 experimental           1      2          NA file84dc19f21fbb.msp
+#>   source_record format inchikey14
+#> 1             1    msp       <NA>
 branched <- importlib("methylalkanes", max_spectra = 3)
 retentionIndices(branched, phase = "DB5")
 #>   id value phase_class column convention       origin

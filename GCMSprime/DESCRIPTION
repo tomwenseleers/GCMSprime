@@ -1,14 +1,14 @@
 Package: GCMSprime
 Type: Package
 Title: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R
-Version: 0.1.0.9024
-Date: 2026-12-19
+Version: 0.1.0.9025
+Date: 2026-12-20
 Authors@R: c(
     person("Tom", "Wenseleers", role = c("aut", "cre"),
            email = "tom.wenseleers@kuleuven.be"),
     person("Christophe", "Vanderaa", role = "aut",
            email = "christophe.vanderaa@kuleuven.be"))
-Description: Chromatogram deconvolution, compound spectra, integrated areas and reproducible reports, built on sparse log-concave matrix factorization. Spectral library tools preserve chemical metadata and retention-index provenance.
+Description: Chromatogram deconvolution, compound spectra, integrated areas and reproducible reports, built on sparse log-concave matrix factorization. Spectral library tools preserve chemical metadata and retention-index provenance. Indexed ICICLE searches combine predicted electron ionization spectra with retention indices and support calibration against independent standards.
 License: GPL (>= 2)
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
@@ -21,5 +21,5 @@ VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.2
 Remotes: tomwenseleers/L0glm/L0glm, tomwenseleers/logconNMF/logconNMF
 LinkingTo: Rcpp
-SystemRequirements: C++17, OpenMP (optional), Python 3.10-3.12 with NumPy
+SystemRequirements: C++17, SQLite3, OpenMP (optional), Python 3.10-3.12 with NumPy
     and RDKit (optional, for structure-based RI prediction only)

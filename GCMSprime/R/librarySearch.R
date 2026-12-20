@@ -85,7 +85,12 @@ search_matrix <- function(library,con,ids,mass) {
 #' column-specific retention-index filtering. Fitted ion totals are preserved.
 #'
 #' @param x A gcmsDeco fit, or a compound-by-mass matrix with numeric mass names.
-#' @param library A GCMSlibrary returned by readMSP(), readGCMSID() or openLibrary().
+#'   An indexed ICICLE search also accepts a named spectrum or a coupled batch.
+#' @param library A GCMSlibrary returned by readMSP(), readGCMSID() or openLibrary(),
+#'   or an ICICLEindex from \code{\link{setupICICLE}} or \code{\link{openICICLE}}.
+#' @param preset,confidence,audit Options for an indexed \code{\link{searchICICLE}} call.
+#'   The default preset is fast. Ordinary libraries use the scoring and RI
+#'   arguments below.
 #' @param calibration RIcalibration from calibrateRI(). For gcmsDeco fits, the
 #'   stored alkane standard and calibrated PSF widths are used automatically
 #'   when available.
@@ -123,7 +128,13 @@ search_matrix <- function(library,con,ids,mass) {
 #'   For ICICLE imports with precomputed indices, inspect \code{ri_prediction_status}
 #'   and \code{ri_half95} (95 percent prediction interval half-width in RI
 #'   units). The latter does not automatically change \code{ri_tolerance}.
-#' @details RI filtering precedes spectral scoring. Only the chosen phase class
+#' @details For an \code{ICICLEindex}, this function calls
+#'   \code{\link{searchICICLE}}. Use its presets for retrieval and scoring.
+#'   The indexed search returns a ranking score on its own scale and uses
+#'   predicted RI uncertainty. The remaining details concern ordinary
+#'   \code{GCMSlibrary} objects.
+#'
+#'   RI filtering precedes spectral scoring. Only the chosen phase class
 #'   is accepted within ri_tolerance; missing query RI produces no constrained
 #'   matches. Multiple library RI measurements are compared using the closest.
 #'   A compound with fewer eligible references returns fewer than n_matches.
@@ -186,7 +197,20 @@ librarySearch <- function(x,library,calibration=NULL,ri=NULL,phase=c("DB5","DB1"
                            ri_tolerance=30,n_matches=5L,method="stein_scott",pseudocount=NULL,
                            extrapolate=FALSE,unknown_phase=NULL,ncores=NULL,batch_size=4096L,
                            reference_count=c("auto","query","library"),ion_weights=NULL,
-                           distinct=FALSE,min_shared=0L) {
+                           distinct=FALSE,min_shared=0L,preset=NULL,confidence=NULL,audit=FALSE) {
+  if (inherits(library,"ICICLEindex")) {
+    if (!identical(match.arg(phase),"DB5")) stop("An ICICLE index requires the DB5 phase.")
+    if (!missing(ri_tolerance) || !missing(method) || !is.null(pseudocount) ||
+        !is.null(unknown_phase) || !missing(batch_size) || !missing(reference_count) ||
+        !is.null(ion_weights) || !missing(distinct) || !missing(min_shared))
+      stop("Use preset for an indexed ICICLE search. For custom scoring use importlib().")
+    if (is.null(preset)) preset <- "fast"
+    return(searchICICLE(x,ri=ri,index=library,calibration=calibration,preset=preset,
+                        n_matches=n_matches,ncores=ncores,extrapolate=extrapolate,
+                        confidence=confidence,audit=audit))
+  }
+  if (!is.null(preset) || !is.null(confidence) || !identical(audit,FALSE))
+    stop("preset, confidence and audit require an indexed ICICLE library.")
   begun<-proc.time()[['elapsed']];phase<-match.arg(phase);reference_count<-match.arg(reference_count)
   if(!inherits(library,"GCMSlibrary")) stop("Supply a GCMSlibrary.")
   if(identical(method,"all")) method<-search_methods
@@ -302,6 +326,16 @@ as.data.frame.GCMSmatches <- function(x,row.names=NULL,optional=FALSE,...) x$mat
 #' @method print GCMSmatches
 #' @export
 print.GCMSmatches <- function(x,...) {
+  if (identical(x$settings$method,"ICICLE")) {
+    cat(sum(x$queries$status=="matched"),"/",nrow(x$queries)," spectra with ICICLE candidates in ",
+        format(x$seconds,digits=3)," s (",x$settings$preset,", DB-5)\n",sep="")
+    cols <- c("compound","inchikey14","score","cosine","query_RI","library_RI","delta_RI","p_correct")
+    if (nrow(x$matches))
+      print(utils::head(x$matches[x$matches$rank==1,intersect(cols,names(x$matches))],10L),
+            row.names=FALSE)
+    if (sum(x$matches$rank==1)>10) cat("Showing the first 10. Use $matches for all candidates.\n")
+    return(invisible(x))
+  }
   cat(sum(x$queries$status=="matched"),"/",nrow(x$queries)," spectra annotated in ",
     format(x$seconds,digits=3)," s; ",x$settings$phase," RI tolerance ",x$settings$ri_tolerance,"\n",sep="")
   if(nrow(x$matches)) print(x$matches[x$matches$rank==1,

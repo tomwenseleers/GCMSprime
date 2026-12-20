@@ -22,11 +22,14 @@ librarySearchEvidence(
 
 - x:
 
-  A gcmsDeco fit, or a compound-by-mass matrix with numeric mass names.
+  A gcmsDeco fit or compound-by-mass matrix with numeric mass names.
 
 - library:
 
-  A GCMSlibrary returned by readMSP(), readGCMSID() or openLibrary().
+  A GCMSlibrary from readMSP(), importlib() or openLibrary(). For an
+  indexed library use
+  [`searchICICLE`](https://tomwenseleers.github.io/GCMSprime/reference/searchICICLE.md)
+  directly.
 
 - calibration:
 
@@ -80,13 +83,13 @@ librarySearchEvidence(x, readMSP(f), ri = 1001, method = "cosine")$spectral$matc
 #>   reference_total reference_count library_mass_coverage query_RI delta_RI rank
 #> 1             175           query                     1     1001       NA    1
 #> 2             175           query                     1     1001       -1    2
-#>   name  cas inchikey inchikey14               source          source_file
-#> 1    B <NA>     <NA>       <NA> fileac1448f61bc8.msp fileac1448f61bc8.msp
-#> 2    A <NA>     <NA>       <NA> fileac1448f61bc8.msp fileac1448f61bc8.msp
+#>   name  cas inchikey inchikey14              source         source_file
+#> 1    B <NA>     <NA>       <NA> file84dcaff4f52.msp file84dcaff4f52.msp
+#> 2    A <NA>     <NA>       <NA> file84dcaff4f52.msp file84dcaff4f52.msp
 #>   source_id source_record format  origin license ri_phase ri_assumed ri_origin
 #> 1      <NA>             2    msp unknown    <NA>     <NA>      FALSE      <NA>
 #> 2      <NA>             1    msp unknown    <NA>      DB5      FALSE   unknown
-#>              ri_source query_total compound score            ri_status
-#> 1                 <NA>         175        1  1000 missing_reference_ri
-#> 2 fileac1448f61bc8.msp         175        1   968           compatible
+#>             ri_source query_total compound score            ri_status
+#> 1                <NA>         175        1  1000 missing_reference_ri
+#> 2 file84dcaff4f52.msp         175        1   968           compatible
 ```

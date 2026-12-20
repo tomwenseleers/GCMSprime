@@ -18,8 +18,8 @@
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
 <meta property="og:title" content="GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R">
-<meta name="description" content="Chromatogram deconvolution, compound spectra, integrated areas and reproducible reports, built on sparse log-concave matrix factorization. Spectral library tools preserve chemical metadata and retention-index provenance.">
-<meta property="og:description" content="Chromatogram deconvolution, compound spectra, integrated areas and reproducible reports, built on sparse log-concave matrix factorization. Spectral library tools preserve chemical metadata and retention-index provenance.">
+<meta name="description" content="Chromatogram deconvolution, compound spectra, integrated areas and reproducible reports, built on sparse log-concave matrix factorization. Spectral library tools preserve chemical metadata and retention-index provenance. Indexed ICICLE searches combine predicted electron ionization spectra with retention indices and support calibration against independent standards.">
+<meta property="og:description" content="Chromatogram deconvolution, compound spectra, integrated areas and reproducible reports, built on sparse log-concave matrix factorization. Spectral library tools preserve chemical metadata and retention-index provenance. Indexed ICICLE searches combine predicted electron ionization spectra with retention indices and support calibration against independent standards.">
 <meta property="og:image" content="https://tomwenseleers.github.io/GCMSprime/reference/figures/logo.png">
 <meta property="og:image:alt" content="GCMSprime hex logo showing resolved chromatographic peaks and their mass spectra">
 </head>
@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9024</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9025</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,7 @@
     <li><a class="dropdown-item" href="articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="articles/library-search.html">Retention indices and library search</a></li>
+    <li><a class="dropdown-item" href="articles/icicle-search.html">Search 87 million predicted ICICLE spectra</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="articles/benchmarks.html">Benchmarks</a></li>
@@ -85,10 +86,10 @@ GC/MS DECONVOLUTION · QUANTIFICATION · IDENTIFICATION
 Accurate integration.<br><span>Cleaner spectra.</span>
 </h1>
 <p class="l0-lead">
-Fast and scalable GC/MS deconvolution and quantification for single samples or large multisample experiments to separate overlapping peaks, with inbuilt spectral library search.
+Resolve overlapping GC/MS peaks, quantify compounds across samples and search your own libraries or 87 million predicted EI spectra.
 </p>
 <div class="l0-actions">
-<a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/library-search.html">Search spectral libraries</a>
+<a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/icicle-search.html">Search ICICLE</a>
 </div>
 <p class="l0-hero-note">
 R · Full mass spectra · CDF input · MSP &amp; Excel output
@@ -97,11 +98,12 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <p><img class="l0-hero-logo" src="logo-dark.svg" alt="GCMSprime hex logo showing resolved chromatographic peaks and their mass spectra" width="240" height="280"></p>
 </div>
 <div class="l0-stat-grid">
-<p><a href="articles/get-started.html"><strong>Deconvolve</strong><span>Resolve overlapping compounds and recover their spectra</span></a> <a href="reference/gcmsDeco.html"><strong>Quantify</strong><span>Integrated areas, fitted profiles and complete reports</span></a> <a href="articles/library-search.html"><strong>Identify</strong><span>Fast spectral matching with column-specific retention indices</span></a></p>
+<p><a href="articles/get-started.html"><strong>Deconvolve</strong><span>Resolve overlapping compounds and recover their spectra</span></a> <a href="reference/gcmsDeco.html"><strong>Quantify</strong><span>Integrated areas, fitted profiles and complete reports</span></a> <a href="articles/icicle-search.html"><strong>Identify</strong><span>Search ICICLE with measured retention indices</span></a></p>
 </div>
 <p>A GC–MS run records mixtures of ions whenever compounds overlap in time. GCMSprime separates these signals into elution profiles and full mass spectra, then integrates each resolved compound. It accepts ANDI-MS CDF files and writes an MSP library of the recovered spectra and an Excel quantification table when requested. For a sample series, it aligns retention times and shares spectra across related occurrences.</p>
 <p>An alkane ladder can calibrate peak shapes and retention indices. Supplying a spectral library adds ranked candidate matches, with the retention-index agreement and the reference source recorded alongside each score.</p>
 <p>See the <a href="#benchmarks-against-other-software">16-sample benchmark</a> for peak-area and spectral recovery across eight programs.</p>
+<p><strong>Search 87 million predicted EI spectra in R.</strong> With a measured DB-5 retention index, GCMSprime can rank candidate structures from the complete ICICLE collection. Searching 1,000 experimental spectra took <strong>9.53 seconds</strong> on a 16-thread Windows laptop with the index already cached. The correct connectivity was among the first five hits for <strong>853 of 1,000 compounds</strong>, rising to <strong>888</strong> after fitting a local ranking adjustment on separate standards. <a href="articles/icicle-search.html">Try the offline example</a> · <a href="articles/benchmarks.html#icicle-identification">Identification benchmark</a></p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -121,12 +123,13 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span></code></pre></div>
 <p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code>.</p>
-<p>If you already have the dependencies, you can also download GCMSprime 0.1.0.9024 for manual installation. Choose the ZIP that matches your R version.</p>
-<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9024.zip" class="external-link">R 4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9024.zip" class="external-link">R 4.6.x ZIP</a></p>
+<p>If you already have the dependencies, you can also download GCMSprime 0.1.0.9025 for manual installation. Choose the ZIP that matches your R version.</p>
+<p><a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9025.zip" class="external-link">R 4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9025.zip" class="external-link">R 4.6.x ZIP</a></p>
 </div>
 <div class="section level3">
 <h3 id="building-from-source">Building from source<a class="anchor" aria-label="anchor" href="#building-from-source"></a>
 </h3>
+<p>GCMSprime links to SQLite. On Debian or Ubuntu install <code>libsqlite3-dev</code>. On macOS the command line developer tools supply SQLite. On Windows the precompiled ZIP above includes the search code and needs no separate SQLite installation.</p>
 <p>Use this option on macOS or Linux with the R build tools installed, or to compile the development version on Windows. Windows source builds require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a> (Rtools45 for R 4.5 and 4.6).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remotes"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>, <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>, <span class="st">"jsonlite"</span><span class="op">)</span><span class="op">)</span></span>
@@ -139,10 +142,32 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 </div>
 </div>
 <div class="section level2">
+<h2 id="identify-compounds-with-icicle">Identify compounds with ICICLE<a class="anchor" aria-label="anchor" href="#identify-compounds-with-icicle"></a>
+</h2>
+<p>Try the search with the 256 predictions included in the package. This example uses six rounded ion intensities from 1,2-dichloroethane.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"49"</span><span class="op">=</span><span class="fl">34</span>, <span class="st">"62"</span><span class="op">=</span><span class="fl">100</span>, <span class="st">"63"</span><span class="op">=</span><span class="fl">24</span>, <span class="st">"64"</span><span class="op">=</span><span class="fl">32</span>, <span class="st">"98"</span><span class="op">=</span><span class="fl">38</span>, <span class="st">"100"</span><span class="op">=</span><span class="fl">24</span><span class="op">)</span></span>
+<span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">s</span>, ri<span class="op">=</span><span class="fl">637</span>, index<span class="op">=</span><span class="fu"><a href="reference/setupICICLE.html">exampleICICLE</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rank"</span>, <span class="st">"inchikey14"</span>, <span class="st">"smiles"</span>, <span class="st">"cosine"</span>, <span class="st">"delta_RI"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<p>For your own data, set up part 00 once (8.7 million predictions, about 24 GB including downloads). Use <code>setupICICLE(parts=0:9)</code> for all 87,260,988 predictions (about 230 GB).</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"hdf5r"</span><span class="op">)</span></span>
+<span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/setupICICLE.html">setupICICLE</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>In later sessions, reopen the index with <code><a href="reference/setupICICLE.html">openICICLE()</a></code>. For a <a href="articles/get-started.html#fit-a-batch-of-chromatograms">batch fitted with an alkane standard</a> on a DB-5-type column, search the fitted object <code>fit</code> directly.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">db</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/setupICICLE.html">openICICLE</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/annotateRI.html">annotateRI</a></span><span class="op">(</span><span class="va">fit</span>, phase<span class="op">=</span><span class="st">"DB5"</span><span class="op">)</span></span>
+<span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">fit</span>, index<span class="op">=</span><span class="va">db</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">matches</span>, <span class="va">rank</span><span class="op">==</span><span class="fl">1</span>,</span>
+<span>            select<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">compound</span>, <span class="va">inchikey14</span>, <span class="va">smiles</span>, <span class="va">cosine</span>, <span class="va">delta_RI</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The same call searches a single chromatogram or a whole batch. A joint fit supplies one spectrum per shared component. Independent standards can calibrate the probability that the first hit is correct and optionally adjust the ranking with <code>calibrateICICLE(..., rerank=TRUE)</code>. <a href="articles/icicle-search.html">ICICLE tutorial and calibration</a> · <a href="articles/benchmarks.html#icicle-identification">Performance on measured spectra</a></p>
+</div>
+<div class="section level2">
 <h2 id="automatic-deconvolution-for-single-samples">Automatic deconvolution for single samples<a class="anchor" aria-label="anchor" href="#automatic-deconvolution-for-single-samples"></a>
 </h2>
 <p>One call estimates the response shape, smooth background, compound profiles, full mass spectra and integrated areas, then writes NIST-compatible MSP and Excel reports. An alkane ladder can calibrate the PSF and retention indices.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"sample.cdf"</span>, <span class="st">"sample.msp"</span>, xlsx_file<span class="op">=</span><span class="st">"sample.xlsx"</span>,</span>
 <span>  alkanes_file<span class="op">=</span><span class="st">"alkanes.cdf"</span>, precluster<span class="op">=</span><span class="fl">32L</span><span class="op">)</span></span>
@@ -150,7 +175,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type<span class="op">=</span><span class="st">"heatmap"</span>, file<span class="op">=</span><span class="st">"sample_heatmaps.pdf"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type<span class="op">=</span><span class="st">"profiles"</span>, file<span class="op">=</span><span class="st">"sample_profiles_spectra.pdf"</span><span class="op">)</span></span></code></pre></div>
 <p>The compound table gives apex retention times, integrated areas and the number of fitted ions. Use the trace and heatmap plots to inspect overlapping peaks and residual structure, and use the profile and spectrum plots to inspect individual components.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">compounds</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"compound"</span>, <span class="st">"retention_time"</span>, <span class="st">"area"</span>, <span class="st">"n_ions"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">seconds</span></span>
 <span><span class="va">spectra</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span>, normalize<span class="op">=</span><span class="st">"l1"</span><span class="op">)</span>  <span class="co"># unit-L1 spectra, shared 0.1% ion cutoff</span></span></code></pre></div>
@@ -159,7 +184,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <h3 id="six-co-eluting-hydrocarbons">Six co-eluting hydrocarbons<a class="anchor" aria-label="anchor" href="#six-co-eluting-hydrocarbons"></a>
 </h3>
 <p>The bundled cuticular-hydrocarbon window illustrates recovered elution profiles and spectra. This short-window example uses a supplied PSF dictionary and a constant background; individual compound shapes are then refined.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gcmsData1</span>, package<span class="op">=</span><span class="st">"logconNMF"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/writeGCMSCDF.html">writeGCMSCDF</a></span><span class="op">(</span><span class="va">gcmsData1</span>, <span class="st">"GCMS_data1.cdf"</span><span class="op">)</span></span>
 <span><span class="va">example_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"GCMS_data1.cdf"</span>, <span class="st">"GCMS_data1.msp"</span>,</span>
@@ -182,7 +207,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <h2 id="automatic-deconvolution-for-multiple-samples">Automatic deconvolution for multiple samples<a class="anchor" aria-label="anchor" href="#automatic-deconvolution-for-multiple-samples"></a>
 </h2>
 <p>Point to a directory containing sample-group folders and a <code>standards/</code> subdirectory with alkane calibrations. Acquisition timestamps determine run order. The simultaneous model aligns compounds and shares their spectra while retaining sample-specific profiles, backgrounds and areas.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">experiment</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"chromatograms"</span>, output_dir<span class="op">=</span><span class="st">"experiment_results"</span>,</span>
 <span>  precluster<span class="op">=</span><span class="fl">32L</span>, batch<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>plots<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">experiment</span><span class="op">$</span><span class="va">samples</span></span>
@@ -447,7 +472,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <p>L0glm selects candidate peaks jointly across ions by fitting a grouped L₀ regression on a time-varying PSF dictionary as a sequence of convex adaptive-ridge subproblems. With peaks aligned across samples, logconNMF updates the active set of compounds and retains deletions, residual-supported additions and fusions of neighbouring features when they lower the GIC on the original ions.</p>
 <p>Among the published tests of conventional NMF on noisy simulated data that we reviewed, the largest rank recovered exactly was <strong>150</strong>, which Squires et al. selected by minimum description length on a 1,000 × 2,000 matrix. <a href="https://doi.org/10.1162/NECO_a_00980" class="external-link">Squires et al., Figs. 1–2</a></p>
 <p>Classical chromatographic MCR-ALS, PARAFAC and PARAFAC2 workflows usually fit candidate ranks chosen by the analyst and use diagnostics to assess them. In GC–MS it is common to fit short retention windows with roughly one to ten components each. <a href="https://doi.org/10.1002/cem.801" class="external-link">Bro &amp; Kiers</a> · <a href="https://doi.org/10.1016/j.chroma.2017.04.052" class="external-link">Johnsen et al.</a> · <a href="https://doi.org/10.1016/j.chemolab.2008.10.004" class="external-link">van Stokkum et al.</a></p>
-<p>PARADISe’s default upper rank is eight per retention window and can be increased. Our recovered rank of 1,000 across the full batch is 125 times that local default. <a href="https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1" class="external-link">PARADISe protocol, §12.1</a></p>
+<p>PARADISe’s default upper rank is eight per retention window and can be increased. Our recovered rank of 1,000 across the full batch is 125 times that local default. <a href="https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1" class="external-link">PARADISe protocol, `12.1</a></p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -526,7 +551,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <h2 id="spectral-library-search">Spectral library search<a class="anchor" aria-label="anchor" href="#spectral-library-search"></a>
 </h2>
 <p>Use <code><a href="reference/importlib.html">importlib()</a></code> for a single library or a mixture of measured and predicted EI spectra. Combine file paths and download names in one vector. GCMSprime caches the original spectral files for offline use. The recognized downloads are <code>"MACE"</code>, <code>"MoNA"</code>, <code>"Golm"</code>, <code>"GCMS-ID"</code> and <code>"ICICLE"</code>.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
 <span><span class="va">mace</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MACE"</span><span class="op">)</span></span>
 <span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MACE"</span>, <span class="st">"MoNA"</span>, <span class="st">"Golm"</span>, <span class="st">"GCMS-ID"</span><span class="op">)</span>,</span>
@@ -593,10 +618,11 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 </tbody>
 </table>
 <p>For GCMS-ID the default is all five collections. Use <code>gcmsid_sets</code> to restrict the download.</p>
+<p>For routine DB-5 searches, <a href="articles/icicle-search.html">set up the reusable ICICLE index</a>. Use the general importer below to inspect spectra, choose a subset of rows or work with DB-1 or wax columns.</p>
 <div class="section level3">
 <h3 id="import-icicle-spectra-with-predicted-retention-indices">Import ICICLE spectra with predicted retention indices<a class="anchor" aria-label="anchor" href="#import-icicle-spectra-with-predicted-retention-indices"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"hdf5r"</span><span class="op">)</span>  <span class="co"># once</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"ICICLE"</span>, icicle_parts <span class="op">=</span> <span class="fl">0</span>, icicle_rows <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">1000</span>, backend <span class="op">=</span> <span class="st">"memory"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">x</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span><span class="op">)</span></span>
@@ -607,7 +633,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <div class="section level3">
 <h3 id="search-predicted-methylalkane-spectra-offline">Search predicted methylalkane spectra offline<a class="anchor" aria-label="anchor" href="#search-predicted-methylalkane-spectra-offline"></a>
 </h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">branched</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"methylalkanes"</span><span class="op">)</span></span>
 <span><span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">branched</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">idx</span><span class="op">$</span><span class="va">phase_class</span>, <span class="va">idx</span><span class="op">$</span><span class="va">origin</span><span class="op">)</span></span></code></pre></div>
@@ -616,7 +642,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <div class="section level3">
 <h3 id="predict-retention-indices-from-structures">Predict retention indices from structures<a class="anchor" aria-label="anchor" href="#predict-retention-indices-from-structures"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/setupRI.html">setupRI</a></span><span class="op">(</span><span class="op">)</span>     <span class="co"># once per user cache, only for structure-based prediction</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/predictRI.html">predictRI</a></span><span class="op">(</span>smiles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CCCCCCCC"</span>, <span class="st">"CC(=O)C"</span><span class="op">)</span>, DB5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">800</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">p</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DB5_pred"</span>, <span class="st">"DB1_pred"</span>, <span class="st">"DB1_method"</span>, <span class="st">"DBWAX_pred"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
@@ -625,13 +651,13 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <div class="section level3">
 <h3 id="add-retention-indices-by-molecular-identity">Add retention indices by molecular identity<a class="anchor" aria-label="anchor" href="#add-retention-indices-by-molecular-identity"></a>
 </h3>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importRI.html">importRI</a></span><span class="op">(</span><span class="op">)</span>                     <span class="co"># all PubChem RI annotations</span></span>
 <span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/annotateLibraryRI.html">annotateLibraryRI</a></span><span class="op">(</span><span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"MACE"</span><span class="op">)</span>, <span class="va">ri</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="reference/retentionIndices.html">retentionIndices</a></span><span class="op">(</span><span class="va">lib</span><span class="op">)</span><span class="op">$</span><span class="va">source</span><span class="op">)</span></span></code></pre></div>
 <p><code>importRI(sdf = "observations.sdf", db_file = ri$path)</code> adds local NIST-style observations to the same SQLite database. Local import does not contact PubChem. Keep any database containing private measurements local. The <a href="https://tomwenseleers.github.io/GCMSprime/articles/spectral-libraries.html">library guide</a> explains phase selection, matching and repeated measurements.</p>
 <p>Of the 803 MACE spectra, 424 supply 469 positive retention indices. Some entries carry noncommercial licence labels. Inspect <code>libraryMetadata(mace)$license</code> before reuse. Use <code>search = list(ri_tolerance = Inf)</code> in <code><a href="reference/gcmsDeco.html">gcmsDeco()</a></code> to include references without an index. The following example restricts candidates by DB5 index.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lib</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/importlib.html">importlib</a></span><span class="op">(</span><span class="st">"library.msp"</span>, backend<span class="op">=</span><span class="st">"sqlite"</span>, db_file<span class="op">=</span><span class="st">"library.sqlite"</span><span class="op">)</span></span>
 <span><span class="va">identified</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"sample.cdf"</span>, <span class="st">"identified.msp"</span>,</span>
 <span>  xlsx_file<span class="op">=</span><span class="st">"identified.xlsx"</span>, alkanes_file<span class="op">=</span><span class="st">"alkanes.cdf"</span>, library<span class="op">=</span><span class="va">lib</span>,</span>
@@ -673,7 +699,7 @@ R · Full mass spectra · CDF input · MSP &amp; Excel output
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>An article describing the methods implemented in GCMSprime is in preparation. If you use the package before the article is formally published, we would appreciate a citation to the package:</p>
-<p>Wenseleers T, Vanderaa C (2026). <em>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R</em>. R package version 0.1.0.9024, <a href="https://tomwenseleers.github.io/GCMSprime/" class="uri">https://tomwenseleers.github.io/GCMSprime/</a>.</p>
+<p>Wenseleers T, Vanderaa C (2026). <em>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R</em>. R package version 0.1.0.9025, <a href="https://tomwenseleers.github.io/GCMSprime/" class="uri">https://tomwenseleers.github.io/GCMSprime/</a>.</p>
 <p>The <a href="authors.html#citation">Authors and Citation page</a> also provides the citation in BibTeX format. Please also cite the methodological sources linked in the help pages where relevant.</p>
 </div>
 <div class="section level2">

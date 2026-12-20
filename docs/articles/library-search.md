@@ -1,5 +1,12 @@
 # Retention indices and library search
 
+For DB-5 data, the [indexed ICICLE
+search](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.md)
+ranks predicted structures using the spectrum and retention index
+together. Try `searchICICLE(s, ri=637, index=exampleICICLE())` with the
+example spectrum in that tutorial. The workflow below uses conventional
+libraries.
+
 GCMSprime searches recovered spectra using their fitted ion totals. When
 a retention-index (RI) calibration is available, the selected column
 class and tolerance restrict the candidates. Spectral scores then rank

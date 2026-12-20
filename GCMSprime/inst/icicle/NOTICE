@@ -1,0 +1,37 @@
+GCMSprime ICICLE search
+
+The offline example contains the first 256 predicted EI spectra of part 00,
+restricted to nominal m/z 33 to 550. The search model was trained using
+simulated queries derived from publicly released predictions. See
+benchmarks/icicle-search in the GCMSprime repository for the model recipe.
+
+Magdalena Lederbauer, Runzhong Wang and Connor W. Coley (2026).
+Fragment-Grounded Neural Simulation of Electron Ionization Mass Spectra at
+Library Scale. Supplementary data, Zenodo. https://doi.org/10.5281/zenodo.22854374
+Article https://doi.org/10.1021/acs.analchem.6c06136
+
+The predicted DB-5-family retention indices are GCMSprime PubChem v1
+predictions. No experimental query spectra or ICICLE neural network
+checkpoints are distributed here.
+
+The ICICLE predictions are provided under the MIT License.
+
+Copyright (c) 2026 Magdalena Lederbauer, Runzhong Wang and Connor W. Coley
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

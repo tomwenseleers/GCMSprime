@@ -4,6 +4,7 @@
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/get-started.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/identification-theory.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/index.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/articles/library-search.html</loc></url>
@@ -16,6 +17,7 @@
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/annotateLibraryRI.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/annotateRI.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/asPredictedRI.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/GCMSprime/reference/calibrateICICLE.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/calibrateRI.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/GCMSbatch.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html</loc></url>
@@ -35,6 +37,8 @@
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/readMSP.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/reexports.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/retentionIndices.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/GCMSprime/reference/searchICICLE.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/GCMSprime/reference/setupICICLE.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/setupRI.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/simulateGCMSSamples.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/GCMSprime/reference/spectra.html</loc></url>

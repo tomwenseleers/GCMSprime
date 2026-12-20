@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9024</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9025</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,7 @@
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
+    <li><a class="dropdown-item" href="../articles/icicle-search.html">Search 87 million predicted ICICLE spectra</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
@@ -411,6 +412,12 @@ file.</p>
 <div class="section level2">
 <h2 id="select-icicle-predictions-for-download-or-local-import">Select ICICLE predictions for download or local import<a class="anchor" aria-label="anchor" href="#select-icicle-predictions-for-download-or-local-import"></a>
 </h2>
+<p>For <strong>indexed DB-5 searches</strong>, use
+<code>db &lt;- setupICICLE()</code> once and
+<code>db &lt;- openICICLE()</code> in later sessions. Search with
+<code>searchICICLE(fit, index=db)</code>. See the <a href="icicle-search.html">offline example and full-library tutorial</a>.
+The importer below gives access to individual spectra and all three RI
+column classes.</p>
 <p>The <a href="https://doi.org/10.5281/zenodo.22854374" class="external-link">ICICLE PubChem
 release</a> contains 87,260,988 predicted EI spectra in ten HDF5 files.
 For each part you choose, <code><a href="../reference/importlib.html">importlib()</a></code> automatically
@@ -483,12 +490,18 @@ for a spectral search that includes them. In
 whether the reference index agrees with the query. The separate
 <code>ri_prediction_status</code> describes the prediction for the
 reference structure.</p>
-<p>The 750 intensities correspond to nominal m/z 1 through 750,
-following the <a href="https://huggingface.co/CRG-MIT/ICICLE" class="external-link">authors’
-model documentation</a>. SMILES serves as the display name. The original
-<code>inchikey14</code> is available alongside SMILES. ICICLE provides
-no full InChIKey. To inspect nominal molecular weight and fragment count
-use <code>libraryMetadata(preview, which = 1, raw = TRUE)</code>.</p>
+<p>The <a href="https://doi.org/10.5281/zenodo.22854374" class="external-link">published HDF5
+files</a> declare 750 bins starting at m/z 0 in the
+<code>spectrum_binning</code> attribute. GCMSprime skips the zero bin
+and reads m/z 1 through 749. If you imported these files with GCMSprime
+0.1.0.9024 or earlier, rebuild the library from the cached HDF5 files to
+correct a one-unit shift in the ion masses. The predicted retention
+indices are unaffected. For custom files without this attribute, the
+assumed range is m/z 1 through 750. SMILES serves as the display name.
+The original <code>inchikey14</code> is available alongside SMILES.
+ICICLE provides no full InChIKey. To inspect nominal molecular weight
+and fragment count use
+<code>libraryMetadata(preview, which = 1, raw = TRUE)</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="prepare-vendor-exports">Prepare vendor exports<a class="anchor" aria-label="anchor" href="#prepare-vendor-exports"></a>

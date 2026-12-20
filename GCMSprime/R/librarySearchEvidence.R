@@ -17,6 +17,9 @@ search_chemical_key <- function(meta) {
 #' The two searches rank candidates independently. A better spectral match
 #' without a measured index for the selected phase remains available for review.
 #' @inheritParams librarySearch
+#' @param x A gcmsDeco fit or compound-by-mass matrix with numeric mass names.
+#' @param library A GCMSlibrary from readMSP(), importlib() or openLibrary().
+#'   For an indexed library use \code{\link{searchICICLE}} directly.
 #' @param ... Other options for [librarySearch()], including method, n_matches,
 #'   distinct, min_shared, ncores and unknown_phase.
 #' @return A list with phase and spectral (GCMSmatches objects). Each returned
@@ -35,6 +38,8 @@ search_chemical_key <- function(meta) {
 #' @export
 librarySearchEvidence <- function(x, library, calibration = NULL, ri = NULL,
                                   phase = c("DB5", "DB1", "DBWAX"), ri_tolerance = 30, ...) {
+  if (inherits(library,"ICICLEindex"))
+    stop("Use searchICICLE() for indexed predictions. For paired searches use importlib().")
   phase <- match.arg(phase)
   if (length(ri_tolerance) != 1L || !is.numeric(ri_tolerance) ||
       !is.finite(ri_tolerance) || ri_tolerance < 0) stop("Supply a finite nonnegative RI tolerance.")

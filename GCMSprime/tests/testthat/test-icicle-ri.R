@@ -165,6 +165,38 @@ test_that("a missing LZF filter does not prevent reading original-format ICICLE 
   }
 })
 
+test_that("setup checks HDF5 rows and labels before publishing either index file", {
+  skip_if_not_installed("hdf5r")
+  cache <- tempfile()
+  dir.create(cache)
+  input <- icicle_test_pair("part03",cache)
+  local_mocked_bindings(library_cached_file=function(type,part,cache_dir)
+    file.path(cache_dir,library_resource(type,part)$name))
+  build <- function() setupICICLE(3L,cache_dir=cache,quiet=TRUE,ncores=1L)
+  expect_error(build(),"zero-based")
+  h <- hdf5r::H5File$new(input[1],"r+")
+  hdf5r::h5attr(h,"spectrum_binning") <- "min_mz=0, bin_width=1.0"
+  h$close_all()
+  info <- hdf5r::H5File$new(input[2],"r+")
+  key <- info[["inchikey14"]]
+  key[2L] <- "XXXXXXXXXXXXXX"
+  info$close_all()
+  expect_error(build(),"key mismatch")
+  expect_length(list.files(file.path(cache,"icicle-index"),all.files=TRUE,no..=TRUE),0)
+  info <- hdf5r::H5File$new(input[2],"r+")
+  key <- info[["inchikey14"]]
+  key[2L] <- "BBBBBBBBBBBBBB"
+  info$close_all()
+  db <- build()
+  expect_equal(db$rows,4L)
+  expect_identical(db,openICICLE(file.path(cache,"icicle-index")))
+  ans <- searchICICLE(c("40"=1),513.00001,index=db,ncores=1L,preset="simple")
+  expect_equal(ans$matches$source_record,1L)
+  expect_equal(ans$matches$cosine,1)
+  expect_equal(ans$matches$library_RI,513.00001,tolerance=1e-8)
+  expect_equal(ans$matches$ri_half95,24)
+})
+
 test_that("LZF decoding handles overlapping references and rejects invalid blocks", {
   from <- function(bytes,n) icicle_lzf_cpp(as.raw(bytes),n)
   expect_identical(from(c(0,65,224,4,0),14),charToRaw("AAAAAAAAAAAAAA"))

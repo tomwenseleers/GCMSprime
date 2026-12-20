@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9024</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9025</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,7 @@
     <li><a class="dropdown-item" href="../articles/spectral-libraries.html">Spectral library import</a></li>
     <li><a class="dropdown-item" href="../articles/retention-prediction.html">Predict retention indices from structures</a></li>
     <li><a class="dropdown-item" href="../articles/library-search.html">Retention indices and library search</a></li>
+    <li><a class="dropdown-item" href="../articles/icicle-search.html">Search 87 million predicted ICICLE spectra</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
 <li class="nav-item dropdown">
@@ -200,6 +201,36 @@
 
         </dt>
         <dd>Save predicted indices in a separate SQLite retention-index database</dd>
+      </dl></div><div class="section level2">
+      <h2 id="search-icicle-predictions-and-calibrate-first-hit-probabilities">Search ICICLE predictions and calibrate first-hit probabilities<a class="anchor" aria-label="anchor" href="#search-icicle-predictions-and-calibrate-first-hit-probabilities"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="setupICICLE.html">setupICICLE()</a></code> <code><a href="setupICICLE.html">openICICLE()</a></code> <code><a href="setupICICLE.html">exampleICICLE()</a></code> <code><a href="setupICICLE.html">print(<i>&lt;ICICLEindex&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Set up or reopen an indexed ICICLE spectral library</dd>
+
+        <dt>
+
+          <code><a href="searchICICLE.html">searchICICLE()</a></code>
+
+        </dt>
+        <dd>Search predicted EI spectra with measured retention indices</dd>
+
+        <dt>
+
+          <code><a href="calibrateICICLE.html">calibrateICICLE()</a></code>
+
+        </dt>
+        <dd>Calibrate the probability that the first ICICLE hit is correct</dd>
       </dl></div><div class="section level2">
       <h2 id="calibrate-retention-indices-and-identify-compounds">Calibrate retention indices and identify compounds<a class="anchor" aria-label="anchor" href="#calibrate-retention-indices-and-identify-compounds"></a></h2>
 

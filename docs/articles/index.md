@@ -35,13 +35,21 @@
 - [Retention indices and library
   search](https://tomwenseleers.github.io/GCMSprime/articles/library-search.md):
 
+- [Search 87 million predicted ICICLE
+  spectra](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.md):
+
+  Identify candidate structures from EI spectra and DB-5 retention
+  indices in R. Try the offline example, search a complete sample batch
+  and calibrate first-hit probabilities.
+
 ### Benchmarks
 
 - [Benchmarks against other
   software](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.md):
 
-  Peak-area accuracy, spectral ion support and elution-profile recovery
-  across eight programs on 16 RI-aware simulated GC–MS chromatograms.
+  Deconvolution on 16 simulated chromatograms and identification of
+  1,000 experimental spectra against 87 million predicted ICICLE
+  spectra.
 
 ### Algorithm and theory
 
