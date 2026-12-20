@@ -87,10 +87,10 @@ GCMSprime   /   GC–MS analysis in R
 Separate peaks.<br><span>Quantify compounds.</span><br>Match spectra.
 </h1>
 <p class="l0-lead">
-Use <a class="link-light" href="articles/quantification.html">external standards</a> to convert peak areas to <strong>µg per extract</strong> with 95% confidence or tolerance intervals.
+Only GCMSprime estimated the true compound number of 1000 exactly and called <strong>all 8000 peaks with zero false positives</strong> in our comparison of eight deconvolution programs on 16 simulated chromatograms.
 </p>
 <p class="l0-lead">
-Only GCMSprime recovered <strong>all 8,000 peaks with zero false positives</strong> in our comparison of eight programs on 16 simulated chromatograms.
+With <a class="link-light" href="articles/quantification.html">external standards</a>, GCMSprime also reports the amount of each compound in <strong>µg per extract</strong>, with 95% confidence or tolerance intervals.
 </p>
 <div class="l0-actions">
 <a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/benchmarks.html">See the benchmarks</a>
@@ -101,7 +101,7 @@ Only GCMSprime recovered <strong>all 8,000 peaks with zero false positives</stro
 <div class="l0-stat-grid">
 <p><a href="articles/benchmarks.html#sixteen-simulated-chromatograms"><strong>0.1%</strong><span>median absolute peak area error, compared with 3.6% for the next best program</span></a> <a href="articles/benchmarks.html#scalability"><strong>50,000 / 50,000</strong><span>peaks recovered in 100 simulated samples, only one false positive</span></a> <a href="articles/benchmarks.html#icicle-identification"><strong>Under 10 s</strong><span>for 1,000 queries against 87 million ICICLE in-silico predicted EI spectra (cached)</span></a></p>
 </div>
-<p><strong>No other <a href="articles/software-comparison.html">open-source or commercial GC–MS software</a></strong> combines automatic rank selection across full chromatograms, log-concave peak fitting per sample and an offline search of the entire ICICLE library with predicted retention indices.</p>
+<p><strong>No other <a href="articles/software-comparison.html">open-source or commercial GC–MS software</a></strong> in our comparison combines automatic rank selection across full chromatograms, log-concave peak fitting for each sample, quantification with external standards and offline searches of the entire ICICLE library with predicted retention indices.</p>
 <p><span id="automatic-deconvolution-for-single-samples"></span> <span id="automatic-deconvolution-for-multiple-samples"></span> <span id="benchmarks-against-other-software"></span> <span id="automatic-rank-recovery-on-full-chromatograms"></span> <span id="elution-profile-recovery"></span> <span id="id_100-sample-scalability-benchmark"></span> <span id="comparison-with-other-software"></span></p>
 <div class="section level2">
 <h2 id="id_1-separate-overlapping-peaks-in-samples">1. Separate overlapping peaks in samples<a class="anchor" aria-label="anchor" href="#id_1-separate-overlapping-peaks-in-samples"></a>
@@ -123,14 +123,14 @@ Only GCMSprime recovered <strong>all 8,000 peaks with zero false positives</stro
 <div class="section level2">
 <h2 id="id_2-quantify-compounds-with-external-standards">2. Quantify compounds with external standards<a class="anchor" aria-label="anchor" href="#id_2-quantify-compounds-with-external-standards"></a>
 </h2>
-<p>If a 2 µL injection contains 0.006 µg of a compound, the full 100 µL extract contains <strong>0.30 µg</strong>, assuming the extract is well mixed and injected directly. <code><a href="reference/quantify.html">quantify()</a></code> reports this total as <code>amount_ug</code>.</p>
+<p>How much of each compound was present in the original extract? GCMSprime uses standards run at known concentrations to relate peak area to the amount injected. It then uses the injection and extraction volumes to calculate the total amount in the extract.</p>
 <ul>
 <li>
-<strong>Pure standards</strong> give each identified compound its own calibration curve.</li>
+<strong>Pure standards.</strong> For each compound you want to quantify, run a dilution series of the pure compound to obtain its own calibration curve.</li>
 <li>
-<strong>Alkane ladders</strong> give a semi-quantitative estimate for related compounds using the nearest eluting linear alkane. This assumes equal detector response unless you supply <a href="articles/quantification.html#correct-relative-sensitivity">relative response factors</a>.</li>
+<strong>Alkane ladders.</strong> For hydrocarbons and related compounds, you can obtain a semi-quantitative estimate from the calibration curve of the linear alkane that elutes closest to each peak. GCMSprime assumes equal detector response per unit mass unless you supply <a href="articles/quantification.html#correct-relative-sensitivity">relative response factors</a>.</li>
 </ul>
-<p>For the batch above, use ladders at several concentrations in <code>chromatograms/standards/</code>. GCMSprime reads <code>0,001</code> and <code>0.001</code> in filenames as 0.001 µg/µL per alkane. Here the standard injections are 1 µL.</p>
+<p>For example, to use the alkane ladders from section 1 for quantification, include runs at several concentrations in <code>chromatograms/standards/</code>. GCMSprime reads both <code>0,001</code> and <code>0.001</code> in filenames as 0.001 µg/µL per alkane. Here we injected 1 µL of each standard and 2 µL of each 100 µL extract.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">std</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/standardPeaks.html">standardPeaks</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">standards</span><span class="op">)</span></span>
 <span><span class="va">cal</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/calibrateAmounts.html">calibrateAmounts</a></span><span class="op">(</span></span>
@@ -145,6 +145,7 @@ Only GCMSprime recovered <strong>all 8,000 peaks with zero false positives</stro
 <span>          <span class="st">"lower_ug"</span>, <span class="st">"upper_ug"</span>,</span>
 <span>          <span class="st">"status"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">amounts</span><span class="op">[</span><span class="va">cols</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<p>The <code>amount_ug</code> column gives the total amount in the extract. In this example, we injected one fiftieth of each extract, so an estimated 0.006 µg in the injection corresponds to <strong>0.30 µg</strong> in the full extract.</p>
 <p>The <a href="articles/quantification.html">quantification tutorial</a> covers pure standards in <code>standards/pure/</code>, nonlinear curves, batch effects and 95% confidence or tolerance intervals.</p>
 <p><span id="spectral-library-search"></span> <span id="id_2-search-a-spectral-library"></span></p>
 </div>

@@ -7,13 +7,14 @@ Quantify compounds.\
 Match spectra.
 ====================
 
-Use [external
-standards](https://tomwenseleers.github.io/GCMSprime/articles/quantification.md)
-to convert peak areas to **µg per extract** with 95% confidence or
-tolerance intervals.
+Only GCMSprime estimated the true compound number of 1000 exactly and
+called **all 8000 peaks with zero false positives** in our comparison of
+eight deconvolution programs on 16 simulated chromatograms.
 
-Only GCMSprime recovered **all 8,000 peaks with zero false positives**
-in our comparison of eight programs on 16 simulated chromatograms.
+With [external
+standards](https://tomwenseleers.github.io/GCMSprime/articles/quantification.md),
+GCMSprime also reports the amount of each compound in **µg per
+extract**, with 95% confidence or tolerance intervals.
 
 [Get started
 ↗](https://tomwenseleers.github.io/GCMSprime/articles/get-started.md)[See
@@ -34,8 +35,9 @@ predicted EI spectra
 
 **No other [open-source or commercial GC–MS
 software](https://tomwenseleers.github.io/GCMSprime/articles/software-comparison.md)**
-combines automatic rank selection across full chromatograms, log-concave
-peak fitting per sample and an offline search of the entire ICICLE
+in our comparison combines automatic rank selection across full
+chromatograms, log-concave peak fitting for each sample, quantification
+with external standards and offline searches of the entire ICICLE
 library with predicted retention indices.
 
 ## 1. Separate overlapping peaks in samples
@@ -91,23 +93,26 @@ directory](https://tomwenseleers.github.io/GCMSprime/articles/multisample.md).
 
 ## 2. Quantify compounds with external standards
 
-If a 2 µL injection contains 0.006 µg of a compound, the full 100 µL
-extract contains **0.30 µg**, assuming the extract is well mixed and
-injected directly.
-[`quantify()`](https://tomwenseleers.github.io/GCMSprime/reference/quantify.md)
-reports this total as `amount_ug`.
+How much of each compound was present in the original extract? GCMSprime
+uses standards run at known concentrations to relate peak area to the
+amount injected. It then uses the injection and extraction volumes to
+calculate the total amount in the extract.
 
-- **Pure standards** give each identified compound its own calibration
+- **Pure standards.** For each compound you want to quantify, run a
+  dilution series of the pure compound to obtain its own calibration
   curve.
-- **Alkane ladders** give a semi-quantitative estimate for related
-  compounds using the nearest eluting linear alkane. This assumes equal
-  detector response unless you supply [relative response
+- **Alkane ladders.** For hydrocarbons and related compounds, you can
+  obtain a semi-quantitative estimate from the calibration curve of the
+  linear alkane that elutes closest to each peak. GCMSprime assumes
+  equal detector response per unit mass unless you supply [relative
+  response
   factors](https://tomwenseleers.github.io/GCMSprime/articles/quantification.html#correct-relative-sensitivity).
 
-For the batch above, use ladders at several concentrations in
-`chromatograms/standards/`. GCMSprime reads `0,001` and `0.001` in
-filenames as 0.001 µg/µL per alkane. Here the standard injections are 1
-µL.
+For example, to use the alkane ladders from section 1 for
+quantification, include runs at several concentrations in
+`chromatograms/standards/`. GCMSprime reads both `0,001` and `0.001` in
+filenames as 0.001 µg/µL per alkane. Here we injected 1 µL of each
+standard and 2 µL of each 100 µL extract.
 
 ``` r
 
@@ -125,6 +130,10 @@ cols <- c("sample", "compound",
           "status")
 head(amounts[cols])
 ```
+
+The `amount_ug` column gives the total amount in the extract. In this
+example, we injected one fiftieth of each extract, so an estimated 0.006
+µg in the injection corresponds to **0.30 µg** in the full extract.
 
 The [quantification
 tutorial](https://tomwenseleers.github.io/GCMSprime/articles/quantification.md)

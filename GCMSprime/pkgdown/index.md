@@ -4,8 +4,8 @@
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">GCMSprime &nbsp; / &nbsp; GC–MS analysis in R</p>
 <h1>Separate peaks.<br><span>Quantify compounds.</span><br>Match spectra.</h1>
-<p class="l0-lead">Use <a class="link-light" href="articles/quantification.html">external standards</a> to convert peak areas to <strong>µg per extract</strong> with 95% confidence or tolerance intervals.</p>
-<p class="l0-lead">Only GCMSprime recovered <strong>all 8,000 peaks with zero false positives</strong> in our comparison of eight programs on 16 simulated chromatograms.</p>
+<p class="l0-lead">Only GCMSprime estimated the true compound number of 1000 exactly and called <strong>all 8000 peaks with zero false positives</strong> in our comparison of eight deconvolution programs on 16 simulated chromatograms.</p>
+<p class="l0-lead">With <a class="link-light" href="articles/quantification.html">external standards</a>, GCMSprime also reports the amount of each compound in <strong>µg per extract</strong>, with 95% confidence or tolerance intervals.</p>
 <div class="l0-actions"><a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/benchmarks.html">See the benchmarks</a></div>
 </div>
 <img class="l0-hero-logo" src="logo-dark.svg" alt="GCMSprime" width="240" height="280">
@@ -18,9 +18,10 @@
 </div>
 
 **No other [open-source or commercial GC–MS software](articles/software-comparison.html)**
-combines automatic rank selection across full chromatograms, log-concave
-peak fitting per sample and an offline search of the entire ICICLE library
-with predicted retention indices.
+in our comparison combines automatic rank selection across full chromatograms,
+log-concave peak fitting for each sample, quantification with external
+standards and offline searches of the entire ICICLE library with predicted
+retention indices.
 
 <span id="automatic-deconvolution-for-single-samples"></span>
 <span id="automatic-deconvolution-for-multiple-samples"></span>
@@ -72,18 +73,24 @@ when you supply a CDF file instead of a [batch directory](articles/multisample.h
 
 ## 2. Quantify compounds with external standards
 
-If a 2 µL injection contains 0.006 µg of a compound, the full 100 µL
-extract contains **0.30 µg**, assuming the extract is well mixed and
-injected directly. `quantify()` reports this total as `amount_ug`.
+How much of each compound was present in the original extract?
+GCMSprime uses standards run at known concentrations to relate peak
+area to the amount injected. It then uses the injection and extraction
+volumes to calculate the total amount in the extract.
 
-- **Pure standards** give each identified compound its own calibration curve.
-- **Alkane ladders** give a semi-quantitative estimate for related compounds
-  using the nearest eluting linear alkane. This assumes equal detector
-  response unless you supply [relative response factors](articles/quantification.html#correct-relative-sensitivity).
+- **Pure standards.** For each compound you want to quantify, run a
+  dilution series of the pure compound to obtain its own calibration curve.
+- **Alkane ladders.** For hydrocarbons and related compounds, you can
+  obtain a semi-quantitative estimate from the calibration curve of the
+  linear alkane that elutes closest to each peak. GCMSprime assumes equal
+  detector response per unit mass unless you supply
+  [relative response factors](articles/quantification.html#correct-relative-sensitivity).
 
-For the batch above, use ladders at several concentrations in
-`chromatograms/standards/`. GCMSprime reads `0,001` and `0.001` in filenames
-as 0.001 µg/µL per alkane. Here the standard injections are 1 µL.
+For example, to use the alkane ladders from section 1 for quantification,
+include runs at several concentrations in `chromatograms/standards/`.
+GCMSprime reads both `0,001` and `0.001` in filenames as 0.001 µg/µL
+per alkane. Here we injected 1 µL of each standard and 2 µL of each
+100 µL extract.
 
 ```r
 std <- standardPeaks(fit$standards)
@@ -100,6 +107,10 @@ cols <- c("sample", "compound",
           "status")
 head(amounts[cols])
 ```
+
+The `amount_ug` column gives the total amount in the extract. In this
+example, we injected one fiftieth of each extract, so an estimated
+0.006 µg in the injection corresponds to **0.30 µg** in the full extract.
 
 The [quantification tutorial](articles/quantification.html) covers pure
 standards in `standards/pure/`, nonlinear curves, batch effects and
