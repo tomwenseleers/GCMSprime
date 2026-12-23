@@ -3,7 +3,7 @@
 <div class="l0-hero">
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">GCMSprime &nbsp; / &nbsp; GC–MS analysis in R</p>
-<h1>Separate peaks.<br><span>Quantify compounds.</span><br>Match spectra.</h1>
+<h1>Separate peaks.<br><span>Quantify compounds.</span><br>Identify unknowns.</h1>
 <p class="l0-lead">Only GCMSprime estimated the true compound number of 1000 exactly and called <strong>all 8000 peaks with zero false positives</strong> in our comparison of eight deconvolution programs on 16 simulated chromatograms.</p>
 <p class="l0-lead">With <a class="link-light" href="articles/quantification.html">external standards</a>, GCMSprime also reports the amount of each compound in <strong>µg per extract</strong>, with 95% confidence or tolerance intervals.</p>
 <div class="l0-actions"><a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/benchmarks.html">See the benchmarks</a></div>

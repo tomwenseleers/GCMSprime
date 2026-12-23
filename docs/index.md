@@ -4,7 +4,7 @@ GCMSprime   /   GC–MS analysis in R
 
 Separate peaks.\
 Quantify compounds.\
-Match spectra.
+Identify unknowns.
 ====================
 
 Only GCMSprime estimated the true compound number of 1000 exactly and
