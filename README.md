@@ -20,7 +20,7 @@ false positive** in the [100-sample simulation](https://tomwenseleers.github.io/
 Using a cached index, it searched **1,000 experimental spectra in under 10 seconds**
 against [87 million ICICLE in-silico predicted EI spectra](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#icicle-identification).
 
-[Install GCMSprime](https://tomwenseleers.github.io/GCMSprime/articles/get-started.html) · [Benchmarks](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html) · [Function reference](https://tomwenseleers.github.io/GCMSprime/reference/index.html)
+[Install GCMSprime](https://tomwenseleers.github.io/GCMSprime/articles/get-started.html) · [Benchmarks](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html) · [Function reference](https://tomwenseleers.github.io/GCMSprime/reference/index.html) · [Donate](#donate)
 
 **No other [open-source or commercial GC–MS software](https://tomwenseleers.github.io/GCMSprime/articles/software-comparison.html)**
 in our comparison combines automatic rank selection across full chromatograms,
@@ -144,6 +144,31 @@ library(GCMSprime)
 ```
 
 </details>
+
+## Donate
+
+<a href="https://icts.kuleuven.be/apps/fondsen/4001939/en/donate"><img src="GCMSprime/pkgdown/assets/GCMSprime_QR.png" align="right" width="156" height="156" alt="Open the GCMSprime donation form at KU Leuven"></a>
+
+Thank you for using GCMSprime. We developed the software over many years
+without dedicated funding. Your donation supports further development and
+helps keep GCMSprime free for academic and industrial laboratories alike.
+
+**[Donate online via KU Leuven](https://icts.kuleuven.be/apps/fondsen/4001939/en/donate)**
+or scan the QR code with your phone’s camera or a QR reader. The code opens
+the donation form in Dutch. You can switch to English on the form.
+Banking apps and Payconiq cannot process this code.
+
+For a **bank transfer to KU Leuven**, use IBAN `BE45 7340 1941 7789`
+(BIC `KREDBEBB`). Include the structured reference **`+++400/0030/88578+++`**
+so KU Leuven can allocate your gift to GCMSprime.
+
+[Donation details and tax certificates](https://tomwenseleers.github.io/GCMSprime/articles/donate.html)
+
+### Industrial partners
+
+Industrial partners can commission additional GCMSprime features under a
+dedicated contract. To discuss your requirements, contact Professor Tom
+Wenseleers at [tom.wenseleers@kuleuven.be](mailto:tom.wenseleers@kuleuven.be).
 
 ## Selected references
 

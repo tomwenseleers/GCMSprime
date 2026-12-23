@@ -97,6 +97,36 @@ footer { border-top:1px solid #dce8ec; margin-top:4rem; padding-top:1.7rem; font
 .navbar .dropdown-menu { max-width: min(36rem, calc(100vw - 2rem)); }
 .navbar .dropdown-item { white-space: normal; line-height: 1.4; }
 
+/* GCMSprime donations */
+.navbar .nav-link[href$="articles/donate.html"] { color:#7aefdf !important; }
+@media(min-width:992px) and (max-width:1199px) {
+  .navbar .navbar-brand { font-size:1.28rem; }
+  .navbar .navbar-nav .nav-link { padding-inline:.32rem; white-space:nowrap; }
+  .navbar #search-input { width:8rem; }
+}
+.donate-button {
+  background:#076f77;
+  color:#fff;
+  padding:.55rem .95rem;
+  font-weight:650;
+  text-decoration:none;
+}
+.donate-button:hover,.donate-button:focus-visible { background:#06565d; color:#fff; }
+aside .donate p,aside .industrial-partners p { margin-bottom:.65rem; line-height:1.5; }
+aside .donate img,.donate-online img { max-width:100%; height:auto; }
+.donate-online { display:flex; align-items:center; gap:1.5rem; }
+.donate-online > p { flex:0 0 195px; margin:0; }
+.donate-options p:last-child { margin-bottom:0; }
+.donate-transfer dl { display:grid; grid-template-columns:max-content 1fr; gap:.55rem 1.5rem; }
+.donate-transfer dd { margin:0; }
+.donate-transfer code { color:var(--l0-ink); user-select:all; }
+@media(max-width:600px) {
+  .donate-online { flex-direction:column-reverse; align-items:flex-start; gap:.5rem; }
+  .donate-online > p { flex-basis:auto; }
+  .donate-transfer dl { display:block; }
+  .donate-transfer dd { margin-bottom:.75rem; }
+}
+
 /* Keep the workflow and benchmark results legible in the main column. */
 .template-home main h2[id] { scroll-margin-top:2rem; }
 .template-home .l0-hero { padding:2rem; gap:1.2rem; margin-bottom:1rem; }

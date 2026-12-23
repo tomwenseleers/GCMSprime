@@ -28,7 +28,7 @@ navbar:
   bg: dark
   type: dark
   structure:
-    left: [intro, tutorials, benchmarks, algorithm, reference, news]
+    left: [intro, tutorials, benchmarks, algorithm, reference, news, donate]
     right: [search, github]
   components:
     intro:
@@ -61,6 +61,9 @@ navbar:
           href: articles/algorithm.html
         - text: Retention indices and spectral identification
           href: articles/identification-theory.html
+    donate:
+      text: Donate
+      href: articles/donate.html
     github:
       icon: fab fa-github
       aria-label: GitHub repository
@@ -69,7 +72,25 @@ home:
   strip_header: false
   title: "GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R"
   sidebar:
-    structure: [links, citation, authors, license]
+    structure: [links, citation, authors, donate, industry, license]
+    components:
+      donate:
+        title: Donate
+        text: |
+          Help keep GCMSprime free for academic and industrial laboratories.
+
+          [Donate via KU Leuven](https://icts.kuleuven.be/apps/fondsen/4001939/en/donate){.btn .donate-button}
+
+          <a href="https://icts.kuleuven.be/apps/fondsen/4001939/en/donate"><img src="GCMSprime_QR.png" width="156" height="156" alt="Open the KU Leuven donation form for GCMSprime"></a>
+
+          Scan with your phone’s camera or a QR reader. Banking apps and Payconiq won’t work.
+
+          [Bank transfer details](articles/donate.html#bank-transfer)
+      industry:
+        title: Industrial partners
+        text: |
+          To commission additional features under a dedicated contract, contact
+          [Professor Tom Wenseleers](mailto:tom.wenseleers@kuleuven.be).
 authors:
   sidebar:
     roles: [aut, cre, ctb]
@@ -81,6 +102,8 @@ articles:
     contents: [articles/benchmarks, articles/software-comparison]
   - title: Algorithm and theory
     contents: [articles/algorithm, articles/identification-theory]
+  - title: Support the project
+    contents: [articles/donate]
 redirects:
   - ["articles/articles/software-comparison.html", "articles/software-comparison.html"]
 reference:

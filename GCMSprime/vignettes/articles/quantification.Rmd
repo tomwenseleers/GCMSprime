@@ -172,7 +172,7 @@ The C14 response bends at 0.004 µg. Standard injections alternate between
 1 and 2 µL. Both the known concentration and the injected volume enter
 the fit.
 
-```{r make-curves}
+```{r make-curves, message=FALSE}
 library(GCMSprime)
 d <- expand.grid(level = 1:6, replicate = 1:2, carbon = 14:15)
 d$sample <- paste(d$level, d$replicate, sep = "-")

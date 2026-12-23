@@ -13,13 +13,13 @@ Source:
 
 Wenseleers T, Vanderaa C (2026). *GCMSprime: Scalable and Automated
 GC–MS Deconvolution, Quantification, and Spectral Library Search in R*.
-R package version 0.1.0.9027,
+R package version 0.1.0.9028,
 <https://tomwenseleers.github.io/GCMSprime/>.
 
     @Manual{,
       title = {GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R},
       author = {Tom Wenseleers and Christophe Vanderaa},
       year = {2026},
-      note = {R package version 0.1.0.9027},
+      note = {R package version 0.1.0.9028},
       url = {https://tomwenseleers.github.io/GCMSprime/},
     }

@@ -78,3 +78,11 @@
 
   Alkane anchors, onset-based retention calibration, spectral distances,
   ion weighting and scalable matching.
+
+### Support the project
+
+- [Donate to
+  GCMSprime](https://tomwenseleers.github.io/GCMSprime/articles/donate.md):
+
+  Support GCMSprime development with an online donation or a bank
+  transfer to KU Leuven.

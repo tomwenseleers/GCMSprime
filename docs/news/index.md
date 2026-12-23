@@ -1,5 +1,13 @@
 # Changelog
 
+## GCMSprime 0.1.0.9028
+
+- The Donate page and package startup message include KU Leuven’s online
+  donation link, the GCMSprime bank transfer reference and a contact for
+  industrial partners who wish to commission new features. To attach the
+  package quietly, use
+  `suppressPackageStartupMessages(library(GCMSprime))`.
+
 ## GCMSprime 0.1.0.9027
 
 - Standard filenames can include an injection volume and a 12- or
