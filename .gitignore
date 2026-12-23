@@ -1,4 +1,7 @@
 codex_sandbox/
+# Only the R-version-specific Windows repositories serve installer archives.
+/GCMSprime_*.tar.gz
+/GCMSprime_*.zip
 .Rproj.user/
 .Rhistory
 .RData
