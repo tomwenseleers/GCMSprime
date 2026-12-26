@@ -1,4 +1,4 @@
-# Indexed ICICLE search in GCMSprime 0.1.0.9025
+# Indexed ICICLE search in GCMSprime 0.2.1
 
 [Search tutorial](https://tomwenseleers.github.io/GCMSprime/articles/icicle-search.html) · [Benchmark](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#icicle-identification) · [Score definition](https://tomwenseleers.github.io/GCMSprime/articles/identification-theory.html#indexed-icicle-scoring)
 

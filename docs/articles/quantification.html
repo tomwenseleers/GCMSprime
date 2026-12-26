@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -569,6 +569,14 @@ script</a> creates 17 CDF files in a temporary directory, deconvolves
 the standards and samples, checks library matches and compares all three
 methods with known masses. It uses artificial spectra and requires
 <code>ncdf4</code> and <code>openxlsx</code>.</p>
+<p>The two simulated analytes produced 1.4 and 0.7 times the response of
+their nearest alkanes at the same mass. Across two samples per analyte,
+the <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/external-standards.csv" class="external-link">median
+absolute percentage error</a> was 40.60% with the uncorrected alkane
+calibration, 0.14% with the known relative response factors and 0.18%
+with pure standards. These four test amounts illustrate the effect of
+unequal response factors. An experimental assay needs its own
+independent check standards.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

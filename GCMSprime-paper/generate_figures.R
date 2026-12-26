@@ -4,17 +4,21 @@
 suppressPackageStartupMessages({
   library(GCMSprime)
   library(logconNMF)
-  library(L0glm)
+  library(Matrix)
 })
 
 dir.create("figures", showWarnings = FALSE, recursive = TRUE)
-L0glm::l0glmThreads(blas = 1L, openmp = 8L)
+logconNMF::logconThreads(blas = 1L, openmp = 8L)
 
 pal_main <- c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9")
 pal_dark <- "#0B1F3A"
 pal_grid <- "#E6E9EF"
 
 # ==============================================================================
+main <- subset(read.csv("../GCMSbenchmark/inst/benchmarks/results/benchmark.csv"),
+               method == "GCMSprime")
+stopifnot(nrow(main) == 1L)
+
 # 1. ACS TABLE OF CONTENTS GRAPHIC (EXACT SPEC: 3.25 in x 1.75 in)
 # ==============================================================================
 cat("=== [1/3] Drawing ACS TOC graphic (3.25 x 1.75 in) ===\n")
@@ -28,7 +32,7 @@ rect(0.4, 0.4, 99.6, 53.6, col = "#F9FBFD", border = "#D5DFEA", lwd = 0.8)
 
 # Title strip at top
 rect(0.4, 44.5, 99.6, 53.6, col = "#0B1F3A", border = NA)
-text(50, 49.1, "GCMSprime: Simultaneous Log-Concave GC–MS Deconvolution",
+text(50, 49.1, "GCMSprime    Simultaneous log-concave GC–MS deconvolution",
      col = "#FFFFFF", font = 2, cex = 0.90)
 
 # --- LEFT BOX: Raw co-eluting chromatogram + overloaded acid ---
@@ -70,7 +74,7 @@ pills <- list(
   list(y1 = 27.8, y2 = 34.8, col = "#FFFFFF", brd = "#0072B2",
        t1 = "Hard Log-Concave NMF", t2 = "Native grids + Jacobians"),
   list(y1 = 18.8, y2 = 25.8, col = "#FFFFFF", brd = "#009E73",
-       t1 = "Exact Rank GIC", t2 = "Overdispersed count loss"),
+       t1 = "GIC rank selection", t2 = "Overdispersed count loss"),
   list(y1 = 9.8,  y2 = 16.8, col = "#FFFFFF", brd = "#D55E00",
        t1 = "Onset RI & MoNA/NIST", t2 = "Weighted SQLite search")
 )
@@ -86,7 +90,8 @@ arrows(64.4, 23.0, 67.8, 23.0, length = 0.05, lwd = 1.4, col = "#0072B2")
 
 # --- RIGHT BOX: Pure Deconvolved Profiles + Pure EI Spectrum + Headline Badge ---
 rect(68.5, 4.5, 97.5, 41.5, col = "#FFFFFF", border = "#CBD5E1", lwd = 0.7)
-text(83.0, 38.8, "Exact Rank & Pure Spectra", col = pal_dark, font = 2, cex = 0.70)
+text(83.0, 38.8, sprintf("Rank %s / %s", format(main$estimated_rank, big.mark = ","),
+                           format(main$true_rank, big.mark = ",")), col = pal_dark, font = 2, cex = 0.70)
 
 # Upper mini-panel: cleanly separated colored profiles
 segments(70.8, 23.2, 95.3, 23.2, col = "#475569", lwd = 0.6)
@@ -101,11 +106,12 @@ segments(70.8, 12.2, 95.3, 12.2, col = "#475569", lwd = 0.6)
 mz_pos <- c(72.5, 74.0, 75.8, 77.5, 79.4, 81.2, 83.8, 86.5, 89.2, 92.4, 94.0)
 mz_h   <- c(2.6,  6.2,  4.1,  1.8,  5.0,  2.3,  3.6,  1.5,  3.0,  1.2,  2.1)
 segments(mz_pos, 12.2, mz_pos, 12.2 + mz_h, col = "#CC79A7", lwd = 1.05)
-text(83.0, 20.4, "Pure EI spectrum (cos 0.9999995)", col = "#475569", cex = 0.54)
+text(83.0, 20.4, sprintf("Median EI cosine %.7f", main$spectral_cosine), col = "#475569", cex = 0.54)
 
 # Quantitative highlight badge at bottom of right box
 rect(70.0, 5.8, 96.0, 10.6, col = "#009E73", border = NA)
-text(83.0, 8.2, "100% Sens/Prec · 0.096% err",
+text(83.0, 8.2, sprintf("%s TP, %d FP · %.3f%% error",
+     format(main$TP, big.mark = ","), main$FP, main$median_area_error_pct),
      col = "#FFFFFF", font = 2, cex = 0.53)
 dev.off()
 cat("Saved figures/toc_graphic.pdf\n")
@@ -125,6 +131,7 @@ writeGCMSCDF(gcmsData2, cdf2)
 
 t1_el <- system.time(
   fit1 <- gcmsDeco(cdf1, file.path(tmp_dir, "gcmsData1.msp"),
+    xlsx_file = file.path(tmp_dir, "gcmsData1.xlsx"),
     nwindows = 1L, precluster = 7L, baseline_df = 1L,
     correlation = "auto", ncores = 8L,
     control = list(initial_relaxed = FALSE, fusion_passes = 0L),
@@ -134,6 +141,7 @@ t1_el <- system.time(
 
 t2_el <- system.time(
   fit2 <- gcmsDeco(cdf2, file.path(tmp_dir, "gcmsData2.msp"),
+    xlsx_file = file.path(tmp_dir, "gcmsData2.xlsx"),
     nwindows = 1L, precluster = 32L,
     correlation = "auto", ncores = 8L,
     control = list(initial_relaxed = TRUE, fusion_passes = 0L),
@@ -146,6 +154,12 @@ cat(sprintf("gcmsData1: rank=%d, GIC=%.1f, elapsed=%.2f s\n",
 cat(sprintf("gcmsData2: rank=%d, GIC=%.1f, elapsed=%.2f s\n",
             fit2$model$rank, as.numeric(GIC(fit2)), t2_el))
 
+# Print complete diagnostics for comparison with the installed-package examples.
+examples <- read.csv("../GCMSprime/pkgdown/assets/gcms/example-results.csv")
+stopifnot(all(examples$compounds == c(fit1$model$rank, fit2$model$rank)),
+          max(abs(examples$GIC - c(GIC(fit1), GIC(fit2)))/examples$GIC) < 1e-6)
+print(fit1$seconds)
+print(fit2$seconds)
 t1 <- as.numeric(rownames(gcmsData1))
 mz1 <- as.numeric(colnames(gcmsData1))
 H1 <- as.matrix(fit1$model$H)
@@ -168,6 +182,19 @@ widths2 <- apply(H2, 2, function(h) {
   t2[max(pos)] - t2[min(pos)]
 })
 acid_idx <- which.max(widths2)
+# Record the exact components displayed, and define the width used in the text.
+inside <- which(H2[, acid_idx] > 0.01 * max(H2[, acid_idx]))
+apices <- apply(H2, 2, which.max)
+shown <- data.frame(
+  dataset = c("gcmsData1", "gcmsData2"),
+  fitted_rank = c(nrow(S1), nrow(S2)),
+  displayed_component = c(4L, acid_idx),
+  nonzero_ions = c(sum(S1[4L, ] > 0), sum(S2[acid_idx, ] > 0)),
+  apex_min = c(t1[which.max(H1[, 4L])], t2[apices[acid_idx]]),
+  width_at_one_percent_min = c(NA_real_, widths2[acid_idx]),
+  other_apices_in_interval = c(NA_integer_, sum(apices %in% inside) - 1L)
+)
+write.csv(shown, "data/gcms-components.csv", row.names = FALSE)
 cat(sprintf("gcmsData2 acid: #%d, width=%.2f min, apex=%.2f min, n_ions=%d\n",
             acid_idx, widths2[acid_idx], t2[which.max(H2[, acid_idx])], sum(S2[acid_idx, ] > 0)))
 
@@ -180,7 +207,7 @@ par(mar = c(3.1, 4.3, 1.8, 0.6), mgp = c(2.0, 0.55, 0), tcl = -0.25, las = 1)
 ymax1 <- max(sqrt(Y1_corr), sqrt(C1)) * 1.15
 plot(t1, rep(0, length(t1)), type = "n", ylim = c(0, ymax1),
      xlab = "Retention time (min)", ylab = "", axes = FALSE,
-     main = "(A) Cuticular hydrocarbons (119 × 670 m/z, rank 6)",
+     main = sprintf("(A) Cuticular hydrocarbons (119 scans, 670 ions, rank %d)", fit1$model$rank),
      cex.main = 0.94, font.main = 2)
 axis(1)
 yt1 <- c(0, 2e5, 4e5, 6e5, 8e5, 1e6)
@@ -201,7 +228,7 @@ for (k in seq_len(ncol(C1))) {
        labels = as.character(k), col = pal_main[k], font = 2, cex = 0.86)
 }
 
-# Panels (B) & (C): Diagnostic EI spectrum of co-eluting hydrocarbon (#4) and beer shark-fin acid (#18)
+# Panels (B) & (C): Diagnostic EI spectrum of co-eluting hydrocarbon (#4) and broadest beer peak
 plot_ei <- function(mz, spec, col_s, title_s, xlim_s) {
   par(mar = c(2.6, 3.2, 1.5, 0.5), mgp = c(1.7, 0.45, 0), tcl = -0.22, las = 1)
   sp <- 100 * spec / max(spec)
@@ -226,7 +253,7 @@ par(mar = c(3.2, 4.3, 1.9, 0.6), mgp = c(2.0, 0.55, 0), tcl = -0.25, las = 1)
 ymax2 <- max(sqrt(C2), sqrt(Y2_corr)) * 1.18
 plot(t2, rep(0, length(t2)), type = "n", ylim = c(0, ymax2), xlim = c(19.0, 25.0),
      xlab = "Retention time (min)", ylab = "", axes = FALSE,
-     main = sprintf("(D) Beer-headspace volatiles (1,764 × 518 m/z, rank %d, adj. weighted R² = 0.9948)", fit2$model$rank),
+     main = sprintf("(D) Beer-headspace volatiles (1,764 scans, 518 ions, rank %d)", fit2$model$rank),
      cex.main = 0.94, font.main = 2)
 axis(1, at = seq(19, 25, by = 1))
 yt2 <- c(0, 2.5e7, 1e8, 2.2e8, 3.5e8)
@@ -269,7 +296,10 @@ cat("Saved figures/fig_real_gcms.pdf\n")
 # ==============================================================================
 cat("\n=== [3/3] Plotting Sensitivity by Quartile & MoNA Library Search ===\n")
 sens <- read.csv("data/sensitivity-by-area.csv", stringsAsFactors = FALSE)
-tim  <- read.csv("data/library_search_weighted_timing.csv", stringsAsFactors = FALSE)
+tim <- read.csv("data/library_search_weighted_timing.csv")
+acc <- subset(read.csv("data/library_search_weighted_accuracy.csv"),
+              cohort == "validation")
+stopifnot(all(tim$queries == 500L), all(acc$queries == 250L))
 
 cairo_pdf("figures/fig_sensitivity_and_mona.pdf", width = 6.9, height = 3.15, pointsize = 8.5)
 layout(matrix(c(1, 2), nrow = 1), widths = c(1.05, 1.0))
@@ -283,9 +313,9 @@ meth_lbl  <- c("GCMSprime", "AMDIS", "alsace", "MS-DIAL", "mzmine", "MSHub", "eR
 meth_col  <- c("#B8261E", "#0072B2", "#475569", "#A6761D", "#009E73", "#CC79A7", "#1B9E77", "#7570B3")
 meth_pch  <- c(19, 17, 15, 18, 16, 4, 2, 1)
 
-plot(NA, xlim = c(0.85, 4.15), ylim = c(74, 102),
+plot(NA, xlim = c(0.85, 4.15), ylim = c(min(74, 100*min(sens$sensitivity[sens$method %in% meth_show])-3), 102),
      xaxt = "n", xlab = "", ylab = "Occurrence sensitivity (%)",
-     main = "(A) Sensitivity by peak-area quartile (8,000 peaks)",
+     main = "(A) Sensitivity by peak-area quartile",
      cex.main = 0.90, font.main = 2)
 axis(1, at = 1:4, labels = q_lbl, padj = 0.4, cex.axis = 0.78)
 abline(h = seq(75, 100, by = 5), col = pal_grid, lwd = 0.55)
@@ -306,25 +336,27 @@ box(col = "#333333", lwd = 0.7)
 
 # Panel (B): MoNA 19,066-spectrum EI library search (top-1 & top-5 validation accuracy + timing)
 par(mar = c(3.5, 3.6, 2.0, 0.6), mgp = c(2.1, 0.5, 0), tcl = -0.25, las = 1)
-# Verified values from identification-theory.Rmd / library_search_weighted_timing.csv
-m_names <- c("Stein–Scott\n(0.41 s)", "JS / Bal.\nMultin. (1.95 s)", "Hellinger\n(0.42 s)", "Cosine /\nAng. (0.36 s)")
-top1_mat <- rbind(
-  Uniform = c(57.2, 49.2, 49.2, 43.6),
-  IDF     = c(57.2, 51.2, 50.8, 44.8),
-  IDF2    = c(56.8, 51.6, 52.4, 44.8)
-)
-top5_mat <- rbind(
-  Uniform = c(68.4, 68.8, 68.8, 62.4),
-  IDF     = c(65.6, 71.2, 70.0, 62.0),
-  IDF2    = c(65.6, 70.8, 70.4, 61.2)
-)
-
+# Use one member of each metric pair with identical rankings. The runtimes
+# belong to the eight-thread 500-query task. Accuracy uses held-out records.
+methods <- c("stein_scott", "jensen_shannon", "hellinger", "cosine")
+seconds <- tim$seconds[match(methods, tim$method)]
+m_names <- sprintf("%s\n%.2f s", c("Stein–Scott", "JS", "Hellinger", "Cosine"), seconds)
+scores <- function(field) {
+  result <- vapply(methods, function(m) {
+    d <- subset(acc, method == m)
+    100 * d[[field]][match(c("none", "idf", "idf_squared"), d$weight)]
+  }, numeric(3))
+  stopifnot(all(is.finite(result)))
+  result
+}
+top1_mat <- scores("top1")
+top5_mat <- scores("top5")
 cols_w <- c("#0072B2", "#009E73", "#E69F00")
-bp <- barplot(top5_mat, beside = TRUE, ylim = c(0, 86),
+bp <- barplot(top5_mat, beside = TRUE, ylim = c(0, 101),
               col = adjustcolor(cols_w, alpha.f = 0.35), border = cols_w, lwd = 0.9,
               names.arg = m_names, cex.names = 0.72,
               ylab = "Validation retrieval accuracy (%)",
-              main = "(B) MoNA EI search (19,066 spectra, 500 queries)",
+              main = "(B) MoNA retrieval on 250 validation queries",
               cex.main = 0.90, font.main = 2)
 abline(h = seq(0, 80, by = 20), col = pal_grid, lwd = 0.5)
 # Overlay top-5 translucent bars and solid top-1 bars cleanly
@@ -333,10 +365,12 @@ barplot(top5_mat, beside = TRUE, add = TRUE, axes = FALSE, axisnames = FALSE,
 barplot(top1_mat, beside = TRUE, add = TRUE, axes = FALSE, axisnames = FALSE,
         col = cols_w, border = NA)
 
-# Annotate peak top-1 (57.2%) and peak top-5 (71.2%)
-text(bp[1, 1], 57.2 - 5.5, "57.2", col = "#FFFFFF", font = 2, cex = 0.62)
-text(bp[2, 2], 71.2 + 3.0, "71.2%", col = "#007A57", font = 2, cex = 0.68)
-text(bp[1, 1], 68.4 + 3.0, "68.4%", col = "#005A8D", font = 2, cex = 0.66)
+i <- which.max(top1_mat)
+j <- which.max(top5_mat)
+text(bp[i], top1_mat[i] - 4.5, sprintf("%.1f", top1_mat[i]),
+     col = "white", font = 2, cex = .61)
+text(bp[j], top5_mat[j] + 3.2, sprintf("%.1f", top5_mat[j]),
+     col = pal_dark, font = 2, cex = .65)
 
 legend("topright", bty = "n", cex = 0.68, ncol = 2,
        legend = c("Uniform", "IDF", "IDF²", "Solid = Top-1", "Light = Top-5"),

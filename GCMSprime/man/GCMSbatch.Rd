@@ -86,7 +86,7 @@ If acquisition dates are absent, pass explicit relative sample paths in
 \code{batch} supports \code{method="cosine"} or \code{"hellinger"}, \code{align=TRUE},
 \code{coupling=list()} for \code{\link[logconNMF:logconNMF]{logconNMF::logconNMF()}} controls, \code{sample_order=NULL},
 \code{exposure=NULL}, \code{resume=FALSE}, \code{plots=FALSE}, \code{workers=NULL} and optional \code{cache}.
-\code{workers} controls simultaneous file imports and sample-level PSF fits.
+\code{workers} controls concurrency for file imports, independent pooled PSF windows and sample-level fits.
 For a local rank search on count data use \code{batch=list(coupling=list(penalty_search=TRUE))}.
 The search refits overlapping peaks on the original scans and ion channels.
 For a more extensive search, pass \code{refinement_sweeps=100L},

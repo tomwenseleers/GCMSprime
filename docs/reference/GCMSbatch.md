@@ -112,8 +112,8 @@ paths in `batch=list(sample_order=...)`.
 [`logconNMF::logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.html)
 controls, `sample_order=NULL`, `exposure=NULL`, `resume=FALSE`,
 `plots=FALSE`, `workers=NULL` and optional `cache`. `workers` controls
-simultaneous file imports and sample-level PSF fits. For a local rank
-search on count data use
+concurrency for file imports, independent pooled PSF windows and
+sample-level fits. For a local rank search on count data use
 `batch=list(coupling=list(penalty_search=TRUE))`. The search refits
 overlapping peaks on the original scans and ion channels. For a more
 extensive search, pass `refinement_sweeps=100L`, `penalty_search=TRUE`

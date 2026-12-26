@@ -47,7 +47,7 @@ GCMS_pooled_starts <- function(manifest, args, output, precluster, ncores, worke
   }, numeric(n))
   weight <- colSums(totals)
   phi <- vapply(slices,function(x) x$spec$dispersion,0)
-  ctrl <- utils::modifyList(list(fit=list(IC=if(is.character(args$lambda)) args$lambda else "gic")),
+  ctrl <- utils::modifyList(list(workers=workers,fit=list(IC=if(is.character(args$lambda)) args$lambda else "gic")),
     args$psf_control[setdiff(names(args$psf_control),"standard")])
   standard <- args$psf_control$standard
   standard_file <- manifest$alkanes_file[1L]

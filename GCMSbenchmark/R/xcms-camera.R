@@ -14,8 +14,10 @@ bench_xcms_camera <- function(files,out,ncores,control,timeout,dots) {
     min_ions=min_ions,detection=control$detection,fwhm_grouping=control$fwhm_grouping,
     grouping=control$grouping,alignment=control$alignment),config)
   rscript <- file.path(R.home("bin"),if (.Platform$OS.type=="windows") "Rscript.exe" else "Rscript")
+  # R CMD check sets R_TESTS to a file relative to the parent test directory.
+  # The worker runs in a separate directory and reads its setup from config.
   run <- bench_time(run_logged(rscript,c("--vanilla",adapter_asset("run-xcms-camera.R"),
-    config,result),out,file.path(out,"run.log"),timeout))
+    config,result),out,file.path(out,"run.log"),timeout,env=c(R_TESTS="")))
   native <- readRDS(result)
   ids <- attr(native,"alignment_ids")
   parts <- lapply(seq_along(files),function(i) {

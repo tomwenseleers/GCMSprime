@@ -216,7 +216,7 @@ libraryMetadata(lib)
 #>   id    name formula  cas inchi inchikey smiles license    source source_id
 #> 1  1 example    <NA> <NA>  <NA>     <NA>   <NA>    <NA> Standards      <NA>
 #>         origin source_line npeaks pseudocount          source_file
-#> 1 experimental           1      2          NA file74105f175ed2.msp
+#> 1 experimental           1      2          NA filebb1c292957bd.msp
 #>   source_record format inchikey14
 #> 1             1    msp       <NA>
 branched <- importlib("methylalkanes", max_spectra = 3)

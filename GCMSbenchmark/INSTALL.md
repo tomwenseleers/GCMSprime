@@ -7,20 +7,21 @@ application.
 
 ## R packages
 
-Use a current R version. Compiling L0glm, logconNMF and GCMSprime on Windows
+Use a current R version. Compiling autoSelect, autoCluster, logconNMF and GCMSprime from source on Windows
 requires the [Rtools version matching R](https://cran.r-project.org/bin/windows/Rtools/).
-For R 4.5, use Rtools45. macOS requires the command-line developer tools and
+For Windows x64 with R 4.5 or 4.6, the [precompiled packages](https://tomwenseleers.github.io/GCMSprime/articles/get-started.html) also work without Rtools. macOS requires the command-line developer tools and
 a compatible Fortran compiler. Linux requires a C++17 toolchain and the
 development libraries requested by the R package installers.
 
 ```r
 install.packages(c("remotes", "BiocManager", "clue", "processx", "ggplot2",
                    "erah", "future", "ncdf4"))
-remotes::install_github("tomwenseleers/L0glm", subdir = "L0glm")
+remotes::install_github("tomwenseleers/autoSelect", subdir = "autoSelect")
+remotes::install_github("tomwenseleers/autoCluster", subdir = "autoCluster")
 remotes::install_github("tomwenseleers/logconNMF", subdir = "logconNMF")
 remotes::install_github("tomwenseleers/GCMSprime", subdir = "GCMSprime")
 remotes::install_github("tomwenseleers/GCMSprime", subdir = "GCMSbenchmark")
-BiocManager::install(c("mzR", "xcms", "CAMERA", "BiocParallel"))
+BiocManager::install(c("mzR", "xcms", "CAMERA", "BiocParallel", "alsace"))
 ```
 
 The R workflows use GCMSprime, eRah, and xcms + CAMERA. mzR supplies the
@@ -132,7 +133,7 @@ h5py 3.15.1, scikit-learn 1.7.2 and netCDF4 1.7.4.
 ## Check the selected setup
 
 ```r
-packages <- c("L0glm", "logconNMF", "GCMSprime", "GCMSbenchmark", "erah",
+packages <- c("autoSelect", "autoCluster", "logconNMF", "GCMSprime", "GCMSbenchmark", "erah",
               "xcms", "CAMERA", "mzR", "ncdf4", "ggplot2")
 setNames(vapply(packages, requireNamespace, logical(1), quietly = TRUE), packages)
 file.exists(control[["MS-DIAL"]]$exe)

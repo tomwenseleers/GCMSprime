@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R • GCMSprime</title>
+<title>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,10 +78,7 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header">
-<img src="logo.png" class="logo" alt=""><h1 id="gcmsprime">GCMSprime<a class="anchor" aria-label="anchor" href="#gcmsprime"></a>
-</h1>
-</div>
+
 <div class="l0-hero">
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">
@@ -91,7 +88,7 @@ GCMSprime   /   GC–MS analysis in R
 Separate peaks.<br><span>Quantify compounds.</span><br>Identify unknowns.
 </h1>
 <p class="l0-lead">
-Only GCMSprime estimated the true compound number of 1000 exactly and called <strong>all 8000 peaks with zero false positives</strong> in our comparison of eight deconvolution programs on 16 simulated chromatograms.
+Only GCMSprime estimated the exact number of compounds (1,000) and called <strong>all 8,000 peaks with zero false positives</strong> in our comparison of eight deconvolution programs on 16 simulated chromatograms.
 </p>
 <p class="l0-lead">
 With <a class="link-light" href="articles/quantification.html">external standards</a>, GCMSprime also reports the amount of each compound in <strong>µg per extract</strong>, with 95% confidence or tolerance intervals.
@@ -103,7 +100,7 @@ With <a class="link-light" href="articles/quantification.html">external standard
 <p><img class="l0-hero-logo" src="logo-dark.svg" alt="GCMSprime" width="240" height="280"></p>
 </div>
 <div class="l0-stat-grid">
-<p><a href="articles/benchmarks.html#sixteen-simulated-chromatograms"><strong>0.1%</strong><span>median absolute peak area error, compared with 3.6% for the next best program</span></a> <a href="articles/benchmarks.html#scalability"><strong>50,000 / 50,000</strong><span>peaks recovered in 100 simulated samples, only one false positive</span></a> <a href="articles/benchmarks.html#icicle-identification"><strong>Under 10 s</strong><span>for 1,000 queries against 87 million ICICLE in-silico predicted EI spectra (cached)</span></a></p>
+<p><a href="articles/benchmarks.html#sixteen-simulated-chromatograms"><strong>0.1%</strong><span>median absolute peak area error, compared with 3.6% for the next best program</span></a> <a href="articles/benchmarks.html#scalability"><strong>49,999 / 50,000</strong><span>peaks recovered in 100 simulated samples, only 5 false positives</span></a> <a href="articles/benchmarks.html#icicle-identification"><strong>8.6 s</strong><span>for 1,000 queries against 87 million ICICLE in-silico predicted EI spectra (cached)</span></a></p>
 </div>
 <p><strong>No other <a href="articles/software-comparison.html">open-source or commercial GC–MS software</a></strong> in our comparison combines automatic rank selection across full chromatograms, log-concave peak fitting for each sample, quantification with external standards and offline searches of the entire ICICLE library with predicted retention indices.</p>
 <p><span id="automatic-deconvolution-for-single-samples"></span> <span id="automatic-deconvolution-for-multiple-samples"></span> <span id="benchmarks-against-other-software"></span> <span id="automatic-rank-recovery-on-full-chromatograms"></span> <span id="elution-profile-recovery"></span> <span id="id_100-sample-scalability-benchmark"></span> <span id="comparison-with-other-software"></span></p>
@@ -116,7 +113,7 @@ With <a class="link-light" href="articles/quantification.html">external standard
 <p><strong>Peak area accuracy across eight programs</strong></p>
 <p><a href="reference/figures/simulated-16-area-predictions.png"><img src="reference/figures/simulated-16-area-predictions.png" alt="Estimated versus true peak areas in 16 simulated chromatograms. GCMSprime’s 8,000 points closely follow the diagonal."></a></p>
 <p><em>The dashed diagonal marks exact agreement. For GCMSprime, the adjusted R² on the log₁₀ scale exceeded <strong>0.9999</strong> across all 8,000 peaks.</em> <a href="articles/benchmarks.html#quantification-and-spectral-recovery">Compare all eight programs</a></p>
-<p>On a 64 GB laptop, GCMSprime took <strong>27 seconds per sample</strong> for 16 chromatograms and <strong>80 seconds per sample</strong> for <a href="articles/benchmarks.html#scalability">100 chromatograms</a>. The larger fit used about <strong>8 GiB</strong> of peak memory and estimated 5,003 components for 5,000 simulated compounds.</p>
+<p>On a 64 GB laptop, GCMSprime took <strong>22 seconds per sample</strong> for 16 chromatograms and <strong>55 seconds per sample</strong> for <a href="articles/benchmarks.html#scalability">100 chromatograms</a>. The larger fit used <strong>12.1 GiB</strong> of peak memory and estimated 5,002 components for 5,000 simulated compounds.</p>
 <p>Put the sample CDF files in <code>chromatograms/</code> and an alkane ladder in <code>chromatograms/standards/</code> for retention index (RI) calibration.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
@@ -154,13 +151,14 @@ With <a class="link-light" href="articles/quantification.html">external standard
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">icicle</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/searchICICLE.html">searchICICLE</a></span><span class="op">(</span><span class="va">fit</span>, index <span class="op">=</span> <span class="va">db</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">icicle</span><span class="op">$</span><span class="va">matches</span>, <span class="st">"results/icicle_candidates.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p>Searching <strong>1,000 experimental NIST spectra</strong> against <strong>87 million ICICLE in-silico predicted EI spectra</strong> took <strong>under 10 seconds</strong> with the index cached and 16 threads. The correct molecular connectivity ranked first for <strong>65%</strong> of queries and in the top five for <strong>85%</strong>.</p>
+<p>Searching <strong>1,000 experimental NIST spectra</strong> against <strong>87 million ICICLE in-silico predicted EI spectra</strong> took <strong>8.6 seconds</strong> with the index cached and 16 threads. The correct molecular connectivity ranked first for <strong>65%</strong> of queries and in the top five for <strong>85%</strong>.</p>
 <p><a href="articles/icicle-search.html">ICICLE tutorial</a> · <a href="articles/benchmarks.html#icicle-identification">Identification benchmarks and validation</a></p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <p><a href="articles/get-started.html">Install GCMSprime and run your first batch</a>. Windows binaries for R 4.5 and 4.6 install without Rtools.</p>
+<p><strong>GCMSprime 0.2.1</strong> · <a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.1.zip">R 4.5 ZIP</a> · <a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.1.zip">R 4.6 ZIP</a> · <a href="https://tomwenseleers.github.io/GCMSprime/src/contrib/GCMSprime_0.2.1.tar.gz">Source</a></p>
 <details><summary>
 Windows installation commands
 </summary><p>In a fresh R session, paste this block into the console. R selects the matching Windows binaries and installs the dependencies from CRAN.</p>

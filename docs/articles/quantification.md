@@ -468,3 +468,12 @@ creates 17 CDF files in a temporary directory, deconvolves the standards
 and samples, checks library matches and compares all three methods with
 known masses. It uses artificial spectra and requires `ncdf4` and
 `openxlsx`.
+
+The two simulated analytes produced 1.4 and 0.7 times the response of
+their nearest alkanes at the same mass. Across two samples per analyte,
+the [median absolute percentage
+error](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/external-standards.csv)
+was 40.60% with the uncorrected alkane calibration, 0.14% with the known
+relative response factors and 0.18% with pure standards. These four test
+amounts illustrate the effect of unequal response factors. An
+experimental assay needs its own independent check standards.

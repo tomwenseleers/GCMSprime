@@ -15,7 +15,7 @@ runFullBenchmarkGIC <- function(directory, output_dir, ncores = 16L) {
     method = "standard", nwindows = 10L, precluster = 1L, ncores = min(8L, ncores))
   rm(raw)
   fit <- GCMSprime::gcmsDeco(dirname(files[1L]), output_dir = file.path(output_dir, "analysis"),
-    ncores = ncores, psf_control = list(standard = standard),
+    ncores = ncores, psf_control = list(standard = standard, workers = min(10L, ncores)),
     batch = list(workers = min(8L, ncores), coupling = list(penalty_search = TRUE)),
     truth.profiles = profiles, objective.trace = TRUE, verbose = TRUE)
   elapsed <- proc.time()[["elapsed"]] - started

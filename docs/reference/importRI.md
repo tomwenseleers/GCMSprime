@@ -114,7 +114,7 @@ if (all(vapply(c("DBI", "RSQLite", "jsonlite"), requireNamespace,
   retentionIndices(ri, phase = "DB5")
 }
 #>   id               source source_record source_id observation provider name
-#> 1  1 file74106bc96fa3.sdf             1      <NA>           1      SDF <NA>
+#> 1  1 filebb1c2a927727.sdf             1      <NA>           1      SDF <NA>
 #>   inchikey reported_key key_status value            column_class phase_class
 #> 1     <NA>         <NA>    missing  1050 Semi-standard non-polar         DB5
 #>    convention column column_type program       origin

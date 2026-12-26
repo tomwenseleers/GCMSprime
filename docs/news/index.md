@@ -1,5 +1,21 @@
 # Changelog
 
+## GCMSprime 0.2.1
+
+- Repeated the full chromatogram benchmarks. The 16-sample fit recovered
+  the exact rank of 1,000 and all 8,000 peaks with zero false positives
+  in 22.19 s per sample on Windows R 4.5.0. The independent R 4.6.2 run
+  took 22.47 s per sample and recovered the same compounds and peaks.
+- The 100-sample fit selected 5,002 components for 5,000 generating
+  compounds, recovered 49,999 of 50,000 peaks with only 5 false
+  positives and took 54.53 s per sample (12.13 GiB peak process-tree
+  working set).
+- Batch fits now share the worker budget between independent windows
+  when refining the pooled point spread function. Use
+  `psf_control = list(workers = 1L)` to run this step serially.
+- Updated the 16- and 100-sample benchmarks and the Windows binaries for
+  R 4.5 and 4.6.
+
 ## GCMSprime 0.2.0
 
 - Decoupled completely from the unpublished `L0glm` package: channel
@@ -17,14 +33,14 @@
   and `GCMSdeco_directory()`, together with all eight identity-link
   noise models from `logconNMF 0.2.0` (including
   `inverse.gaussian("identity")`).
-- Replaced the R-level sparse CDF scan binning loop in `GCMS_read_cdf()`
-  with a zero-copy C++17 dense nominal-m/z binner (`cdf_bin_cpp()`),
-  reading and binning 10,000 × 550 (5.5 million points) in 0.43 s with
-  bit-exact equality.
-- Added an exact O(log L) sorted-RI binary-search candidate index to
-  `library_search_cpp()`, accelerating RI-windowed (±30) library
-  searches by ~7.3× (0.070 s vs 0.510 s for 500 queries × 20,017 spectra
-  on 8 threads) with identical ranked results.
+- The native nominal-mass CDF reader (`cdf_bin_cpp()`) read and binned
+  10,000 scans by 550 channels in 0.590 s, reproducing all 5.5 million
+  counts.
+- `library_search_cpp()` locates the ends of a retention-index window by
+  binary search. Scoring 500 queries against 20,017 spectra took 0.280 s
+  at ±30 RI units and 0.810 s without the filter. With eight threads,
+  the five best matches for every query agreed with a direct search of
+  the eligible references.
 
 ## GCMSprime 0.1.0.9028
 

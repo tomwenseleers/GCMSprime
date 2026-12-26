@@ -6,6 +6,11 @@ stopifnot(length(args)==3L, length(list.files(args[1L], "[.]cdf$", ignore.case=T
 out <- args[3L]
 if (dir.exists(file.path(out,"analysis"))) stop("Use a fresh analysis directory.")
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
+print(sessionInfo())
+stopifnot(!"L0glm" %in% loadedNamespaces())
+Sys.setenv(R_LIBS=paste(.libPaths(),collapse=.Platform$path.sep))
+# Larger spectral stripes fit the 64 GiB test system.
+options(logconNMF.stripe_MiB = 4096L)
 ncores <- 16L
 set.seed(171117L)
 start <- proc.time()[["elapsed"]]
@@ -15,9 +20,10 @@ psf <- estimatePSF(standard$Y,time=standard$time,family=quasipoisson("identity")
 rm(standard)
 calibration <- proc.time()[["elapsed"]]-start
 batch <- gcmsDeco(args[1L],output_dir=file.path(out,"analysis"),ncores=ncores,
-  psf_control=list(standard=psf),
+  psf_control=list(standard=psf,workers=min(10L,ncores)),
   batch=list(workers=8L,coupling=list(penalty_search=TRUE)),verbose=TRUE)
 elapsed <- proc.time()[["elapsed"]]-start
+stopifnot(!"L0glm" %in% loadedNamespaces())
 summary <- cbind(data.frame(mode="package", samples=100L,seconds=elapsed,calibration_seconds=calibration),
   batch$coupled$conditional_objective)
 summary$GIC <- as.numeric(GCMSprime::GIC(batch))

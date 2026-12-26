@@ -109,7 +109,7 @@ The output directory contains the following files.
 
 Spectral text cells are unwrapped and list fragments by decreasing intensity.
 Sample objects retain factor matrices and CDF paths. The initial grouped regressions run in parallel over samples, subject to the available RAM and the total core budget. During the joint count fit, logconNMF keeps observations and fitted means on disk. It reads local scan windows for profile updates and blocks of original ions for the shared spectrum and background updates. Both operations use OpenMP.
-Use `batch=list(workers=4L)` to cap file-import and PSF worker counts. For this workflow, `experiment$parallel$workers` and `experiment$parallel$threads` describe the grouped PSF regressions. `ncores` sets the total thread budget for joint refinement.
+`ncores` sets the total thread budget. `batch = list(workers = 4L)` requests four sample workers. To choose the number of workers for pooled PSF refinement separately, use `psf_control = list(workers = 4L)`. The sample regressions and PSF windows run in successive stages. `experiment$parallel$workers` and `experiment$parallel$threads` describe the sample regressions.
 
 To reuse an ion grouping learned from a pooled time-binned chromatogram or from reference spectra, pass the saved channel map through `precluster`. [Channel groups](https://tomwenseleers.github.io/logconNMF/reference/channelGroups.html)
 
@@ -160,19 +160,39 @@ experiment <- annotateRI(experiment, cal, phase="DB5",
   xlsx_file="beer_results/experiment.xlsx")
 ```
 
-A 26-column spline basis with ion-specific nonnegative coefficients allows
-the background spectrum to change through each chromatogram. The fit used
-four threads per worker and retained **642 shared identities and 1,077 occurrences**.
+A 28-column spline basis with separate nonnegative coefficients for each ion
+lets the background spectrum vary through the run. With four threads per
+worker the joint fit retained **657 shared identities and 1,065 occurrences**.
 
 | Sample | Occurrences | Dispersion | Sample quasi-GIC | Adjusted weighted R² |
 |:--|--:|--:|--:|--:|
-| 502131900304_a | 549 | 631.78 | 14,331,151 | 0.98415 |
-| 54040014_a | 528 | 617.21 | 15,129,017 | 0.98334 |
+| 502131900304_a | 535 | 631.78 | 15,608,431 | 0.98155 |
+| 54040014_a | 530 | 617.21 | 13,329,561 | 0.98493 |
 
-The joint quasi-GIC was **28,544,609**, with each shared spectrum charged once.
-The two beer CDFs took **314.37 s** from input through export. Preparation and PSF calibration took 141.05 s, grouped regression and joint refinement 166.28 s, and result construction and export 6.60 s. RI calibration added 3.01 s and RI annotation and export added 3.57 s, bringing the total to **320.95 s** before plotting.
+The joint quasi-GIC was **28,077,837**, counting each shared spectrum once.
+The two beer CDFs took **270.42 s** from input through export.
+Sample preparation and PSF calibration took 122.31 s, grouped regression and
+joint refinement 141.44 s, and result construction and export 6.18 s.
+Calibrating the retention indices added 2.04 s. Annotation and export
+added 3.53 s, bringing the total to **275.99 s** before plotting.
 
-Using the Agilent NIST records, a ±30 RI window and a minimum spectral cosine of 0.85, the two beers yielded **209 and 203 distinct reciprocal identifications**. There were 90 and 71 additional forward assignments to identities already called in the respective samples. These are tentative identifications in beers of unknown composition.
+With the Agilent NIST library, an RI tolerance of ±30 and a minimum spectral
+cosine of 0.85, we obtained **201 and 199 distinct reciprocal matches**.
+A further 77 and 69 forward assignments repeated identities already called in
+the same sample. These identifications are tentative because we do not know
+the true composition of either beer.
+
+**Sensitivity to the alkane calibration.** In this experiment, 19 baseline
+splines in the alkane standard reached the iteration limit. Raising it from
+100 to 500 removed the warnings. The same 15 calibration peaks were found.
+The largest change in a normalised kernel coefficient was 5.4 × 10⁻¹³
+on the standard and 0.00216 after the pooled fit. Refitting the two
+beers gave 650 shared components (quasi-GIC 28,426,350) and
+195 and 199 reciprocal library matches. Of those, 176 and 172 identities
+were also found with the default fit. The fitted ion intensities changed by
+0.97% and 0.82% in relative Frobenius norm. Even similar reconstructions
+can give different assignments for individual peaks.
+[Paired comparison](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/beer_calibration_sensitivity.csv).
 
 Diagnostic ions identify all 17 alkanes from C7 to C23. The retention coordinate
 is the 1%-height onset plus half the local narrow-peak width at that height.
@@ -211,9 +231,8 @@ profile fitting and spectral recovery.
 
 In the 16-sample simulation the fit selected **1,000 factors for 1,000 compounds**
 and recovered all **8,000 peaks with zero false positives**. It took
-26.79 seconds per sample and used 7.17 GiB of peak memory. On the same
-eight peaks in sample 002, adding the other injections reduced median
-absolute peak area error from 1.73% to 0.636% in a separate window test.
+22.19 seconds per sample and used 6.38 GiB of peak memory. In a separate 150-scan window test, the median absolute area error for the
+eight peaks in sample 002 was 0.782% when analysed alone and 0.306% in the joint fit.
 
 <span id="cross-sample-compound-grouping"></span>
 
@@ -230,11 +249,11 @@ absolute peak area error from 1.73% to 0.636% in a separate window test.
 
 ### Convergence behaviour
 
-In a separate run on the same 16 chromatograms, the blind fit showed smooth, monotonic descent in the original-ion GIC over eight sweeps. Its final GIC differed by only **0.19%** from that of a second fit started at the true elution profiles and compound identities and run for the same eight sweeps. Both fits estimated spectra, areas, elution profiles and background from the observed counts.
+In a separate run on the 16 chromatograms, the original-ion GIC decreased monotonically from 47,008,997 to 32,571,281 over eight sweeps. The blind fit finished within **0.29%** of the GIC obtained after the same eight sweeps from the true elution profiles and identities. Both runs estimated spectra, peak shapes, areas and background from the observed counts.
 
 [![Original-ion GIC over eight sweeps of the blind fit on 16 full chromatograms](../reference/figures/full-benchmark-gic-gap.png)](../reference/figures/full-benchmark-gic-gap.png)
 
-The curve joins 29 recorded updates. Several can occur within a sweep as the active set changes. The percentage gap is the absolute difference in final GIC divided by the magnitude of the truth-initialised fit’s GIC.
+The curve joins 29 recorded values. Each sweep can update several blocks of the model. We divide the absolute difference in final GIC by the magnitude of the GIC from the truth-initialised fit. This empirical gap measures agreement between two starts.
 
 [Block-level GIC trace](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-trace.csv) · [Final GIC values](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv).
 
@@ -245,8 +264,7 @@ and the [simultaneous NMF tutorial](https://tomwenseleers.github.io/logconNMF/ar
 
 ## 100-sample scalability benchmark
 
-With 100 simulated chromatograms the fit recovered all 50,000 peaks with
-only one false positive. It estimated **5,003 components for 5,000 compounds**.
-Three compounds each split across two fitted spectra. The batch took
-133.58 minutes on a 64 GB laptop, with a peak working set of 8.1 GiB.
+With 100 simulated chromatograms the fit recovered 49,999 of 50,000 peaks with
+only 5 false positives. It estimated **5,002 components for 5,000 compounds**.
+No compound was split across two or more credited factors. The batch took 54.53 seconds per sample on a 64 GB laptop, with a peak working set of 12.13 GiB.
 [Design, rank and quantification results](benchmarks.html#scalability)

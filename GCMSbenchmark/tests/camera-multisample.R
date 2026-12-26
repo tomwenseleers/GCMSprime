@@ -17,7 +17,12 @@ if (all(vapply(deps,requireNamespace,logical(1),quietly=TRUE))) {
   fit <- GCMSbenchmark(files,file.path(work,"joint"),method="xcms+CAMERA",
     control=list("xcms+CAMERA"=config))
   z <- fit$methods[["xcms+CAMERA"]]
-  stopifnot(z$status=="ok",nrow(z$peaks)==2L,z$shared>=1L,length(unique(z$peaks$group))==1L,
+  if (!identical(z$status,"ok")) {
+    logs <- list.files(work,pattern="^run[.]log$",recursive=TRUE,full.names=TRUE)
+    for (f in logs) cat(utils::tail(readLines(f,warn=FALSE),12L),sep="\n")
+    stop(z$message,call.=FALSE)
+  }
+  stopifnot(nrow(z$peaks)==2L,z$shared>=1L,length(unique(z$peaks$group))==1L,
     fit$summary$estimated_rank==z$shared,all(z$peaks$group %in% z$alignment_ids))
   base_mz <- vapply(z$spectra,function(p) p[which.max(p[,2]),1],numeric(1))
   stopifnot(all(base_mz==ifelse(z$peaks$sample=="b",50,53)))

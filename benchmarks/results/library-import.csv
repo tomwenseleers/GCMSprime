@@ -1,0 +1,7 @@
+"source","backend","spectra","seconds","MB"
+"MoNA","memory","10000","17.92","44.705912"
+"MoNA","sqlite","10000","20.87","35.831808"
+"Agilent export","memory","10000","26.7","25.782312"
+"Agilent export","sqlite","10000","29.14","15.867904"
+"Shimadzu export","memory","10000","23.88","29.510464"
+"Shimadzu export","sqlite","10000","25.44","19.042304"

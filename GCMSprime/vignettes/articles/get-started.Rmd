@@ -38,7 +38,7 @@ binary_version <- as.character(utils::packageVersion("GCMSprime"))
 
 If you already have the dependencies, you can also download GCMSprime `r binary_version` for manual installation. Choose the ZIP that matches your R version.
 
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_`r binary_version`.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_`r binary_version`.zip)
+[R 4.5.x ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_`r binary_version`.zip) · [R 4.6.x ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_`r binary_version`.zip)
 
 ### Building from source
 

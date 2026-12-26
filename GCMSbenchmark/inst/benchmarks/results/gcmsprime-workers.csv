@@ -1,3 +1,4 @@
 "phase_parameter","value"
 "workers",8
 "threads",2
+"pooled_psf_workers",10

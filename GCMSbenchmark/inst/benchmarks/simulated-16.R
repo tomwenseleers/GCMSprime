@@ -145,7 +145,7 @@ fitFullBenchmark <- function(directory, method, control = list(), ncores = 16L) 
     calibration_s <- proc.time()[["elapsed"]] - start
     fit_start <- proc.time()[["elapsed"]]
     fit <- GCMSprime::gcmsDeco(dirname(files[1L]), output_dir = file.path(out, "analysis"),
-      ncores = ncores, psf_control = list(standard = standard),
+      ncores = ncores, psf_control = list(standard = standard, workers = min(10L, ncores)),
       batch = list(workers = min(8L, ncores), coupling = list(penalty_search = TRUE)), verbose = TRUE)
     elapsed <- proc.time()[["elapsed"]] - fit_start
     saveRDS(list(seconds = elapsed, calibration_s = calibration_s, result = fit),

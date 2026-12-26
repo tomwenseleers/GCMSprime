@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,11 +50,19 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.1" id="gcmsprime-021">GCMSprime 0.2.1<a class="anchor" aria-label="anchor" href="#gcmsprime-021"></a></h2>
+<ul><li>Repeated the full chromatogram benchmarks. The 16-sample fit recovered the exact rank of 1,000 and all 8,000 peaks with zero false positives in 22.19 s per sample on Windows R 4.5.0. The independent R 4.6.2 run took 22.47 s per sample and recovered the same compounds and peaks.</li>
+<li>The 100-sample fit selected 5,002 components for 5,000 generating compounds, recovered 49,999 of 50,000 peaks with only 5 false positives and took 54.53 s per sample (12.13 GiB peak process-tree working set).</li>
+<li>Batch fits now share the worker budget between independent windows when refining the pooled point spread function. Use <code>psf_control = list(workers = 1L)</code> to run this step serially.</li>
+<li>Updated the 16- and 100-sample benchmarks and the Windows binaries for R 4.5 and 4.6.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="gcmsprime-020">GCMSprime 0.2.0<a class="anchor" aria-label="anchor" href="#gcmsprime-020"></a></h2>
 <ul><li>Decoupled completely from the unpublished <code>L0glm</code> package: channel dissimilarities now use <code><a href="https://tomwenseleers.github.io/autoCluster/reference/cluster_dist.html" class="external-link">autoCluster::cluster_dist()</a></code>, thread control uses <code><a href="https://tomwenseleers.github.io/logconNMF/reference/logconThreads.html" class="external-link">logconNMF::logconThreads()</a></code>, and deconvolution builds directly on <code>logconNMF (&gt;= 0.2.0)</code> (with <code>autoSelect</code> and <code>autoCluster</code>).</li>
 <li>Added harmonised penalized-deviance selection arguments <code>ic</code> (<code>"prediction"</code> for minimax predictive risk, <code>"support"</code> for FWER-calibrated support recovery at level <code>alpha</code>, alongside <code>"gic"</code>, <code>"bic"</code>, <code>"ebic"</code>, <code>"mbic"</code>, and <code>"aic"</code>) to <code><a href="../reference/gcmsDeco.html">gcmsDeco()</a></code> and <code>GCMSdeco_directory()</code>, together with all eight identity-link noise models from <code>logconNMF 0.2.0</code> (including <code>inverse.gaussian("identity")</code>).</li>
-<li>Replaced the R-level sparse CDF scan binning loop in <code>GCMS_read_cdf()</code> with a zero-copy C++17 dense nominal-m/z binner (<code>cdf_bin_cpp()</code>), reading and binning 10,000 × 550 (5.5 million points) in 0.43 s with bit-exact equality.</li>
-<li>Added an exact O(log L) sorted-RI binary-search candidate index to <code>library_search_cpp()</code>, accelerating RI-windowed (±30) library searches by ~7.3× (0.070 s vs 0.510 s for 500 queries × 20,017 spectra on 8 threads) with identical ranked results.</li>
+<li>The native nominal-mass CDF reader (<code>cdf_bin_cpp()</code>) read and binned 10,000 scans by 550 channels in 0.590 s, reproducing all 5.5 million counts.</li>
+<li>
+<code>library_search_cpp()</code> locates the ends of a retention-index window by binary search. Scoring 500 queries against 20,017 spectra took 0.280 s at ±30 RI units and 0.810 s without the filter. With eight threads, the five best matches for every query agreed with a direct search of the eligible references.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0.9028" id="gcmsprime-0109028">GCMSprime 0.1.0.9028<a class="anchor" aria-label="anchor" href="#gcmsprime-0109028"></a></h2>

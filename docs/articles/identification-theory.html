@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -460,42 +460,54 @@ rankings.</p>
 <tbody>
 <tr class="odd">
 <td align="left">Stein–Scott</td>
-<td align="right">0.41 s</td>
+<td align="right">0.46 s</td>
 </tr>
 <tr class="even">
 <td align="left">Cosine</td>
-<td align="right">0.37 s</td>
+<td align="right">0.41 s</td>
 </tr>
 <tr class="odd">
 <td align="left">Angular</td>
-<td align="right">0.36 s</td>
+<td align="right">0.41 s</td>
 </tr>
 <tr class="even">
 <td align="left">Stein–Scott angular</td>
-<td align="right">0.40 s</td>
+<td align="right">0.47 s</td>
 </tr>
 <tr class="odd">
 <td align="left">Hellinger</td>
-<td align="right">0.42 s</td>
+<td align="right">0.50 s</td>
 </tr>
 <tr class="even">
 <td align="left">Jensen–Shannon</td>
-<td align="right">1.97 s</td>
+<td align="right">2.19 s</td>
 </tr>
 <tr class="odd">
 <td align="left">Balanced multinomial</td>
-<td align="right">1.95 s</td>
+<td align="right">2.23 s</td>
 </tr>
 </tbody>
 </table>
 <p>Search times are medians of three runs for all 500 queries, with IDF
 weights and eight OpenMP threads on an Intel Core i9-11950H. They
 include preparation of the candidates from an imported in-memory
-library. Import and the 0.09 s reusable IDF calculation are separate.
+library. Import and the 0.19 s reusable IDF calculation are separate.
 The <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/library_search_weights.R" class="external-link">benchmark
 script</a> accepts a MoNA MSP file directly. The <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/results" class="external-link">run
 metadata and aggregate results</a> identify the source snapshot and
 retain the replicate timings.</p>
+<div class="section level3">
+<h3 id="effect-of-the-retention-index-window">Effect of the retention-index window<a class="anchor" aria-label="anchor" href="#effect-of-the-retention-index-window"></a>
+</h3>
+<p>In a separate speed test on 500 queries against 20,017 spectra,
+Stein–Scott scoring took <strong>0.810 s</strong> without an RI filter
+and <strong>0.280 s</strong> with a ±30 RI window (2.9× faster). The
+five best matches for every query agreed with an explicit search of its
+eligible references. The <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/benchmark_native.R" class="external-link">script</a>
+perturbs copies of the 541 bundled spectra and takes its queries from
+this library. These timings measure throughput. The independent MoNA
+queries above measure identification accuracy.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="retention-index-conventions-and-interpretation">Retention-index conventions and interpretation<a class="anchor" aria-label="anchor" href="#retention-index-conventions-and-interpretation"></a>

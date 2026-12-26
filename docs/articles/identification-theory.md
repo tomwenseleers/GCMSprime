@@ -348,23 +348,34 @@ rankings.
 
 | Method               | Search time |
 |:---------------------|------------:|
-| Stein–Scott          |      0.41 s |
-| Cosine               |      0.37 s |
-| Angular              |      0.36 s |
-| Stein–Scott angular  |      0.40 s |
-| Hellinger            |      0.42 s |
-| Jensen–Shannon       |      1.97 s |
-| Balanced multinomial |      1.95 s |
+| Stein–Scott          |      0.46 s |
+| Cosine               |      0.41 s |
+| Angular              |      0.41 s |
+| Stein–Scott angular  |      0.47 s |
+| Hellinger            |      0.50 s |
+| Jensen–Shannon       |      2.19 s |
+| Balanced multinomial |      2.23 s |
 
 Search times are medians of three runs for all 500 queries, with IDF
 weights and eight OpenMP threads on an Intel Core i9-11950H. They
 include preparation of the candidates from an imported in-memory
-library. Import and the 0.09 s reusable IDF calculation are separate.
+library. Import and the 0.19 s reusable IDF calculation are separate.
 The [benchmark
 script](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/library_search_weights.R)
 accepts a MoNA MSP file directly. The [run metadata and aggregate
 results](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/results)
 identify the source snapshot and retain the replicate timings.
+
+### Effect of the retention-index window
+
+In a separate speed test on 500 queries against 20,017 spectra,
+Stein–Scott scoring took **0.810 s** without an RI filter and **0.280
+s** with a ±30 RI window (2.9× faster). The five best matches for every
+query agreed with an explicit search of its eligible references. The
+[script](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/benchmark_native.R)
+perturbs copies of the 541 bundled spectra and takes its queries from
+this library. These timings measure throughput. The independent MoNA
+queries above measure identification accuracy.
 
 ## Retention-index conventions and interpretation
 

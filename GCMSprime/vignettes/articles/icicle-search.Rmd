@@ -106,10 +106,10 @@ Evaluate the adjustment on independent samples before adopting it. In the [bench
 ## Check calibration
 
 On 1,000 independent NIST replicate spectra the locally adjusted model
-assigned a mean first-hit probability of **69.0%**, and **69.2%** of first
-hits were correct. The Brier score (mean squared error of the predicted
-probabilities) was 0.149. On 156 external MACE spectra the mean prediction
-was 47.3% and only 22.4% were correct. These panels contain compounds known
+assigned a mean first-hit probability of **69.0%**. The first hit was
+correct for **69.2%** of queries. The Brier score (mean squared error of
+the predicted probabilities) was 0.149. On 156 external MACE spectra the
+mean prediction was 47.3% and 22.4% were correct. These panels contain compounds known
 to occur in the full library. Unknowns outside the library can further
 reduce the probability of a correct assignment.
 

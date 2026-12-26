@@ -28,9 +28,10 @@ def measure(cdfs, standard, output):
     started = datetime.now(timezone.utc)
     clock = time.monotonic()
     peak = 0
+    cpu = {}  # Last sample per worker, including workers that have since exited.
     with (output / "run.log").open("w") as log, (output / "memory.csv").open("w", newline="") as f:
         samples = csv.writer(f)
-        samples.writerow(["seconds", "processes", "working_set_bytes"])
+        samples.writerow(["seconds", "processes", "working_set_bytes", "cpu_seconds", "host_cpu_percent"])
         with subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT) as job:
             parent = psutil.Process(job.pid)
             while job.poll() is None:
@@ -42,11 +43,14 @@ def measure(cdfs, standard, output):
                 for process in tree:
                     try:
                         sizes.append(process.memory_info().rss)
+                        times = process.cpu_times()
+                        cpu[process.pid, process.create_time()] = times.user + times.system
                     except (psutil.NoSuchProcess, psutil.AccessDenied):
                         continue
                 total = sum(sizes)
                 peak = max(peak, total)
-                samples.writerow([round(time.monotonic() - clock, 3), len(sizes), total])
+                samples.writerow([round(time.monotonic() - clock, 3), len(sizes), total,
+                                  round(sum(cpu.values()), 4), psutil.cpu_percent()])
                 f.flush()
                 time.sleep(0.5)
             job.wait()

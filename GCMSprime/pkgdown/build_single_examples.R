@@ -78,6 +78,14 @@ fit1_runs <- lapply(seq_len(repetitions), fit_hydrocarbon)
 fit2_runs <- lapply(seq_len(repetitions), fit_beer)
 fit1 <- fit1_runs[[1L]]
 fit2 <- fit2_runs[[1L]]
+# Downloadable examples should identify the CDF by its file name.
+# Keep the original measured stage times and all the fitted values.
+for (fit in list(fit1, fit2)) {
+  GCMSprime:::GCMS_write_xlsx(fit$model, fit$time, fit$mass, fit$compounds,
+    fit$xlsx_file, basename(fit$cdf_file), fit$alkanes_file,
+    fit$seconds[!names(fit$seconds) %in% c("write_xlsx", "total")],
+    ion_threshold = fit$ion_threshold)
+}
 for (runs in list(fit1_runs, fit2_runs)) {
   ranks <- vapply(runs, function(f) ncol(f$model$H), 0L)
   stopifnot(all(ranks > 0L), length(unique(ranks)) == 1L,
@@ -113,6 +121,8 @@ example_row <- function(name, Y, runs) {
     m = ncol(Y),
     compounds = ncol(fit$model$H),
     seconds = stats::median(seconds),
+    read_cdf = stats::median(vapply(runs, function(z) unname(z$seconds[["read_cdf"]]), 0)),
+    dispersion = fit$model$spec$dispersion,
     GIC = unname(logconNMF::GIC(fit$model)),
     R2_weighted = unname(quality[["R2_weighted"]]),
     adj_R2_weighted = unname(quality[["adj_R2_weighted"]]),

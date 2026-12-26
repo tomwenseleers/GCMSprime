@@ -120,14 +120,14 @@ lib
 #> 1 spectra; memory library
 libraryMetadata(lib)
 #>   id    name formula  cas inchi inchikey smiles license               source
-#> 1  1 example   C2H6O <NA>  <NA>     <NA>   <NA>    <NA> file741055cd7c3c.msp
+#> 1  1 example   C2H6O <NA>  <NA>     <NA>   <NA>    <NA> filebb1c4d751715.msp
 #>   source_id  origin source_line npeaks pseudocount          source_file
-#> 1      <NA> unknown           1      3          NA file741055cd7c3c.msp
+#> 1      <NA> unknown           1      3          NA filebb1c4d751715.msp
 #>   source_record format inchikey14
 #> 1             1    msp       <NA>
 retentionIndices(lib)
 #>   id value phase_class column convention  origin               source raw
-#> 1  1   560         DB5 RI_DB5    unknown unknown file741055cd7c3c.msp 560
+#> 1  1   560         DB5 RI_DB5    unknown unknown filebb1c4d751715.msp 560
 spectra(lib)
 #> 3 x 1 sparse Matrix of class "dgCMatrix"
 #>      1

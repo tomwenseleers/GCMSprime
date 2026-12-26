@@ -134,46 +134,36 @@ used in the plotted comparison, so the table and figures below use the
 explicit Gaussian PSFs in `fit1` and `fit2` above. Automatic calibration
 is available through the calls in this section.
 
-The table reports one elapsed time per complete CDF-to-MSP fit on our
-Intel Core i9-11950H workstation (8 physical cores, 16 logical threads,
-64 GB RAM), using `GCMSprime 0.2.0` and `logconNMF 0.2.0`, grouped PSF
-initialization and conditional original-channel updates, eight OpenMP
-threads and one BLAS thread. Timings include fast native CDF reading
-(`cdf_bin_cpp`), PSF initialization, factorization, original-channel
-completion and MSP export.
+Each elapsed time covers CDF input, grouped PSF initialisation,
+factorisation, refinement on all mass channels and export to MSP and
+Excel. We used `GCMSprime 0.2.1` and `logconNMF 0.2.1` with R 4.5.0 on
+an Intel Core i9-11950H (64 GB RAM, eight OpenMP threads and one BLAS
+thread).
 
 | Dataset | Scans | Mass channels | Components | Seconds | Quasi-GIC | Adjusted weighted R² |
 |:---|---:|---:|---:|---:|---:|---:|
-| `gcmsData1` | 119 | 670 | 6 | 1.97 | 214,702 | 0.98990 |
-| `gcmsData2` | 1,764 | 518 | 43 | 33.94 | 1,004,356 | 0.99496 |
+| `gcmsData1` | 119 | 670 | 6 | 2.39 | 214,702 | 0.98982 |
+| `gcmsData2` | 1,764 | 518 | 43 | 34.64 | 1,004,356 | 0.99496 |
 
-Both fits improve the original-ion quasi-GIC relative to the earlier
-v0.1.0 baseline (`215,547` on `gcmsData1` and `1,007,089` on
-`gcmsData2`), while
-[`gcmsDeco()`](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.md)
-also supports harmonised `ic = "prediction"` and `ic = "support"`
-(`alpha = 0.05`) criteria alongside `"gic"`.
+Reading and binning the two files took 0.030 s and 0.190 s,
+respectively. The [full
+results](https://tomwenseleers.github.io/GCMSprime/gcms/example-results.csv)
+include these times and the estimated dispersion. Both fits used
+`ic = "gic"`. Alternatives include `ic = "prediction"` and
+`ic = "support"` with `alpha = 0.05`.
 
 Weighted R² uses weights `1/pmax(fitted_mean, 0.1)` and a separate
 weighted mean for each mass channel. Its adjustment is conditional on
 the fitted profiles, using the positive spectral and background
 coefficients as the parameter count.
 
-The pooled quasi-Poisson dispersion estimates are **15.63** and
-**783.18**, respectively. Default local restart checks retain the
-component sets in both windows. Each profile and spectrum refinement is
-checked against the complete original-channel criterion.
-
-The default working-correlation adjustment is estimated from temporal
-differences and held fixed during final rank comparisons. Both windows
-have an estimated information factor of 1.98. The hydrocarbon fit uses
-the criterion-selected sparse start identified by the diagnostic-ion
-sensitivity grid. The beer fit uses a relaxed grouped-support refit so
-that the broad acid candidate is retained for profile refinement; it
-represents the extended acid contribution with one log-concave profile
-while retaining all 518 mass channels. The fitted deviance, support
-dimensions and penalty are available in
-`fit2$model$conditional_objective`.
+The estimated quasi-Poisson dispersions were **15.63** and **783.18**.
+The temporal working correlation gave information factors of 1.98 and
+1.98. The hydrocarbon example uses the sparse initial fit directly. For
+the beer window we refit the selected groups without shrinkage before
+refining the broad acid profile and nearby peaks on all 518 mass
+channels. Inspect `fit2$model$conditional_objective` for the fitted
+deviance and penalty.
 
 ### Cuticular hydrocarbons
 

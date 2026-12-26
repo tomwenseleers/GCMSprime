@@ -88,7 +88,7 @@ GCMS_batch_files <- function(directory,output_dir,sample_order=NULL,alkanes_file
 #' `batch` supports `method="cosine"` or `"hellinger"`, `align=TRUE`,
 #' `coupling=list()` for [logconNMF::logconNMF()] controls, `sample_order=NULL`,
 #' `exposure=NULL`, `resume=FALSE`, `plots=FALSE`, `workers=NULL` and optional `cache`.
-#' `workers` controls simultaneous file imports and sample-level PSF fits.
+#' `workers` controls concurrency for file imports, independent pooled PSF windows and sample-level fits.
 #' For a local rank search on count data use `batch=list(coupling=list(penalty_search=TRUE))`.
 #' The search refits overlapping peaks on the original scans and ion channels.
 #' For a more extensive search, pass `refinement_sweeps=100L`,

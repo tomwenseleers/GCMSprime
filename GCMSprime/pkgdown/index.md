@@ -4,7 +4,7 @@
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">GCMSprime &nbsp; / &nbsp; GC–MS analysis in R</p>
 <h1>Separate peaks.<br><span>Quantify compounds.</span><br>Identify unknowns.</h1>
-<p class="l0-lead">Only GCMSprime estimated the true compound number of 1000 exactly and called <strong>all 8000 peaks with zero false positives</strong> in our comparison of eight deconvolution programs on 16 simulated chromatograms.</p>
+<p class="l0-lead">Only GCMSprime estimated the exact number of compounds (1,000) and called <strong>all 8,000 peaks with zero false positives</strong> in our comparison of eight deconvolution programs on 16 simulated chromatograms.</p>
 <p class="l0-lead">With <a class="link-light" href="articles/quantification.html">external standards</a>, GCMSprime also reports the amount of each compound in <strong>µg per extract</strong>, with 95% confidence or tolerance intervals.</p>
 <div class="l0-actions"><a class="btn btn-primary" href="articles/get-started.html">Get started <span aria-hidden="true">↗</span></a><a class="btn btn-outline-light" href="articles/benchmarks.html">See the benchmarks</a></div>
 </div>
@@ -13,8 +13,8 @@
 
 <div class="l0-stat-grid">
 <a href="articles/benchmarks.html#sixteen-simulated-chromatograms"><strong>0.1%</strong><span>median absolute peak area error, compared with 3.6% for the next best program</span></a>
-<a href="articles/benchmarks.html#scalability"><strong>50,000 / 50,000</strong><span>peaks recovered in 100 simulated samples, only one false positive</span></a>
-<a href="articles/benchmarks.html#icicle-identification"><strong>Under 10 s</strong><span>for 1,000 queries against 87 million ICICLE in-silico predicted EI spectra (cached)</span></a>
+<a href="articles/benchmarks.html#scalability"><strong>49,999 / 50,000</strong><span>peaks recovered in 100 simulated samples, only 5 false positives</span></a>
+<a href="articles/benchmarks.html#icicle-identification"><strong>8.6 s</strong><span>for 1,000 queries against 87 million ICICLE in-silico predicted EI spectra (cached)</span></a>
 </div>
 
 **No other [open-source or commercial GC–MS software](articles/software-comparison.html)**
@@ -53,9 +53,9 @@ concentration increases.*
 on the log₁₀ scale exceeded **0.9999** across all 8,000 peaks.*
 [Compare all eight programs](articles/benchmarks.html#quantification-and-spectral-recovery)
 
-On a 64 GB laptop, GCMSprime took **27 seconds per sample** for 16
-chromatograms and **80 seconds per sample** for [100 chromatograms](articles/benchmarks.html#scalability).
-The larger fit used about **8 GiB** of peak memory and estimated 5,003 components
+On a 64 GB laptop, GCMSprime took **22 seconds per sample** for 16
+chromatograms and **55 seconds per sample** for [100 chromatograms](articles/benchmarks.html#scalability).
+The larger fit used **12.1 GiB** of peak memory and estimated 5,002 components
 for 5,000 simulated compounds.
 
 Put the sample CDF files in `chromatograms/` and an alkane ladder in
@@ -120,7 +120,7 @@ write.csv(icicle$matches, "results/icicle_candidates.csv", row.names = FALSE)
 ```
 
 Searching **1,000 experimental NIST spectra** against **87 million ICICLE in-silico predicted EI spectra**
-took **under 10 seconds** with the index cached and 16 threads. The correct
+took **8.6 seconds** with the index cached and 16 threads. The correct
 molecular connectivity ranked first for **65%** of queries and in the top five for **85%**.
 
 [ICICLE tutorial](articles/icicle-search.html) · [Identification benchmarks and validation](articles/benchmarks.html#icicle-identification)
@@ -129,6 +129,8 @@ molecular connectivity ranked first for **65%** of queries and in the top five f
 
 [Install GCMSprime and run your first batch](articles/get-started.html).
 Windows binaries for R 4.5 and 4.6 install without Rtools.
+
+**GCMSprime 0.2.1** · [R 4.5 ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.1.zip) · [R 4.6 ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.1.zip) · [Source](https://tomwenseleers.github.io/GCMSprime/src/contrib/GCMSprime_0.2.1.tar.gz)
 
 <details>
 <summary>Windows installation commands</summary>

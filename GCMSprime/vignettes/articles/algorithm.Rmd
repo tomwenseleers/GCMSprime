@@ -556,7 +556,20 @@ annotated exports.
 
 ## Parallel processing and sample-specific peak shapes
 
-Directory analyses use one total core budget. For the default conditional count workflow, file import and noise estimation divide it among independent CDFs. The grouped PSF regressions choose the number of sample workers using available memory, unless the caller sets `batch$workers`. The joint fit reads disk-backed ion counts and fitted means in parallel. Profile updates revisit local scan intervals. Pooled spectrum and background updates read blocks of ions across samples. The local rank search uses the same files and evaluates changes against the original-ion criterion. Each sample retains its own time grid, PSF and noise calibration.
+`ncores` sets the total thread budget for a batch. File import and noise
+estimation run independently by sample. For count data, GCMSprime then
+refines the common point spread function (PSF) in independent retention-time
+windows. Use `psf_control = list(workers = 1L)` to process the windows
+one at a time, or set `workers` up to the number of windows and available
+threads. The order of the fitted windows is fixed before interpolation.
+
+The initial grouped regressions run concurrently across samples, subject
+to available memory and `batch$workers`. Each sample retains its own time
+grid, PSF and noise calibration. The joint fit reads blocks of original
+ions from separate sample files in parallel. In the local rank search,
+the trial profiles for a proposed common spectrum can also be fitted
+independently. The joint change in the original-ion GIC determines
+whether the merger is retained.
 
 ### Disk-backed refinement in the general identity-link solver
 
