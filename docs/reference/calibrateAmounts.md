@@ -166,7 +166,7 @@ d <- data.frame(analyte = "limonene", concentration = c(.001,.002,.004,.008),
                 area = c(103,197,412,774))
 fit <- calibrateAmounts(d, injection_volume = 1)
 fit
-#> External pure standards, power response, area
+#> External pure standards, power response, area 
 #> 4 of 4 observations used, 1 batch(es)
 #>  standard batch retention_time n levels min_ug max_ug model      sigma
 #>  limonene     1             NA 4      4  0.001  0.008     1 0.03172719

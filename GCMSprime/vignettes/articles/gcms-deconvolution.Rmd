@@ -15,8 +15,9 @@ The fit separates compound profiles from a smooth background. A hard
 log-concavity constraint allows the fitted profiles to be asymmetric or
 broad. Final spectra retain every original mass channel.
 
-The [single and multichannel deconvolution tutorial](https://tomwenseleers.github.io/L0glm/articles/deconvolution.html)
-introduces selection with a fixed peak shape. Here the peak shapes are refined
+The [fixed-PSF and blind deconvolution tutorials](https://tomwenseleers.github.io/logconNMF/articles/estimate-psf.html)
+introduce selection with a fixed or estimated peak shape (via `logconNMF::sparseDeco()`
+and `autoSelect::gselect()`). Here the peak shapes are refined
 as part of the factorization, which is particularly useful for overloaded
 or shark-fin-shaped peaks.
 
@@ -29,7 +30,6 @@ mass channels). Their row names give retention times in minutes; column names
 give nominal m/z. Both examples keep all mass channels.
 
 ```r
-library(L0glm)
 library(logconNMF)
 library(GCMSprime)
 data(gcmsData1)
@@ -124,18 +124,22 @@ the calls in this section.
 
 <!-- BEGIN gcms-results -->
 The table reports one elapsed time per complete CDF-to-MSP
-fit on the
-[benchmark workstation](https://tomwenseleers.github.io/L0glm/articles/performance.html#reproduce-and-extend),
-using a clean optimized source build, grouped PSF initialization and conditional original-channel updates, eight OpenMP
-threads and one BLAS thread. Timings include CDF reading, PSF initialization,
-factorization, original-channel completion and MSP export.
+fit on our Intel Core i9-11950H workstation (8 physical cores, 16 logical
+threads, 64 GB RAM), using `GCMSprime 0.2.0` and `logconNMF 0.2.0`, grouped
+PSF initialization and conditional original-channel updates, eight OpenMP
+threads and one BLAS thread. Timings include fast native CDF reading
+(`cdf_bin_cpp`), PSF initialization, factorization, original-channel completion
+and MSP export.
 
 | Dataset | Scans | Mass channels | Components | Seconds | Quasi-GIC | Adjusted weighted R² |
 |:--|--:|--:|--:|--:|--:|--:|
-| `gcmsData1` | 119 | 670 | 6 | 2.10 | 215,547 | 0.98987 |
-| `gcmsData2` | 1,764 | 518 | 36 | 24.72 | 1,007,089 | 0.99482 |
+| `gcmsData1` | 119 | 670 | 6 | 1.97 | 214,702 | 0.98990 |
+| `gcmsData2` | 1,764 | 518 | 43 | 33.94 | 1,004,356 | 0.99496 |
 
-With these settings, Windows R 4.5.0 and 4.6.2 returned the same peak areas and spectra for both examples using either one or eight threads. In particular, both retained all 36 fitted components in `gcmsData2`.
+Both fits improve the original-ion quasi-GIC relative to the earlier v0.1.0
+baseline (`215,547` on `gcmsData1` and `1,007,089` on `gcmsData2`), while
+`gcmsDeco()` also supports harmonised `ic = "prediction"` and `ic = "support"`
+(`alpha = 0.05`) criteria alongside `"gic"`.
 
 Weighted R² uses weights `1/pmax(fitted_mean, 0.1)` and a separate weighted
 mean for each mass channel. Its adjustment is conditional on the fitted

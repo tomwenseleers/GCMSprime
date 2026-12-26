@@ -76,11 +76,11 @@ writeGCMSCDF <- function(y, cdf_file, time = as.numeric(rownames(y)),
   on.exit(ncdf4::nc_close(nc))
   stamp <- format(Sys.time(), "%Y%m%d%H%M%S%z")
   metadata <- list(dataset_completeness = "C1+C2", ms_template_revision = "1.0.1",
-    netcdf_revision = "2.3.2", dataset_origin = "L0glm", dataset_owner = "",
+    netcdf_revision = "2.3.2", dataset_origin = "GCMSprime", dataset_owner = "",
     experiment_title = sample_name, experiment_type = "Centroided Mass Spectrum",
     netcdf_file_date_time_stamp = stamp, source_file_reference = sample_name,
     source_file_format = "ANDI-MS matrix export", operator_name = "", languages = "English",
-    administrative_comments = "Intensity matrix exported by L0glm. Timestamp records export time; acquisition metadata unspecified.",
+    administrative_comments = "Intensity matrix exported by GCMSprime. Timestamp records export time; acquisition metadata unspecified.",
     sample_comments = sample_name, instrument_number = 1L, units = "Seconds",
     number_of_scans = as.integer(n), starting_scan_number = 0L,
     raw_data_mass_format = "Double", raw_data_time_format = "Double",
@@ -102,7 +102,7 @@ writeGCMSCDF <- function(y, cdf_file, time = as.numeric(rownames(y)),
     scan_acquisition_time = seconds, scan_duration = dt, mass_range_min = rep(min(mass), n),
     mass_range_max = rep(max(mass), n), resolution = rep(1, n), total_intensity = rowSums(y),
     mass_values = rep(mass, n), intensity_values = as.vector(t(y)), error_log = "",
-    instrument_name = "L0glm", instrument_id = "Matrix export", instrument_mfr = "",
+    instrument_name = "GCMSprime", instrument_id = "Matrix export", instrument_mfr = "",
     instrument_model = "", instrument_sw_version = "", instrument_os_version = "")
   for (name in names(values)) {
     if (name %in% c("mass_values", "intensity_values"))

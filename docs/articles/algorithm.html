@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9028</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -241,7 +241,7 @@ values.</p>
 <p>Use <code>objective.trace=TRUE</code> to record original-channel
 deviance, the two dimension counts, rank, occurrences and <span class="math inline">J</span> after each block. The values in
 <code>conditional_objective</code> use the saturated model as the
-deviance reference. The <code><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC()</a></code> extractor includes the
+deviance reference. The <code><a href="https://tomwenseleers.github.io/logconNMF/reference/model_criteria.html" class="external-link">GIC()</a></code> extractor includes the
 data-dependent likelihood constant and estimated noise dimensions.
 Comparisons on the same observations and noise specification give the
 same objective differences.</p>
@@ -289,21 +289,27 @@ compulsory and unpenalized. Minimizing this criterion corresponds to
 consists of all channel coefficients at one candidate position. It seeks
 the jointly most parsimonious peak calls supported by the complete
 multichannel signal.</p>
-<p><a href="https://tomwenseleers.github.io/L0glm/articles/algorithm.html" class="external-link">L0glm</a>
-approximates this selection problem using iterative adaptive ridge
-regression within GLM IRLS. The GIC preset supplies the
-information-criterion scale</p>
+<p><a href="https://tomwenseleers.github.io/logconNMF/articles/algorithm.html" class="external-link">logconNMF</a>
+and <a href="https://tomwenseleers.github.io/autoSelect/" class="external-link">autoSelect</a>
+approximate this selection problem using iterative adaptive ridge
+regression within GLM IRLS (and fast banded sparse Cholesky solvers).
+Alongside the classic GIC preset</p>
 <p><span class="math display">
 \lambda_{\rm IC}=\log p\,\log\log n,
 </span></p>
 <p>with natural logarithms, as motivated for high-dimensional penalized
 likelihood by <a href="https://doi.org/10.1111/rssb.12001" class="external-link">Fan &amp;
-Tang (2013)</a>. The adaptive-ridge calibration uses a quarter of this
-scale, with the appropriate dispersion factor in the working quadratic.
-Grouped selection shares support information across channels; a relaxed
-fit then re-estimates the amplitudes on the selected rows. The total
-compound charge used by GCMSprime’s final factorization is specified in
-Section 3.</p>
+Tang (2013)</a>, <code><a href="../reference/gcmsDeco.html">gcmsDeco()</a></code> also supports harmonised
+minimax prediction (<code>ic = "prediction"</code>) and FWER-calibrated
+support recovery (<code>ic = "support"</code>, with nominal level
+<code>alpha = 0.05</code>) shared across the companion
+<code>autoSelect</code>, <code>autoCluster</code>, and
+<code>logconNMF</code> packages. The adaptive-ridge calibration uses a
+quarter of this scale, with the appropriate dispersion factor in the
+working quadratic. Grouped selection shares support information across
+channels; a relaxed fit then re-estimates the amplitudes on the selected
+rows. The total compound charge used by GCMSprime’s final factorization
+is specified in Section 3.</p>
 <p>The sparse pulse-train formulation was inspired by <a href="https://doi.org/10.1016/j.aca.2011.05.030" class="external-link">de Rooi &amp; Eilers
 (2011)</a>. Our extensions add an efficient information-criterion
 regularization preset, grouped selection approximating BSGS, and
@@ -325,7 +331,8 @@ X(g)c_j=T(c_j)g,
 <p>where <span class="math inline">T(c_j)</span> contains shifted copies
 of <span class="math inline">c_j</span>. Thus both conditional
 subproblems can be expressed as nonnegative GLMs. Blind PSF estimation
-alternates <strong>two L0glm fits</strong>:</p>
+(<code><a href="https://tomwenseleers.github.io/logconNMF/reference/blindDeco.html" class="external-link">logconNMF::blindDeco()</a></code>) alternates two sparse/damped
+nonnegative GLM fits:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Spike-train update:</strong> hold <span class="math inline">g</span> fixed and estimate <span class="math inline">C,A</span> from <span class="math inline">Y</span>
@@ -558,7 +565,7 @@ Q(M;Y)=\frac{1}{\widehat\phi}
 <p>Thus quasi-GIC comparisons use Poisson deviance divided by <span class="math inline">\widehat\phi</span>, together with the same
 compound-count penalty. The package reports these quasi-criteria through
 its regular IC methods.</p>
-<p>Seven identity-link signal models are available:</p>
+<p>Eight identity-link signal models are available:</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -602,6 +609,12 @@ left-censored below the specified detection limit</td>
 <td align="left">
 <span class="math inline">b_0\mu</span> for the latent
 signal, with the same censoring convention</td>
+</tr>
+<tr class="even">
+<td align="left">Inverse Gaussian</td>
+<td align="left">
+<span class="math inline">\phi\mu^3</span> (positive
+intensities)</td>
 </tr>
 </tbody>
 </table>

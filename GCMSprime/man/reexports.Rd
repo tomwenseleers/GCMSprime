@@ -14,8 +14,6 @@ These objects are imported from other packages. Follow the links
 below to see their documentation.
 
 \describe{
-  \item{L0glm}{\code{\link[L0glm:EBIC]{EBIC()}}, \code{\link[L0glm:GIC]{GIC()}}, \code{\link[L0glm:MBIC]{MBIC()}}}
-
-  \item{logconNMF}{\code{\link[logconNMF:gicGap]{gicGap()}}}
+  \item{logconNMF}{\code{\link[logconNMF:EBIC]{EBIC()}}, \code{\link[logconNMF:GIC]{GIC()}}, \code{\link[logconNMF:gicGap]{gicGap()}}, \code{\link[logconNMF:MBIC]{MBIC()}}}
 }}
 

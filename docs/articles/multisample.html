@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9028</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -123,7 +123,7 @@ times, memory use and recovery of known compounds.</p>
 <span><span class="va">experiment</span><span class="op">$</span><span class="va">samples</span></span>
 <span><span class="va">experiment</span><span class="op">$</span><span class="va">areas</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">experiment</span>, normalize<span class="op">=</span><span class="st">"l1"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">experiment</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://tomwenseleers.github.io/logconNMF/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">experiment</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">experiment</span>, sample<span class="op">=</span><span class="fl">1L</span>, type<span class="op">=</span><span class="st">"lines"</span>, file<span class="op">=</span><span class="st">"sample1_traces.pdf"</span><span class="op">)</span></span></code></pre></div>
 <p>Keep alkane ladders in <code>standards/</code>. Put pure compound
 standards in <code>standards/pure/</code> so the program excludes them

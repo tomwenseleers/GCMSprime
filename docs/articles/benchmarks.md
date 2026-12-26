@@ -337,7 +337,9 @@ stacked scan-by-ion matrix is at most 550, its number of ion columns.
 
 Simulation, noise and background
 
-Individual chromatograms contain 479–517 true peaks. The L0glm library
+Individual chromatograms contain 479–517 true peaks. The bundled
+reference spectral set
+([`logconNMF::simulatedSpectra`](https://tomwenseleers.github.io/logconNMF/reference/simulatedSpectra.html))
 supplies spectra on m/z 41–298. The selected spectra have compound
 signal in 245 of the 550 recorded channels. A smoothly varying
 background fitted to the measured gcmsData2 window supplies the
@@ -414,8 +416,10 @@ grouping](https://rdrr.io/bioc/CAMERA/man/groupFWHM-methods.html) AMDIS
 used `PEAKWIDTH = 16`, `SENSIT = 60`, `RESOLUTION = 0` and
 `PEAKSHAPE = 0`. MSHub used its standalone deconvolution workflow. The
 original CDFs were generated with logconNMF and GCMSprime 0.1.0.9012.
-The disk-backed fit used the code released in GCMSprime 0.1.0.9017,
-logconNMF 0.1.0.9018 and L0glm 0.2.0.9008 on those same files.
+The historical 8-platform disk-backed fit used GCMSprime 0.1.0.9017 and
+logconNMF 0.1.0.9018 on those same files; GCMSprime 0.2.0 retains the
+same statistical model while replacing the legacy L0glm backend with
+`logconNMF` (\>= 0.2.0), `autoSelect`, and `autoCluster`.
 
 Ron Wehrens and colleagues’ **alsace** fits multiset multivariate curve
 resolution by alternating least squares (MCR-ALS). We fitted a shared

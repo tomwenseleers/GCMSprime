@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9028</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,11 +101,12 @@ writes a NIST-compatible <code>.msp</code> library. Set
 <p>The fit separates compound profiles from a smooth background. A hard
 log-concavity constraint allows the fitted profiles to be asymmetric or
 broad. Final spectra retain every original mass channel.</p>
-<p>The <a href="https://tomwenseleers.github.io/L0glm/articles/deconvolution.html" class="external-link">single
-and multichannel deconvolution tutorial</a> introduces selection with a
-fixed peak shape. Here the peak shapes are refined as part of the
-factorization, which is particularly useful for overloaded or
-shark-fin-shaped peaks.</p>
+<p>The <a href="https://tomwenseleers.github.io/logconNMF/articles/estimate-psf.html" class="external-link">fixed-PSF
+and blind deconvolution tutorials</a> introduce selection with a fixed
+or estimated peak shape (via <code><a href="https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.html" class="external-link">logconNMF::sparseDeco()</a></code> and
+<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>). Here the peak shapes are refined as
+part of the factorization, which is particularly useful for overloaded
+or shark-fin-shaped peaks.</p>
 <div class="section level2">
 <h2 id="two-experimental-chromatograms">Two experimental chromatograms<a class="anchor" aria-label="anchor" href="#two-experimental-chromatograms"></a>
 </h2>
@@ -116,8 +117,7 @@ channels) and a beer-headspace window with a prominent broad acid peak
 names give retention times in minutes; column names give nominal m/z.
 Both examples keep all mass channels.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/L0glm/" class="external-link">L0glm</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/" class="external-link">logconNMF</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/" class="external-link">logconNMF</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gcmsData1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gcmsData2</span><span class="op">)</span></span>
@@ -147,7 +147,7 @@ R or a chromatogram exported by instrument software:</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sigma <span class="op">=</span> <span class="fl">6</span><span class="op">)</span><span class="op">)</span>, maxiter <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fit1</span><span class="op">$</span><span class="va">compounds</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"retention_time"</span>, <span class="st">"area"</span>, <span class="st">"n_ions"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://tomwenseleers.github.io/logconNMF/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit2</span>, normalize <span class="op">=</span> <span class="st">"l1"</span><span class="op">)</span>       <span class="co"># relative intensities in all 518 channels</span></span>
 <span><span class="va">fit2</span><span class="op">$</span><span class="va">seconds</span>                      <span class="co"># elapsed time by stage</span></span></code></pre></div>
 <p>These short windows use a supplied Gaussian PSF as the initial
@@ -203,11 +203,12 @@ explicit Gaussian PSFs in <code>fit1</code> and <code>fit2</code> above.
 Automatic calibration is available through the calls in this
 section.</p>
 <!-- BEGIN gcms-results -->
-<p>The table reports one elapsed time per complete CDF-to-MSP fit on the
-<a href="https://tomwenseleers.github.io/L0glm/articles/performance.html#reproduce-and-extend" class="external-link">benchmark
-workstation</a>, using a clean optimized source build, grouped PSF
-initialization and conditional original-channel updates, eight OpenMP
-threads and one BLAS thread. Timings include CDF reading, PSF
+<p>The table reports one elapsed time per complete CDF-to-MSP fit on our
+Intel Core i9-11950H workstation (8 physical cores, 16 logical threads,
+64 GB RAM), using <code>GCMSprime 0.2.0</code> and
+<code>logconNMF 0.2.0</code>, grouped PSF initialization and conditional
+original-channel updates, eight OpenMP threads and one BLAS thread.
+Timings include fast native CDF reading (<code>cdf_bin_cpp</code>), PSF
 initialization, factorization, original-channel completion and MSP
 export.</p>
 <table style="width:100%;" class="table">
@@ -235,25 +236,27 @@ export.</p>
 <td align="right">119</td>
 <td align="right">670</td>
 <td align="right">6</td>
-<td align="right">2.10</td>
-<td align="right">215,547</td>
-<td align="right">0.98987</td>
+<td align="right">1.97</td>
+<td align="right">214,702</td>
+<td align="right">0.98990</td>
 </tr>
 <tr class="even">
 <td align="left"><code>gcmsData2</code></td>
 <td align="right">1,764</td>
 <td align="right">518</td>
-<td align="right">36</td>
-<td align="right">24.72</td>
-<td align="right">1,007,089</td>
-<td align="right">0.99482</td>
+<td align="right">43</td>
+<td align="right">33.94</td>
+<td align="right">1,004,356</td>
+<td align="right">0.99496</td>
 </tr>
 </tbody>
 </table>
-<p>With these settings, Windows R 4.5.0 and 4.6.2 returned the same peak
-areas and spectra for both examples using either one or eight threads.
-In particular, both retained all 36 fitted components in
-<code>gcmsData2</code>.</p>
+<p>Both fits improve the original-ion quasi-GIC relative to the earlier
+v0.1.0 baseline (<code>215,547</code> on <code>gcmsData1</code> and
+<code>1,007,089</code> on <code>gcmsData2</code>), while
+<code><a href="../reference/gcmsDeco.html">gcmsDeco()</a></code> also supports harmonised
+<code>ic = "prediction"</code> and <code>ic = "support"</code>
+(<code>alpha = 0.05</code>) criteria alongside <code>"gic"</code>.</p>
 <p>Weighted R² uses weights <code>1/pmax(fitted_mean, 0.1)</code> and a
 separate weighted mean for each mass channel. Its adjustment is
 conditional on the fitted profiles, using the positive spectral and
@@ -369,7 +372,7 @@ over the background for a short chromatographic window:</p>
 <span><span class="va">nmf</span><span class="op">$</span><span class="va">rank</span></span>
 <span><span class="va">nmf</span><span class="op">$</span><span class="va">H</span>                              <span class="co"># unit-sum, log-concave profiles</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">nmf</span><span class="op">)</span>                          <span class="co"># full-channel integrated intensities</span></span>
-<span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">nmf</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://tomwenseleers.github.io/logconNMF/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">nmf</span><span class="op">)</span></span></code></pre></div>
 <p>For <code>gcmsData2</code>, a low-dimensional nonnegative spline
 background can be constructed with
 <code>splines::bs(as.numeric(rownames(Y)), df=4L, intercept=TRUE)</code>.

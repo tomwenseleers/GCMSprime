@@ -42,7 +42,9 @@ gcmsDeco(
   batch = list(),
   ion_threshold = 0.001,
   objective.trace = FALSE,
-  truth.profiles = NULL
+  truth.profiles = NULL,
+  ic = NULL,
+  alpha = 0.05
 )
 
 \method{residuals}{GCMSdeco}(
@@ -128,7 +130,7 @@ reduced space, followed by refinement on all original channels.}
 \item{dispersion}{Known common Gaussian variance, quasipoisson scale,
 Gamma dispersion, NB1 variance-to-mean ratio or common Gamma scale.
 \code{NULL} estimates a pooled value from temporal differences and freezes it.
-Parameters supplied in a \link[L0glm:signal_families]{signal_families} object are used when this
+Parameters supplied in a \link[logconNMF]{signal_families} object are used when this
 argument is omitted. Poisson and NB2 use unit dispersion.}
 
 \item{theta}{NB2 shape, shared by all original channels. \code{NULL} estimates and
@@ -180,13 +182,17 @@ The entire support of every updated component is included in the local
 fit, with the remaining components and background held in an offset.
 \code{original_cleanup=TRUE} enables a final original-channel deletion, local
 fusion and residual-discovery pass. Set it to \code{FALSE} to skip that pass.
-\code{initial_solver} supplies named \code{\link[L0glm:controlSolverGen]{L0glm::controlSolverGen()}} arguments for
-the initial component-selection fit, including \code{solver}, \code{method},
-\code{precond}, \code{tol}, \code{maxit} and \code{max.memory} (GiB). For example,
+\code{initial_solver} supplies named linear-solver arguments for
+the initial component-selection fit, including \code{solver} (\code{"eigen"} or
+\code{"autoSelect"}), \code{method} (\code{1L} for banded sparse Cholesky, \code{3L} for
+matrix-free diagonally preconditioned conjugate gradients), \code{precond},
+\code{tol}, \code{maxit} and \code{max.memory} (GiB). For example,
 \code{list(initial_solver=list(solver="eigen", method=3L, precond=1L))}
-requests Eigen conjugate gradients with diagonal preconditioning.
-The default is Eigen Cholesky. If that fit exceeds L0glm's Gram/factor
-workspace budget, \code{initial_fallback=TRUE} retries with diagonally
+requests Eigen conjugate gradients with diagonal preconditioning, while
+\code{list(initial_solver=list(solver="autoSelect"))} delegates initialization
+to \code{\link[autoSelect:gselect]{autoSelect::gselect()}}.
+The default is native banded Eigen Cholesky. If that fit exceeds the
+Gram/factor workspace budget, \code{initial_fallback=TRUE} retries with diagonally
 preconditioned CG and reports the switch. The retry retains the memory
 limit, data, weights, background, penalty and component-selection settings.
 Other errors and failures of explicitly selected iterative solvers propagate.
@@ -258,6 +264,14 @@ Their signed percentage difference in GIC is the empirical optimality gap.
 Inspect \code{fit$gic_gap} and use \code{plot(fit$gic_gap)} for a single or coupled
 fit. Independent directory fits return one diagnostic per sample.
 See \code{\link[logconNMF:gicGap]{logconNMF::gicGap()}} for the definition.}
+
+\item{ic}{Optional unified information criterion (\code{"prediction"} for minimax
+predictive risk, \code{"support"} for FWER-calibrated support recovery at level
+\code{alpha}, or \code{"gic"}, \code{"bic"}, \code{"ebic"}, \code{"mbic"}, \code{"aic"}). Overrides
+\code{lambda} when supplied.}
+
+\item{alpha}{Nominal FWER level in \verb{(0, 1)} used when \code{ic = "support"} or
+\code{lambda = "support"} (default \code{0.05}).}
 
 \item{object, x}{A fitted \code{gcmsDeco} object.}
 
@@ -358,8 +372,8 @@ are assessed against equally refined unmerged local fits on every original
 ion channel. Trial diagnostics are in \code{model$contained_fusion}; the
 initialization criterion and history are in \code{model$initialization}.
 Initial component selection uses the solver configured by
-\code{control$initial_solver}, a named list of \code{\link[L0glm:controlSolverGen]{L0glm::controlSolverGen()}}
-arguments. For a full chromatogram, for example,
+\code{control$initial_solver}, a named list of native solver arguments
+(including \code{solver}, \code{method}, \code{precond}, \code{tol}, \code{maxit}, and \code{max.memory}). For a full chromatogram, for example,
 \code{control=list(initial_solver=list(solver="eigen", method=3L, precond=1L))}
 requests conjugate gradients with diagonal preconditioning. \code{max.memory}
 in that list specifies the Gram/factor workspace budget in GiB. By default,
@@ -401,10 +415,10 @@ information criteria and all plot types, alongside the algorithm.
 \examples{
 library(logconNMF)
 \dontrun{
-library(L0glm)
+library(GCMSprime)
 data("gcmsData1", package = "logconNMF")
 data("gcmsData2", package = "logconNMF")
-out <- file.path(tempdir(), "L0glm-GCMS")
+out <- file.path(tempdir(), "GCMSprime-GCMS")
 dir.create(out, showWarnings = FALSE)
 writeGCMSCDF(gcmsData1, file.path(out, "GCMS_data1.cdf"))
 writeGCMSCDF(gcmsData2, file.path(out, "GCMS_data2.cdf"))
@@ -486,5 +500,5 @@ NIST MS Search user manual, section on NIST text format:
 \url{https://chemdata.nist.gov/mass-spc/ms-search/docs/Ver20Man.pdf}.
 }
 \seealso{
-\code{\link[=writeGCMSCDF]{writeGCMSCDF()}}, \code{\link[=plot.GCMSdeco]{plot.GCMSdeco()}}, \code{\link[logconNMF:logconNMF]{logconNMF::logconNMF()}}, \code{\link[logconNMF:estimatePSF]{logconNMF::estimatePSF()}}, \code{\link[logconNMF:l0glmBlindDeco]{l0glmBlindDeco()}}
+\code{\link[=writeGCMSCDF]{writeGCMSCDF()}}, \code{\link[=plot.GCMSdeco]{plot.GCMSdeco()}}, \code{\link[logconNMF:logconNMF]{logconNMF::logconNMF()}}, \code{\link[logconNMF:estimatePSF]{logconNMF::estimatePSF()}}, \code{\link[logconNMF:blindDeco]{logconNMF::blindDeco()}}
 }

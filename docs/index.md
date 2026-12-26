@@ -168,9 +168,10 @@ matching Windows binaries and installs the dependencies from CRAN.
 ``` r
 
 install.packages(
-  c("L0glm", "logconNMF", "GCMSprime", "ncdf4", "openxlsx",
+  c("autoSelect", "autoCluster", "logconNMF", "GCMSprime", "ncdf4", "openxlsx",
     "DBI", "RSQLite", "jsonlite"),
-  repos = c("https://tomwenseleers.github.io/L0glm",
+  repos = c("https://tomwenseleers.github.io/autoSelect",
+            "https://tomwenseleers.github.io/autoCluster",
             "https://tomwenseleers.github.io/logconNMF",
             "https://tomwenseleers.github.io/GCMSprime",
             "https://cloud.r-project.org"),
@@ -201,9 +202,14 @@ Show 41 references by topic
 - Saumard A & Wellner JA (2014). [Log-concavity and strong
   log-concavity: a review](https://doi.org/10.1214/14-SS107).
   *Statistics Surveys* **8**, 45–114.
-- Wenseleers T, Lanzas L & Vanderaa C (2026).
-  [L0glm](https://tomwenseleers.github.io/L0glm/). R package for L₀ and
-  grouped L₀ variable selection in generalised linear models.
+- Wenseleers T (2026).
+  [autoSelect](https://tomwenseleers.github.io/autoSelect/). R package
+  for best subset and best subset of groups selection in generalized
+  linear models.
+- Wenseleers T (2026).
+  [autoCluster](https://tomwenseleers.github.io/autoCluster/). R package
+  for unified exponential-family Bregman clustering and channel
+  aggregation.
 
 ### Multivariate curve resolution, simultaneous NMF and rank selection
 
@@ -370,7 +376,7 @@ citation](https://tomwenseleers.github.io/GCMSprime/authors.html#citation).
 
 ## Acknowledgements
 
-OpenAI Codex, using GPT-6 Astra and GPT-6.1 Sol, was used to optimize
-and refactor code and help draft the documentation. The key ideas and
-methodological decisions are the authors’ own, and the authors take full
-responsibility for the work presented here.
+Antigravity (Google Gemini 4 Neon) and OpenAI Codex (GPT-6.3 Astra) were
+used to optimize and refactor code and help draft the documentation. The
+key ideas and methodological decisions are the authors’ own, and the
+authors take full responsibility for the work presented here.

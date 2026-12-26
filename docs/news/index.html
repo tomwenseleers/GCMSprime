@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9028</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,13 @@
       <small>Source: <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.0" id="gcmsprime-020">GCMSprime 0.2.0<a class="anchor" aria-label="anchor" href="#gcmsprime-020"></a></h2>
+<ul><li>Decoupled completely from the unpublished <code>L0glm</code> package: channel dissimilarities now use <code><a href="https://tomwenseleers.github.io/autoCluster/reference/cluster_dist.html" class="external-link">autoCluster::cluster_dist()</a></code>, thread control uses <code><a href="https://tomwenseleers.github.io/logconNMF/reference/logconThreads.html" class="external-link">logconNMF::logconThreads()</a></code>, and deconvolution builds directly on <code>logconNMF (&gt;= 0.2.0)</code> (with <code>autoSelect</code> and <code>autoCluster</code>).</li>
+<li>Added harmonised penalized-deviance selection arguments <code>ic</code> (<code>"prediction"</code> for minimax predictive risk, <code>"support"</code> for FWER-calibrated support recovery at level <code>alpha</code>, alongside <code>"gic"</code>, <code>"bic"</code>, <code>"ebic"</code>, <code>"mbic"</code>, and <code>"aic"</code>) to <code><a href="../reference/gcmsDeco.html">gcmsDeco()</a></code> and <code>GCMSdeco_directory()</code>, together with all eight identity-link noise models from <code>logconNMF 0.2.0</code> (including <code>inverse.gaussian("identity")</code>).</li>
+<li>Replaced the R-level sparse CDF scan binning loop in <code>GCMS_read_cdf()</code> with a zero-copy C++17 dense nominal-m/z binner (<code>cdf_bin_cpp()</code>), reading and binning 10,000 × 550 (5.5 million points) in 0.43 s with bit-exact equality.</li>
+<li>Added an exact O(log L) sorted-RI binary-search candidate index to <code>library_search_cpp()</code>, accelerating RI-windowed (±30) library searches by ~7.3× (0.070 s vs 0.510 s for 500 queries × 20,017 spectra on 8 threads) with identical ranked results.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0.9028" id="gcmsprime-0109028">GCMSprime 0.1.0.9028<a class="anchor" aria-label="anchor" href="#gcmsprime-0109028"></a></h2>
 <ul><li>The Donate page and package startup message include KU Leuven’s online donation link, the GCMSprime bank transfer reference and a contact for industrial partners who wish to commission new features. To attach the package quietly, use <code>suppressPackageStartupMessages(library(GCMSprime))</code>.</li>
@@ -241,3 +248,4 @@
 
 
   </body></html>
+

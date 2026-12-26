@@ -75,8 +75,8 @@ test_that("short CDF windows can use a constant unpenalized background", {
   expect_identical(GIC(f$model),GIC(repeat_fit$model))
   expect_identical(GIC(f$model),GIC(direct))
 
-  expect_error(l0glmBlindDeco(rowSums(Y),maxiter=0L,plot=FALSE),"kernel_est")
-  windows <- l0glmBlindDeco(rowSums(Y),kernel_est=kernel,nwindows=2L,
+  expect_error(blindDeco(rowSums(Y),maxiter=0L,plot=FALSE),"kernel_est")
+  windows <- blindDeco(rowSums(Y),kernel_est=kernel,nwindows=2L,
     maxiter=0L,plot=FALSE,baseline="bspline",nknots=4L)
   expect_identical(windows$iterations,c(0L,0L))
   expect_equal(unname(windows$g_hat),rbind(kernel/sum(kernel),kernel/sum(kernel)),tolerance=1e-12)

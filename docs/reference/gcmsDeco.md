@@ -36,7 +36,9 @@ gcmsDeco(
   batch = list(),
   ion_threshold = 0.001,
   objective.trace = FALSE,
-  truth.profiles = NULL
+  truth.profiles = NULL,
+  ic = NULL,
+  alpha = 0.05
 )
 
 # S3 method for class 'GCMSdeco'
@@ -163,7 +165,7 @@ print(x, ...)
   NB1 variance-to-mean ratio or common Gamma scale. `NULL` estimates a
   pooled value from temporal differences and freezes it. Parameters
   supplied in a
-  [signal_families](https://tomwenseleers.github.io/L0glm/reference/signal_families.html)
+  [signal_families](https://tomwenseleers.github.io/logconNMF/reference/signal_families.html)
   object are used when this argument is omitted. Poisson and NB2 use
   unit dispersion.
 
@@ -228,19 +230,23 @@ print(x, ...)
   background held in an offset. `original_cleanup=TRUE` enables a final
   original-channel deletion, local fusion and residual-discovery pass.
   Set it to `FALSE` to skip that pass. `initial_solver` supplies named
-  [`L0glm::controlSolverGen()`](https://tomwenseleers.github.io/L0glm/reference/controlSolverGen.html)
-  arguments for the initial component-selection fit, including `solver`,
-  `method`, `precond`, `tol`, `maxit` and `max.memory` (GiB). For
-  example,
+  linear-solver arguments for the initial component-selection fit,
+  including `solver` (`"eigen"` or `"autoSelect"`), `method` (`1L` for
+  banded sparse Cholesky, `3L` for matrix-free diagonally preconditioned
+  conjugate gradients), `precond`, `tol`, `maxit` and `max.memory`
+  (GiB). For example,
   `list(initial_solver=list(solver="eigen", method=3L, precond=1L))`
-  requests Eigen conjugate gradients with diagonal preconditioning. The
-  default is Eigen Cholesky. If that fit exceeds L0glm's Gram/factor
-  workspace budget, `initial_fallback=TRUE` retries with diagonally
-  preconditioned CG and reports the switch. The retry retains the memory
-  limit, data, weights, background, penalty and component-selection
-  settings. Other errors and failures of explicitly selected iterative
-  solvers propagate. Set `initial_fallback=FALSE` to require the
-  requested solver.
+  requests Eigen conjugate gradients with diagonal preconditioning,
+  while `list(initial_solver=list(solver="autoSelect"))` delegates
+  initialization to
+  [`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html).
+  The default is native banded Eigen Cholesky. If that fit exceeds the
+  Gram/factor workspace budget, `initial_fallback=TRUE` retries with
+  diagonally preconditioned CG and reports the switch. The retry retains
+  the memory limit, data, weights, background, penalty and
+  component-selection settings. Other errors and failures of explicitly
+  selected iterative solvers propagate. Set `initial_fallback=FALSE` to
+  require the requested solver.
 
 - psf_control:
 
@@ -341,6 +347,18 @@ print(x, ...)
   diagnostic per sample. See
   [`logconNMF::gicGap()`](https://tomwenseleers.github.io/logconNMF/reference/gicGap.html)
   for the definition.
+
+- ic:
+
+  Optional unified information criterion (`"prediction"` for minimax
+  predictive risk, `"support"` for FWER-calibrated support recovery at
+  level `alpha`, or `"gic"`, `"bic"`, `"ebic"`, `"mbic"`, `"aic"`).
+  Overrides `lambda` when supplied.
+
+- alpha:
+
+  Nominal FWER level in `(0, 1)` used when `ic = "support"` or
+  `lambda = "support"` (default `0.05`).
 
 - object, x:
 
@@ -460,9 +478,9 @@ peak are assessed against equally refined unmerged local fits on every
 original ion channel. Trial diagnostics are in `model$contained_fusion`;
 the initialization criterion and history are in `model$initialization`.
 Initial component selection uses the solver configured by
-`control$initial_solver`, a named list of
-[`L0glm::controlSolverGen()`](https://tomwenseleers.github.io/L0glm/reference/controlSolverGen.html)
-arguments. For a full chromatogram, for example,
+`control$initial_solver`, a named list of native solver arguments
+(including `solver`, `method`, `precond`, `tol`, `maxit`, and
+`max.memory`). For a full chromatogram, for example,
 `control=list(initial_solver=list(solver="eigen", method=3L, precond=1L))`
 requests conjugate gradients with diagonal preconditioning. `max.memory`
 in that list specifies the Gram/factor workspace budget in GiB. By
@@ -518,17 +536,17 @@ NIST MS Search user manual, section on NIST text format:
 [`plot.GCMSdeco()`](https://tomwenseleers.github.io/GCMSprime/reference/plot.GCMSdeco.md),
 [`logconNMF::logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.html),
 [`logconNMF::estimatePSF()`](https://tomwenseleers.github.io/logconNMF/reference/estimatePSF.html),
-[`l0glmBlindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmBlindDeco.html)
+[`logconNMF::blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.html)
 
 ## Examples
 
 ``` r
 library(logconNMF)
 if (FALSE) { # \dontrun{
-library(L0glm)
+library(GCMSprime)
 data("gcmsData1", package = "logconNMF")
 data("gcmsData2", package = "logconNMF")
-out <- file.path(tempdir(), "L0glm-GCMS")
+out <- file.path(tempdir(), "GCMSprime-GCMS")
 dir.create(out, showWarnings = FALSE)
 writeGCMSCDF(gcmsData1, file.path(out, "GCMS_data1.cdf"))
 writeGCMSCDF(gcmsData2, file.path(out, "GCMS_data2.cdf"))

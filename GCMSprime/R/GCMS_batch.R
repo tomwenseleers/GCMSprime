@@ -158,7 +158,7 @@ NULL
 GCMSdeco_directory <- function(cdf_file,msp_file=NULL,family,lambda,nwindows,
     alkanes_file,time_range,calibration_range,baseline_df,precluster,dispersion,theta,
     correlation,ncores,control,psf_control,verbose,xlsx_file,sample_name,library,search,
-    output_dir,coupled,batch,ion_threshold=.001,objective.trace=FALSE,truth.profiles=NULL) {
+    output_dir,coupled,batch,ion_threshold=.001,objective.trace=FALSE,truth.profiles=NULL,alpha=0.05) {
   begun<-proc.time()[["elapsed"]]
   if(!requireNamespace("ncdf4",quietly=TRUE)||!requireNamespace("openxlsx",quietly=TRUE))
     stop("Install ncdf4 and openxlsx for directory input and batch exports.")
@@ -212,7 +212,7 @@ GCMSdeco_directory <- function(cdf_file,msp_file=NULL,family,lambda,nwindows,
   workers<-if(is.null(batch$workers))min(nrow(manifest),ncores)else min(nrow(manifest),ncores,GCMS_threads(batch$workers))
   threads<-ncores%/%workers
   if(coupled&&is.null(control$initial_relaxed))control$initial_relaxed<-FALSE
-  common_args<-list(family=family,lambda=lambda,nwindows=nwindows,time_range=time_range,
+  common_args<-list(family=family,lambda=lambda,alpha=alpha,nwindows=nwindows,time_range=time_range,
     calibration_range=calibration_range,baseline_df=baseline_df,precluster=precluster,
     dispersion=dispersion,theta=theta,correlation=correlation,ncores=threads,
     control=control,psf_control=psf_control,verbose=verbose,ion_threshold=ion_threshold,
@@ -255,7 +255,7 @@ GCMSdeco_directory <- function(cdf_file,msp_file=NULL,family,lambda,nwindows,
     if (!is.null(starts))
       coupling$initial <- utils::modifyList(control[intersect(names(control), c("initial_solver","initial_fallback"))],
         if(is.null(coupling$initial)) list() else coupling$initial)
-    coupled_time<-GCMS_time(common<-logconNMF::logconNMF(descriptors,family=family,lambda=lambda,
+    coupled_time<-GCMS_time(common<-logconNMF::logconNMF(descriptors,family=family,lambda=lambda,alpha=alpha,
       path=tempfile("coupled_",tmpdir=output_dir),precluster=effective,
       method=batch$method,align=batch$align,ncores=ncores,control=coupling,verbose=verbose,
       objective.trace=objective.trace,truth.profiles=truth.profiles))[["elapsed"]]
@@ -468,8 +468,8 @@ GCMS_initial_sample <- function(task) {
 
 
 GCMS_batch_apply <- function(tasks,workers,threads,fun=GCMS_initial_sample) {
-  previous_threads<-L0glm::l0glmThreads(blas=1L)
-  on.exit(do.call(L0glm::l0glmThreads,previous_threads),add=TRUE)
+  previous_threads<-logconNMF::logconThreads(blas=1L)
+  on.exit(do.call(logconNMF::logconThreads,previous_threads),add=TRUE)
   if(workers==1L)return(lapply(tasks,fun))
   keys<-c("OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","OMP_NUM_THREADS","OMP_WAIT_POLICY","R_LIBS")
   old<-Sys.getenv(keys,unset=NA_character_)
@@ -480,7 +480,7 @@ GCMS_batch_apply <- function(tasks,workers,threads,fun=GCMS_initial_sample) {
   on.exit(parallel::stopCluster(cl),add=TRUE)
   initialize<-function(paths){
     .libPaths(paths);loadNamespace("GCMSprime")
-    L0glm::l0glmThreads(blas=1L);NULL
+    logconNMF::logconThreads(blas=1L);NULL
   }
   environment(initialize)<-baseenv()
   parallel::clusterCall(cl,initialize,.libPaths())

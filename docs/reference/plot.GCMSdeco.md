@@ -104,7 +104,7 @@ plot(
 - gamma:
 
   Positive heatmap contrast exponent, default .13 as in
-  [`plotMat()`](https://tomwenseleers.github.io/L0glm/reference/plotMat.html).
+  [`plotMat()`](https://tomwenseleers.github.io/logconNMF/reference/plotMat.html).
 
 - residual_limit:
 
@@ -130,7 +130,7 @@ Heatmaps show the observed signal, observed signal minus modeled
 background, fitted chromatogram and Pearson residuals. Spline background
 and any known offset are subtracted in the second heatmap and grey line
 traces. Signal heatmaps use the
-[`plotMat()`](https://tomwenseleers.github.io/L0glm/reference/plotMat.html)
+[`plotMat()`](https://tomwenseleers.github.io/logconNMF/reference/plotMat.html)
 black-blue-green-yellow-orange-red palette and truncate negative
 corrected intensities at zero. Pearson residuals use blue-black-red for
 negative-zero-positive deviations, without an intensity transform.

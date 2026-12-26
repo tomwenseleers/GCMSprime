@@ -131,35 +131,106 @@ DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass
   const double *lp_data=lp.data(), *lpw_data=lp_w.data(), *lww_data=lw_w.data(), *ls_data=ls.data();
   const double *ri_data=ri_val.data();
   const bool check_tol=std::isfinite(tolerance);
+
+  // Build sorted (RI, j) index once for O(log nl) candidate prefiltering when RI tolerance is finite.
+  std::vector<std::pair<double, int>> ri_sorted;
+  if (check_tol) {
+    ri_sorted.reserve(ri_val.size());
+    for (int j = 0; j < nl; ++j) {
+      if (m[j] <= 0 || la[j] <= 0 || (ip[j + 1] - ip[j]) < min_shared) continue;
+      for (int t = ri_ptr[j]; t < ri_ptr[j + 1]; ++t) {
+        if (std::isfinite(ri_data[t])) ri_sorted.emplace_back(ri_data[t], j);
+      }
+    }
+    std::sort(ri_sorted.begin(), ri_sorted.end(),
+      [](const std::pair<double, int>& a, const std::pair<double, int>& b) {
+        return a.first < b.first || (a.first == b.first && a.second < b.second);
+      });
+  }
+
   std::vector<std::vector<Match>> output((size_t)nq*nm);
 #ifdef _OPENMP
-#pragma omp parallel for num_threads(threads) schedule(dynamic)
+#pragma omp parallel num_threads(threads)
 #endif
-  for(int i=0;i<nq;++i) {
-    if(n[i]<=0||qa[i]<=0) continue;
-    const size_t qbase=(size_t)d*i;
-    const double *qpi=qp_data+qbase;
-    const double *qwi=need_stein ? qw_data+qbase : nullptr;
-    const double *qsi=use[2] ? qs_data+qbase : nullptr;
-    const double qri=qr[i], ni=n[i], qai=qa[i];
-    const bool qri_fin=std::isfinite(qri);
-    const double iqn=inv_qnorm[i], iqwn=inv_qwnorm[i];
-    for(int j=0;j<nl;++j) {
-      if(m[j]<=0||la[j]<=0) continue;
-      const int p0=ip[j], p1=ip[j+1];
-      if(p1-p0<min_shared) continue;
-      double near=NA_REAL,delta=INFINITY;
-      const int r0=ri_ptr[j], r1=ri_ptr[j+1];
-      if(qri_fin) {
-        for(int t=r0;t<r1;++t) {
-          const double r=ri_data[t];
-          if(std::isfinite(r)) {
-            const double diff=std::abs(r-qri);
-            if(diff<delta) { delta=diff; near=r; }
+  {
+    std::vector<int> seen_q;
+    std::vector<int> cand_pos;
+    std::vector<int> cand_j;
+    std::vector<double> cand_near;
+    std::vector<double> cand_delta;
+    if (check_tol) {
+      seen_q.assign(nl, -1);
+      cand_pos.assign(nl, -1);
+      cand_j.reserve(256);
+      cand_near.reserve(256);
+      cand_delta.reserve(256);
+    }
+#ifdef _OPENMP
+#pragma omp for schedule(dynamic)
+#endif
+    for(int i=0;i<nq;++i) {
+      if(n[i]<=0||qa[i]<=0) continue;
+      const size_t qbase=(size_t)d*i;
+      const double *qpi=qp_data+qbase;
+      const double *qwi=need_stein ? qw_data+qbase : nullptr;
+      const double *qsi=use[2] ? qs_data+qbase : nullptr;
+      const double qri=qr[i], ni=n[i], qai=qa[i];
+      const bool qri_fin=std::isfinite(qri);
+      const double iqn=inv_qnorm[i], iqwn=inv_qwnorm[i];
+
+      const bool use_ri_index = check_tol && qri_fin;
+      int n_cand = nl;
+      if (use_ri_index) {
+        cand_j.clear();
+        cand_near.clear();
+        cand_delta.clear();
+        const double lo_v = qri - tolerance - 1e-9;
+        const double hi_v = qri + tolerance + 1e-9;
+        auto it_lo = std::lower_bound(ri_sorted.begin(), ri_sorted.end(),
+          std::make_pair(lo_v, -1),
+          [](const std::pair<double, int>& a, const std::pair<double, int>& b) { return a.first < b.first; });
+        for (auto it = it_lo; it != ri_sorted.end() && it->first <= hi_v; ++it) {
+          const double r = it->first;
+          const double diff = std::abs(r - qri);
+          if (diff > tolerance) continue;
+          const int j = it->second;
+          if (seen_q[j] != i) {
+            seen_q[j] = i;
+            cand_pos[j] = (int)cand_j.size();
+            cand_j.push_back(j);
+            cand_near.push_back(r);
+            cand_delta.push_back(diff);
+          } else {
+            const int idx_c = cand_pos[j];
+            if (diff < cand_delta[idx_c]) {
+              cand_delta[idx_c] = diff;
+              cand_near[idx_c] = r;
+            }
           }
         }
+        n_cand = (int)cand_j.size();
       }
-      if(check_tol&&delta>tolerance) continue;
+
+      for(int ci=0;ci<n_cand;++ci) {
+        const int j = use_ri_index ? cand_j[ci] : ci;
+        if(!use_ri_index && (m[j]<=0||la[j]<=0)) continue;
+        const int p0=ip[j], p1=ip[j+1];
+        if(!use_ri_index && (p1-p0<min_shared)) continue;
+        double near=NA_REAL,delta=INFINITY;
+        if (use_ri_index) {
+          near = cand_near[ci];
+          delta = cand_delta[ci];
+        } else if(qri_fin) {
+          const int r0=ri_ptr[j], r1=ri_ptr[j+1];
+          for(int t=r0;t<r1;++t) {
+            const double r=ri_data[t];
+            if(std::isfinite(r)) {
+              const double diff=std::abs(r-qri);
+              if(diff<delta) { delta=diff; near=r; }
+            }
+          }
+        }
+        if(check_tol&&delta>tolerance) continue;
       int ions = 0;
       const bool balanced=reference_mode==1||(reference_mode==0&&!known[j]);
       double dot=0,wdot=0,hgap=0,jgap=0,dgap=0,shared_q=0,shared_l=0;
@@ -232,6 +303,7 @@ DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass
         auto pos=std::lower_bound(out.begin(),out.end(),hit,
           [qri](const Match& a,const Match& b){return better(a,b,qri);});
         out.insert(pos,hit);if((int)out.size()>top) out.pop_back();
+      }
       }
     }
   }

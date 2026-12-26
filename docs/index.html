@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R</title>
+<title>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R • GCMSprime</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9028</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,7 +78,10 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-
+<div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="gcmsprime">GCMSprime<a class="anchor" aria-label="anchor" href="#gcmsprime"></a>
+</h1>
+</div>
 <div class="l0-hero">
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">
@@ -163,9 +166,10 @@ Windows installation commands
 </summary><p>In a fresh R session, paste this block into the console. R selects the matching Windows binaries and installs the dependencies from CRAN.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L0glm"</span>, <span class="st">"logconNMF"</span>, <span class="st">"GCMSprime"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"autoSelect"</span>, <span class="st">"autoCluster"</span>, <span class="st">"logconNMF"</span>, <span class="st">"GCMSprime"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>,</span>
 <span>    <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>, <span class="st">"jsonlite"</span><span class="op">)</span>,</span>
-<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://tomwenseleers.github.io/L0glm"</span>,</span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://tomwenseleers.github.io/autoSelect"</span>,</span>
+<span>            <span class="st">"https://tomwenseleers.github.io/autoCluster"</span>,</span>
 <span>            <span class="st">"https://tomwenseleers.github.io/logconNMF"</span>,</span>
 <span>            <span class="st">"https://tomwenseleers.github.io/GCMSprime"</span>,</span>
 <span>            <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span>,</span>
@@ -188,7 +192,8 @@ Show 41 references by topic
 <li>Frommlet F &amp; Nuel G (2016). <a href="https://doi.org/10.1371/journal.pone.0148620" class="external-link">An adaptive ridge procedure for L₀ regularization</a>. <em>PLOS ONE</em> <strong>11</strong>, e0148620.</li>
 <li>Ipsen A (2015). <a href="https://doi.org/10.1021/ac503554u" class="external-link">Derivation from first principles of the statistical distribution of the mass peak intensities of MS data</a>. <em>Analytical Chemistry</em> <strong>87</strong>, 1726–1734.</li>
 <li>Saumard A &amp; Wellner JA (2014). <a href="https://doi.org/10.1214/14-SS107" class="external-link">Log-concavity and strong log-concavity: a review</a>. <em>Statistics Surveys</em> <strong>8</strong>, 45–114.</li>
-<li>Wenseleers T, Lanzas L &amp; Vanderaa C (2026). <a href="https://tomwenseleers.github.io/L0glm/" class="external-link">L0glm</a>. R package for L₀ and grouped L₀ variable selection in generalised linear models.</li>
+<li>Wenseleers T (2026). <a href="https://tomwenseleers.github.io/autoSelect/" class="external-link">autoSelect</a>. R package for best subset and best subset of groups selection in generalized linear models.</li>
+<li>Wenseleers T (2026). <a href="https://tomwenseleers.github.io/autoCluster/" class="external-link">autoCluster</a>. R package for unified exponential-family Bregman clustering and channel aggregation.</li>
 </ul>
 </div>
 <div class="section level3">
@@ -266,7 +271,7 @@ Show 41 references by topic
 <div class="section level2">
 <h2 id="acknowledgements">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements"></a>
 </h2>
-<p>OpenAI Codex, using GPT-6 Astra and GPT-6.1 Sol, was used to optimize and refactor code and help draft the documentation. The key ideas and methodological decisions are the authors’ own, and the authors take full responsibility for the work presented here.</p>
+<p>Antigravity (Google Gemini 4 Neon) and OpenAI Codex (GPT-6.3 Astra) were used to optimize and refactor code and help draft the documentation. The key ideas and methodological decisions are the authors’ own, and the authors take full responsibility for the work presented here.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

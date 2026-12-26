@@ -6,7 +6,7 @@ print(c(dispersion=template$dispersion,area=template$area))
 bg<-template$basis%*%template$alpha
 mass<-30:579
 env<-new.env()
-data("simulatedSpectra",package="L0glm",envir=env)
+data("simulatedSpectra",package="logconNMF",envir=env)
 out<-matrix(.2*median(bg),nrow(bg),length(mass))
 out[,match(as.integer(colnames(env$simulatedSpectra)),mass)]<-bg
 writeBin(as.double(t(out)),file.path(directory,"background.bin"),size=8L,endian="little")

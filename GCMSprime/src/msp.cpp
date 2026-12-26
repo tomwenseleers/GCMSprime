@@ -78,3 +78,30 @@ void msp_close_cpp(SEXP handle) {
   MSPReader* reader=(MSPReader*)R_ExternalPtrAddr(handle);
   if(reader) {delete reader;R_ClearExternalPtr(handle);}
 }
+
+// Fast single-pass nominal-m/z binning directly into a dense n_scans x n_mass matrix.
+// Avoids intermediate match() hashing and sparse triplet sorting for contiguous mass axes.
+// [[Rcpp::export]]
+Rcpp::NumericMatrix cdf_bin_cpp(Rcpp::IntegerVector counts,
+                                Rcpp::NumericVector mz,
+                                Rcpp::NumericVector intensity,
+                                int mass_min, int n_mass) {
+  const int n = counts.size();
+  Rcpp::NumericMatrix Y(n, n_mass);
+  double* yp = REAL(Y);
+  const int* cp = INTEGER(counts);
+  const double* mzp = REAL(mz);
+  const double* ip = REAL(intensity);
+  const R_xlen_t total = mz.size();
+  R_xlen_t pos = 0;
+  for (int r = 0; r < n; ++r) {
+    const int c = cp[r];
+    for (int k = 0; k < c && pos < total; ++k, ++pos) {
+      const int col = static_cast<int>(std::floor(mzp[pos] + 0.5)) - mass_min;
+      if (col >= 0 && col < n_mass) {
+        yp[static_cast<size_t>(col) * n + r] += ip[pos];
+      }
+    }
+  }
+  return Y;
+}

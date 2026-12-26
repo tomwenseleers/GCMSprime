@@ -48,22 +48,38 @@ GCMS_read_cdf <- function(cdf_file, time_range=NULL, mass=NULL) {
     return(list(Y=matrix(0,length(rows),length(mass)),time=minutes[rows],mass=mass,
       source=cdf_file,scans=rows,scan_time_units=units))
   }
-  take <- sequence(as.integer(counts[rows]))+rep(starts[rows]-first,counts[rows])
-  mz <- as.numeric(get("mass_values",start=first+1,count=span))[take]
-  intensity <- as.numeric(get("intensity_values",start=first+1,count=span))[take]
+  cnt_rows <- as.integer(counts[rows])
+  packed <- sum(cnt_rows) == span && (length(rows) <= 1L || all(starts[rows[-1L]] == starts[rows[-length(rows)]] + counts[rows[-length(rows)]]))
+  if (packed) {
+    mz <- as.numeric(get("mass_values", start = first + 1, count = span))
+    intensity <- as.numeric(get("intensity_values", start = first + 1, count = span))
+  } else {
+    take <- sequence(cnt_rows) + rep(starts[rows] - first, cnt_rows)
+    mz <- as.numeric(get("mass_values", start = first + 1, count = span))[take]
+    intensity <- as.numeric(get("intensity_values", start = first + 1, count = span))[take]
+  }
   if(any(!is.finite(mz)|mz<0)||any(!is.finite(intensity)|intensity<0))
     stop("CDF masses and intensities must be finite and nonnegative.",call.=FALSE)
-  nominal <- floor(mz+.5)
-  if(is.null(mass)) mass <- seq.int(min(nominal),max(nominal))
-  channel <- match(nominal,mass);keep <- !is.na(channel)
-  Y <- as.matrix(Matrix::sparseMatrix(i=rep.int(seq_along(rows),counts[rows])[keep],
-    j=channel[keep],x=intensity[keep],dims=c(length(rows),length(mass))))
+  if(is.null(mass)) {
+    m_rng <- range(mz)
+    mass <- seq.int(as.integer(floor(m_rng[1L] + .5)), as.integer(floor(m_rng[2L] + .5)))
+  }
+  contiguous <- length(mass) >= 1L && all(mass == floor(mass)) &&
+    (length(mass) == 1L || all(diff(mass) == 1L))
+  if (contiguous) {
+    Y <- cdf_bin_cpp(cnt_rows, mz, intensity, as.integer(mass[1L]), length(mass))
+  } else {
+    nominal <- floor(mz+.5)
+    channel <- match(nominal,mass);keep <- !is.na(channel)
+    Y <- as.matrix(Matrix::sparseMatrix(i=rep.int(seq_along(rows),cnt_rows)[keep],
+      j=channel[keep],x=intensity[keep],dims=c(length(rows),length(mass))))
+  }
   dimnames(Y) <- list(format(minutes[rows],digits=12,trim=TRUE),as.character(mass))
   list(Y=Y,time=minutes[rows],mass=mass,source=cdf_file,scans=rows,
     scan_time_units=if(nzchar(units)) units else "ANDI-MS seconds (units omitted)")
 }
 
-GCMS_compounds <- function(model,time,sample_name="L0glm") {
+GCMS_compounds <- function(model,time,sample_name="GCMSprime") {
   apex <- vapply(seq_len(ncol(model$H)),function(k) which.max(model$H[,k]),0L)
   order <- order(time[apex]);area <- rowSums(model$S);delta <- diff(time)
   quadrature <- if(length(time)>1L) c(delta[1L]/2,
@@ -284,8 +300,8 @@ GCMS_write_msp <- function(model,time,mass,msp_file,compounds=NULL,ion_threshold
 #' ion channel. Trial diagnostics are in `model$contained_fusion`; the
 #' initialization criterion and history are in `model$initialization`.
 #' Initial component selection uses the solver configured by
-#' `control$initial_solver`, a named list of [L0glm::controlSolverGen()]
-#' arguments. For a full chromatogram, for example,
+#' `control$initial_solver`, a named list of native solver arguments
+#' (including `solver`, `method`, `precond`, `tol`, `maxit`, and `max.memory`). For a full chromatogram, for example,
 #' `control=list(initial_solver=list(solver="eigen", method=3L, precond=1L))`
 #' requests conjugate gradients with diagonal preconditioning. `max.memory`
 #' in that list specifies the Gram/factor workspace budget in GiB. By default,
@@ -353,7 +369,13 @@ GCMS_write_msp <- function(model,time,mass,msp_file,compounds=NULL,ion_threshold
 #'   log-likelihood and information-criterion methods delegate to \code{model}.
 #' @references NIST MS Search user manual, section on NIST text format:
 #'   \url{https://chemdata.nist.gov/mass-spc/ms-search/docs/Ver20Man.pdf}.
-#' @seealso [writeGCMSCDF()], [plot.GCMSdeco()], [logconNMF::logconNMF()], [logconNMF::estimatePSF()], [l0glmBlindDeco()]
+#' @param ic Optional unified information criterion (`"prediction"` for minimax
+#'   predictive risk, `"support"` for FWER-calibrated support recovery at level
+#'   `alpha`, or `"gic"`, `"bic"`, `"ebic"`, `"mbic"`, `"aic"`). Overrides
+#'   `lambda` when supplied.
+#' @param alpha Nominal FWER level in `(0, 1)` used when `ic = "support"` or
+#'   `lambda = "support"` (default `0.05`).
+#' @seealso [writeGCMSCDF()], [plot.GCMSdeco()], [logconNMF::logconNMF()], [logconNMF::estimatePSF()], [logconNMF::blindDeco()]
 #' @md
 #' @example examples/gcmsDeco.R
 #' @importFrom stats AIC BIC residuals
@@ -365,9 +387,11 @@ gcmsDeco <- function(cdf_file,msp_file=NULL,family=quasipoisson("identity"),lamb
                      ncores=NULL,control=list(),psf_control=list(),verbose=FALSE,
                      xlsx_file=NULL,sample_name=NULL,library=NULL,search=list(),
                      output_dir=NULL,coupled=TRUE,batch=list(),ion_threshold=.001,
-                     objective.trace=FALSE,truth.profiles=NULL) {
+                     objective.trace=FALSE,truth.profiles=NULL,ic=NULL,alpha=0.05) {
+  if (!is.null(ic)) lambda <- ic
   invisible(GCMS_report_spectra(matrix(numeric(),0L,0L),ion_threshold))
   args<-as.list(environment())
+  args$ic <- NULL
   if(length(cdf_file)==1L&&dir.exists(cdf_file))
     return(do.call(GCMSdeco_directory,args))
   args[c("output_dir","coupled","batch")]<-NULL
@@ -378,7 +402,7 @@ GCMS_fit_cdf <- function(cdf_file,msp_file,family,lambda,nwindows,alkanes_file,t
                          calibration_range,baseline_df,precluster,dispersion,theta,correlation,
                          ncores,control,psf_control,verbose,xlsx_file=NULL,sample_name=NULL,
                          library=NULL,search=list(),ion_threshold=.001,objective.trace=FALSE,
-                         truth.profiles=NULL,initial_only=FALSE) {
+                         truth.profiles=NULL,initial_only=FALSE,alpha=0.05) {
   if(is.null(msp_file))stop("Supply msp_file for a single chromatogram.")
   begun<-proc.time()[["elapsed"]];seconds<-numeric()
   if(!is.list(search)||length(search)&&(is.null(names(search))||any(!nzchar(names(search)))||
@@ -434,7 +458,7 @@ GCMS_fit_cdf <- function(cdf_file,msp_file,family,lambda,nwindows,alkanes_file,t
   width <- max(1, blind$width_scans)
   B <- GCMS_background(raw$time, width, baseline_df)
   baseline_df <- ncol(B)
-  fit_args<-list(y=Y,X=X,family=family,lambda=lambda,background=B,precluster=precluster,
+  fit_args<-list(y=Y,X=X,family=family,lambda=lambda,alpha=alpha,background=B,precluster=precluster,
     dispersion=spec$dispersion,theta=if(spec$name=="nb") spec$theta*(if(spec$theta_update) -1 else 1) else NULL,
     correlation=spec$correlation,ncores=ncores,control=control,verbose=verbose)
   model<-timed("factorization",if (initial_only) {

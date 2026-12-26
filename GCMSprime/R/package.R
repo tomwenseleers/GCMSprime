@@ -24,25 +24,24 @@
 #' predictions. \code{\link{annotateLibraryRI}} retains the origin of each index.
 #'
 #' @keywords internal
-#' @import L0glm
 #' @import logconNMF
 #' @importFrom Matrix sparseMatrix Diagonal colSums rowSums head tail
 #' @import stats graphics grDevices methods
 #' @importFrom utils data flush.console
 "_PACKAGE"
 
-#' @importFrom L0glm GIC
+#' @importFrom logconNMF GIC
 #' @export
-L0glm::GIC
+logconNMF::GIC
 #' @importFrom logconNMF gicGap
 #' @export
 logconNMF::gicGap
-#' @importFrom L0glm EBIC
+#' @importFrom logconNMF EBIC
 #' @export
-L0glm::EBIC
-#' @importFrom L0glm MBIC
+logconNMF::EBIC
+#' @importFrom logconNMF MBIC
 #' @export
-L0glm::MBIC
+logconNMF::MBIC
 
 #' @useDynLib GCMSprime, .registration=TRUE
 #' @importFrom Rcpp evalCpp

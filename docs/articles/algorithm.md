@@ -145,7 +145,7 @@ Use `objective.trace=TRUE` to record original-channel deviance, the two
 dimension counts, rank, occurrences and J after each block. The values
 in `conditional_objective` use the saturated model as the deviance
 reference. The
-[`GIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html)
+[`GIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.html)
 extractor includes the data-dependent likelihood constant and estimated
 noise dimensions. Comparisons on the same observations and noise
 specification give the same objective differences.
@@ -193,21 +193,26 @@ selection (BSGS)**: each group consists of all channel coefficients at
 one candidate position. It seeks the jointly most parsimonious peak
 calls supported by the complete multichannel signal.
 
-[L0glm](https://tomwenseleers.github.io/L0glm/articles/algorithm.html)
-approximates this selection problem using iterative adaptive ridge
-regression within GLM IRLS. The GIC preset supplies the
-information-criterion scale
+[logconNMF](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html)
+and [autoSelect](https://tomwenseleers.github.io/autoSelect/)
+approximate this selection problem using iterative adaptive ridge
+regression within GLM IRLS (and fast banded sparse Cholesky solvers).
+Alongside the classic GIC preset
 
 \lambda\_{\rm IC}=\log p\\\log\log n,
 
 with natural logarithms, as motivated for high-dimensional penalized
-likelihood by [Fan & Tang (2013)](https://doi.org/10.1111/rssb.12001).
-The adaptive-ridge calibration uses a quarter of this scale, with the
-appropriate dispersion factor in the working quadratic. Grouped
-selection shares support information across channels; a relaxed fit then
-re-estimates the amplitudes on the selected rows. The total compound
-charge used by GCMSprime’s final factorization is specified in Section
-3.
+likelihood by [Fan & Tang (2013)](https://doi.org/10.1111/rssb.12001),
+[`gcmsDeco()`](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.md)
+also supports harmonised minimax prediction (`ic = "prediction"`) and
+FWER-calibrated support recovery (`ic = "support"`, with nominal level
+`alpha = 0.05`) shared across the companion `autoSelect`, `autoCluster`,
+and `logconNMF` packages. The adaptive-ridge calibration uses a quarter
+of this scale, with the appropriate dispersion factor in the working
+quadratic. Grouped selection shares support information across channels;
+a relaxed fit then re-estimates the amplitudes on the selected rows. The
+total compound charge used by GCMSprime’s final factorization is
+specified in Section 3.
 
 The sparse pulse-train formulation was inspired by [de Rooi & Eilers
 (2011)](https://doi.org/10.1016/j.aca.2011.05.030). Our extensions add
@@ -228,7 +233,8 @@ X(g)c_j=T(c_j)g,
 
 where T(c_j) contains shifted copies of c_j. Thus both conditional
 subproblems can be expressed as nonnegative GLMs. Blind PSF estimation
-alternates **two L0glm fits**:
+([`logconNMF::blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.html))
+alternates two sparse/damped nonnegative GLM fits:
 
 1.  **Spike-train update:** hold g fixed and estimate C,A from Y using
     grouped sparse regression on \[X(g),B\].
@@ -468,7 +474,7 @@ Thus quasi-GIC comparisons use Poisson deviance divided by \widehat\phi,
 together with the same compound-count penalty. The package reports these
 quasi-criteria through its regular IC methods.
 
-Seven identity-link signal models are available:
+Eight identity-link signal models are available:
 
 | Model | Conditional variance or observation convention |
 |:---|:---|
@@ -479,6 +485,7 @@ Seven identity-link signal models are available:
 | Negative binomial, NB1 | \phi\mu, with \phi\geq1 |
 | Gamma | \phi\mu^2; zeros are left-censored below the specified detection limit |
 | Common-scale Gamma | b_0\mu for the latent signal, with the same censoring convention |
+| Inverse Gaussian | \phi\mu^3 (positive intensities) |
 
 Noise parameters are pooled across channels. Fourth- and eighth-order
 temporal differences suppress the smooth signal and estimate marginal

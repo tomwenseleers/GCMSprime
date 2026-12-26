@@ -27,7 +27,7 @@ prepareFullBenchmark <- function(directory, background_file = system.file(
     "benchmarks", "gcms-data2-background.rds", package = "GCMSbenchmark", mustWork = TRUE)) {
   if (file.exists(file.path(directory, "inputs.csv"))) stop("This dataset already exists.")
   env <- new.env()
-  utils::data("simulatedSpectra", package = "L0glm", envir = env)
+  utils::data("simulatedSpectra", package = "logconNMF", envir = env)
   library_spectra <- env$simulatedSpectra
   mass <- 30:579
   ions <- match(as.integer(colnames(library_spectra)), mass)

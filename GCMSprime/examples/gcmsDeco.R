@@ -1,9 +1,9 @@
 library(logconNMF)
 \dontrun{
-library(L0glm)
+library(GCMSprime)
 data("gcmsData1", package = "logconNMF")
 data("gcmsData2", package = "logconNMF")
-out <- file.path(tempdir(), "L0glm-GCMS")
+out <- file.path(tempdir(), "GCMSprime-GCMS")
 dir.create(out, showWarnings = FALSE)
 writeGCMSCDF(gcmsData1, file.path(out, "GCMS_data1.cdf"))
 writeGCMSCDF(gcmsData2, file.path(out, "GCMS_data2.cdf"))

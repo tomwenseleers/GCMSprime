@@ -1,3 +1,23 @@
+# GCMSprime 0.2.0
+
+- Decoupled completely from the unpublished `L0glm` package: channel
+  dissimilarities now use `autoCluster::cluster_dist()`, thread control uses
+  `logconNMF::logconThreads()`, and deconvolution builds directly on
+  `logconNMF (>= 0.2.0)` (with `autoSelect` and `autoCluster`).
+- Added harmonised penalized-deviance selection arguments `ic` (`"prediction"`
+  for minimax predictive risk, `"support"` for FWER-calibrated support recovery
+  at level `alpha`, alongside `"gic"`, `"bic"`, `"ebic"`, `"mbic"`, and `"aic"`)
+  to `gcmsDeco()` and `GCMSdeco_directory()`, together with all eight
+  identity-link noise models from `logconNMF 0.2.0` (including
+  `inverse.gaussian("identity")`).
+- Replaced the R-level sparse CDF scan binning loop in `GCMS_read_cdf()` with a
+  zero-copy C++17 dense nominal-m/z binner (`cdf_bin_cpp()`), reading and
+  binning 10,000 × 550 (5.5 million points) in 0.43 s with bit-exact equality.
+- Added an exact O(log L) sorted-RI binary-search candidate index to
+  `library_search_cpp()`, accelerating RI-windowed (±30) library searches by
+  ~7.3× (0.070 s vs 0.510 s for 500 queries × 20,017 spectra on 8 threads) with
+  identical ranked results.
+
 # GCMSprime 0.1.0.9028
 
 - The Donate page and package startup message include KU Leuven's online

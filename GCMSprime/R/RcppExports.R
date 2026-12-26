@@ -53,6 +53,10 @@ msp_close_cpp <- function(handle) {
     invisible(.Call(`_GCMSprime_msp_close_cpp`, handle))
 }
 
+cdf_bin_cpp <- function(counts, mz, intensity, mass_min, n_mass) {
+    .Call(`_GCMSprime_cdf_bin_cpp`, counts, mz, intensity, mass_min, n_mass)
+}
+
 ri_sdf_open_cpp <- function(path, tags) {
     .Call(`_GCMSprime_ri_sdf_open_cpp`, path, tags)
 }

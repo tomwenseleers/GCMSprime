@@ -11,7 +11,7 @@ License: GPL (>= 2)
 Encoding: UTF-8
 Depends: R (>= 4.2)
 Imports: clue, methods, processx, stats, tools, utils
-Suggests: BiocParallel, CAMERA, GCMSprime, L0glm, Matrix, erah, future, ggplot2,
+Suggests: BiocParallel, CAMERA, GCMSprime, Matrix, erah, future, ggplot2,
     logconNMF, mzR, ncdf4, NMFbenchmarks, scales, xcms, xml2
 Enhances: alsace, ALS, ptw
 Remotes: tomwenseleers/logconNMF/NMFbenchmarks

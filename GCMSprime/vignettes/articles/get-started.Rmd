@@ -14,13 +14,14 @@ output: rmarkdown::html_document
 2. Install [RStudio Desktop](https://docs.posit.co/ide/user/download.html) if you would like to use it.
 3. Start a fresh R session and paste the block below into the **Console**. **No Rtools required.**
 
-R selects the matching Windows binaries for L0glm, logconNMF and GCMSprime. The command also installs the packages used below to read CDF files, export spreadsheets and search spectral libraries.
+R selects the matching Windows binaries for `autoSelect`, `autoCluster`, `logconNMF` and `GCMSprime`. The command also installs the packages used below to read CDF files, export spreadsheets and search spectral libraries.
 
 ```r
 install.packages(
-  c("L0glm", "logconNMF", "GCMSprime", "ncdf4", "openxlsx",
+  c("autoSelect", "autoCluster", "logconNMF", "GCMSprime", "ncdf4", "openxlsx",
     "DBI", "RSQLite", "jsonlite"),
-  repos = c("https://tomwenseleers.github.io/L0glm",
+  repos = c("https://tomwenseleers.github.io/autoSelect",
+            "https://tomwenseleers.github.io/autoCluster",
             "https://tomwenseleers.github.io/logconNMF",
             "https://tomwenseleers.github.io/GCMSprime",
             "https://cloud.r-project.org"),
@@ -51,7 +52,8 @@ Use this option on macOS or Linux with the R build tools installed, or to compil
 ```r
 install.packages(c("remotes", "ncdf4", "openxlsx", "DBI", "RSQLite", "jsonlite"))
 remotes::install_github(c(
-  "tomwenseleers/L0glm/L0glm",
+  "tomwenseleers/autoSelect/autoSelect",
+  "tomwenseleers/autoCluster/autoCluster",
   "tomwenseleers/logconNMF/logconNMF",
   "tomwenseleers/GCMSprime/GCMSprime"
 ))

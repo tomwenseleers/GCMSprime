@@ -67,17 +67,11 @@ export(simulateGCMSSamples)
 export(spectra)
 export(standardPeaks)
 export(writeGCMSCDF)
-import(L0glm)
 import(grDevices)
 import(graphics)
 import(logconNMF)
 import(methods)
 import(stats)
-importFrom(L0glm,
-  EBIC,
-  GIC,
-  MBIC
-)
 importFrom(Matrix,
   Diagonal,
   colSums,
@@ -88,6 +82,9 @@ importFrom(Matrix,
 )
 importFrom(Rcpp,evalCpp)
 importFrom(logconNMF,
+  EBIC,
+  GIC,
+  MBIC,
   gicGap,
   simulateGCMSSamples
 )

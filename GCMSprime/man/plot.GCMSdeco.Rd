@@ -66,7 +66,7 @@ over the same bins, retaining all selected mass channels.}
 \item{clip}{Upper quantile used for heatmap colour saturation, default .999.
 Set to one to display the full transformed range.}
 
-\item{gamma}{Positive heatmap contrast exponent, default .13 as in \code{\link[L0glm:plotMat]{plotMat()}}.}
+\item{gamma}{Positive heatmap contrast exponent, default .13 as in \code{\link[logconNMF:plotMat]{plotMat()}}.}
 
 \item{residual_limit}{Symmetric Pearson-residual colour limit, default 3.}
 
@@ -88,7 +88,7 @@ from the source CDF for the requested interval and released after plotting.
 Heatmaps show the observed signal, observed signal minus modeled
 background, fitted chromatogram and Pearson residuals. Spline background and
 any known offset are subtracted in the second heatmap and grey line traces.
-Signal heatmaps use the \code{\link[L0glm:plotMat]{plotMat()}} black-blue-green-yellow-orange-red
+Signal heatmaps use the \code{\link[logconNMF:plotMat]{plotMat()}} black-blue-green-yellow-orange-red
 palette and truncate negative corrected intensities at zero. Pearson
 residuals use blue-black-red for negative-zero-positive deviations, without
 an intensity transform. Display time bins contain their average residual.

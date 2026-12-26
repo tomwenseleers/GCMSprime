@@ -104,7 +104,7 @@ GCMS_stream_groups <- function(slices,width,k,mass,threads){
     for(x in slices){
       y<-readRDS(x$y)
       a<-rowsum(y[,live,drop=FALSE],(seq_len(nrow(y))-1L)%/%width)
-      d<-L0glm::glmDist(a,weights=1,family=poisson("identity"),method="poissondist",
+      d<-autoCluster::cluster_dist(a,weights=1,family=poisson("identity"),method="poissondist",
                          size_fac=sizes[live],nthreads=threads)
       dist<-if(is.null(dist))d else dist+d
     }

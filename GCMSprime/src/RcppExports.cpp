@@ -211,6 +211,21 @@ BEGIN_RCPP
     return R_NilValue;
 END_RCPP
 }
+// cdf_bin_cpp
+Rcpp::NumericMatrix cdf_bin_cpp(Rcpp::IntegerVector counts, Rcpp::NumericVector mz, Rcpp::NumericVector intensity, int mass_min, int n_mass);
+RcppExport SEXP _GCMSprime_cdf_bin_cpp(SEXP countsSEXP, SEXP mzSEXP, SEXP intensitySEXP, SEXP mass_minSEXP, SEXP n_massSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type counts(countsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type mz(mzSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type intensity(intensitySEXP);
+    Rcpp::traits::input_parameter< int >::type mass_min(mass_minSEXP);
+    Rcpp::traits::input_parameter< int >::type n_mass(n_massSEXP);
+    rcpp_result_gen = Rcpp::wrap(cdf_bin_cpp(counts, mz, intensity, mass_min, n_mass));
+    return rcpp_result_gen;
+END_RCPP
+}
 // ri_sdf_open_cpp
 SEXP ri_sdf_open_cpp(std::string path, Rcpp::CharacterVector tags);
 RcppExport SEXP _GCMSprime_ri_sdf_open_cpp(SEXP pathSEXP, SEXP tagsSEXP) {
@@ -260,6 +275,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_GCMSprime_msp_open_cpp", (DL_FUNC) &_GCMSprime_msp_open_cpp, 1},
     {"_GCMSprime_msp_read_cpp", (DL_FUNC) &_GCMSprime_msp_read_cpp, 3},
     {"_GCMSprime_msp_close_cpp", (DL_FUNC) &_GCMSprime_msp_close_cpp, 1},
+    {"_GCMSprime_cdf_bin_cpp", (DL_FUNC) &_GCMSprime_cdf_bin_cpp, 5},
     {"_GCMSprime_ri_sdf_open_cpp", (DL_FUNC) &_GCMSprime_ri_sdf_open_cpp, 2},
     {"_GCMSprime_ri_sdf_read_cpp", (DL_FUNC) &_GCMSprime_ri_sdf_read_cpp, 2},
     {"_GCMSprime_ri_sdf_close_cpp", (DL_FUNC) &_GCMSprime_ri_sdf_close_cpp, 1},

@@ -19,16 +19,18 @@ shared spectrum once.
 3.  Start a fresh R session and paste the block below into the
     **Console**. **No Rtools required.**
 
-R selects the matching Windows binaries for L0glm, logconNMF and
-GCMSprime. The command also installs the packages used below to read CDF
-files, export spreadsheets and search spectral libraries.
+R selects the matching Windows binaries for `autoSelect`, `autoCluster`,
+`logconNMF` and `GCMSprime`. The command also installs the packages used
+below to read CDF files, export spreadsheets and search spectral
+libraries.
 
 ``` r
 
 install.packages(
-  c("L0glm", "logconNMF", "GCMSprime", "ncdf4", "openxlsx",
+  c("autoSelect", "autoCluster", "logconNMF", "GCMSprime", "ncdf4", "openxlsx",
     "DBI", "RSQLite", "jsonlite"),
-  repos = c("https://tomwenseleers.github.io/L0glm",
+  repos = c("https://tomwenseleers.github.io/autoSelect",
+            "https://tomwenseleers.github.io/autoCluster",
             "https://tomwenseleers.github.io/logconNMF",
             "https://tomwenseleers.github.io/GCMSprime",
             "https://cloud.r-project.org"),
@@ -41,13 +43,13 @@ In later sessions, just run
 [`library(GCMSprime)`](https://tomwenseleers.github.io/GCMSprime/).
 
 If you already have the dependencies, you can also download GCMSprime
-0.1.0.9028 for manual installation. Choose the ZIP that matches your R
+0.2.0 for manual installation. Choose the ZIP that matches your R
 version.
 
 [R 4.5.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.1.0.9028.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.5/GCMSprime_0.2.0.zip)
 · [R 4.6.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.1.0.9028.zip)
+ZIP](https://raw.githubusercontent.com/tomwenseleers/GCMSprime/master/docs/bin/windows/contrib/4.6/GCMSprime_0.2.0.zip)
 
 ### Building from source
 
@@ -65,7 +67,8 @@ require [Rtools](https://cran.r-project.org/bin/windows/Rtools/)
 
 install.packages(c("remotes", "ncdf4", "openxlsx", "DBI", "RSQLite", "jsonlite"))
 remotes::install_github(c(
-  "tomwenseleers/L0glm/L0glm",
+  "tomwenseleers/autoSelect/autoSelect",
+  "tomwenseleers/autoCluster/autoCluster",
   "tomwenseleers/logconNMF/logconNMF",
   "tomwenseleers/GCMSprime/GCMSprime"
 ))
