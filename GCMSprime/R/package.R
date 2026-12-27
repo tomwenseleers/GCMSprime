@@ -5,6 +5,9 @@
 #' CDF file or a directory of related samples. It returns fitted peak profiles,
 #' full spectra and integrated areas, with MSP and optional Excel output.
 #' Directory fits align samples and report a common compound list.
+#' For pooled count data, \code{logconNMF} calls \code{autoSelect::gselect()}
+#' to select peak positions across ion groups. The simultaneous fit then
+#' estimates shared spectra and sample-specific profiles on the original ions.
 #'
 #' Use \code{\link{standardPeaks}} to review external standards,
 #' \code{\link{calibrateAmounts}} to fit response curves and

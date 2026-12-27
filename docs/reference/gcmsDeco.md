@@ -477,9 +477,19 @@ working-correlation adjustment. Small fragments contained in a broad
 peak are assessed against equally refined unmerged local fits on every
 original ion channel. Trial diagnostics are in `model$contained_fusion`;
 the initialization criterion and history are in `model$initialization`.
-Initial component selection uses the solver configured by
-`control$initial_solver`, a named list of native solver arguments
-(including `solver`, `method`, `precond`, `tol`, `maxit`, and
+For a directory of samples, the default pooled count fit uses
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+through
+[`logconNMF::logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.html)
+for the initial grouped regression. To add the local rank search used in
+the full-chromatogram benchmarks, pass
+`batch=list(coupling=list(penalty_search=TRUE))`. See
+[GCMSbatch](https://tomwenseleers.github.io/GCMSprime/reference/GCMSbatch.md)
+for the selection diagnostics and conditions for pooling.
+
+A single sample uses a banded adaptive-ridge start by default. Configure
+this solver via `control$initial_solver`, a named list of native solver
+arguments (including `solver`, `method`, `precond`, `tol`, `maxit`, and
 `max.memory`). For a full chromatogram, for example,
 `control=list(initial_solver=list(solver="eigen", method=3L, precond=1L))`
 requests conjugate gradients with diagonal preconditioning. `max.memory`

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,13 @@
       <small>Source: <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.2" id="gcmsprime-022">GCMSprime 0.2.2<a class="anchor" aria-label="anchor" href="#gcmsprime-022"></a></h2>
+<ul><li>Pooled count fits now require logconNMF 0.2.2 or later, which uses autoSelect 0.1.2 or later to select peaks jointly across ion groups. <code>fit$coupled$initial_selection</code> shows how many candidates each sample contributed and whether the background needed a second fit.</li>
+<li>With <code>batch = list(coupling = list(penalty_search = TRUE))</code>, the local search can explain an apparent single-sample compound by refitting recurring neighbours on the original ions. See <code>fit$coupled$refinement$batch_moves</code> for the accepted changes.</li>
+<li>In the 16- and 100-sample simulations the fits recovered the exact ranks of 1,000 and 5,000 and all 8,000 and 50,000 peaks with zero false positives. Median absolute area errors were 0.088% and 0.062%. The fits took 26.40 and 67.65 seconds per sample on Windows with R 4.5.0.</li>
+<li>Refreshed the benchmark results, experimental examples and installation files for Windows R 4.5 and 4.6.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.1" id="gcmsprime-021">GCMSprime 0.2.1<a class="anchor" aria-label="anchor" href="#gcmsprime-021"></a></h2>
 <ul><li>Repeated the full chromatogram benchmarks. The 16-sample fit recovered the exact rank of 1,000 and all 8,000 peaks with zero false positives in 22.19 s per sample on Windows R 4.5.0. The independent R 4.6.2 run took 22.47 s per sample and recovered the same compounds and peaks.</li>
@@ -256,4 +263,3 @@
 
 
   </body></html>
-

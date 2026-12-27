@@ -299,7 +299,15 @@ GCMS_write_msp <- function(model,time,mass,msp_file,compounds=NULL,ion_threshold
 #' are assessed against equally refined unmerged local fits on every original
 #' ion channel. Trial diagnostics are in `model$contained_fusion`; the
 #' initialization criterion and history are in `model$initialization`.
-#' Initial component selection uses the solver configured by
+#' For a directory of samples, the default pooled count fit uses
+#' `autoSelect::gselect()` through [logconNMF::logconNMF()] for the
+#' initial grouped regression. To add the local rank search used in the
+#' full-chromatogram benchmarks, pass
+#' `batch=list(coupling=list(penalty_search=TRUE))`. See [GCMSbatch]
+#' for the selection diagnostics and conditions for pooling.
+#'
+#' A single sample uses a banded adaptive-ridge start by default.
+#' Configure this solver via
 #' `control$initial_solver`, a named list of native solver arguments
 #' (including `solver`, `method`, `precond`, `tol`, `maxit`, and `max.memory`). For a full chromatogram, for example,
 #' `control=list(initial_solver=list(solver="eigen", method=3L, precond=1L))`

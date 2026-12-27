@@ -1,7 +1,7 @@
 Package: GCMSprime
-Version: 0.2.1
+Version: 0.2.2
 Depends: R (>= 4.1.0)
-Imports: Rcpp, fastcluster, parallel, logconNMF (>= 0.2.1),
+Imports: Rcpp, fastcluster, parallel, logconNMF (>= 0.2.2),
         autoCluster, Matrix, methods, stats, graphics, grDevices,
         tools, utils
 LinkingTo: Rcpp
@@ -9,4 +9,4 @@ Suggests: testthat (>= 3.0.0), knitr, rmarkdown, pkgdown, mgcv, ncdf4,
         openxlsx, DBI, RSQLite, jsonlite, hdf5r
 License: GPL (>= 2)
 Archs: x64
-MD5sum: 8e28234b116a3c2869886d20b570c2c7
+MD5sum: 6621f2e4f8c26790ce0c62c6d827e45e

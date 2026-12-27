@@ -123,12 +123,13 @@ GCMSprime’s shared rank counts distinct compounds across the entire batch.
 
 ## Window benchmark with one or 16 samples {#mcr-window}
 
-How much does a compound gain from sharing its spectrum across injections? We cut scans 2,445–2,594 from each of the 16 full benchmark chromatograms around the first shark-fin acid (compound 250). These 150 scans include 550 ions, **15 distinct compounds with an apex in the window and 120 occurrences**, plus tails from neighbouring compounds. Sample 002 is the first injection containing the acid. Eight compounds have their apex inside its window. The simulation determined which window to study. Rank estimation and data-only initialisation used only the observed counts in the selected injections.
+How does sharing a spectrum across injections affect peak areas? We cut scans 2,445–2,594 from each of the 16 full benchmark chromatograms around the first shark-fin acid (compound 250). These 150 scans include 550 ions, **15 distinct compounds with an apex in the window and 120 occurrences**, plus tails from neighbouring compounds. Sample 002 is the first injection containing the acid. Eight compounds have their apex inside its window. The simulation determined which window to study. Rank estimation and data-only initialisation used only the observed counts in the selected injections.
 
-For the eight peaks in sample 002, GCMSprime’s median absolute area error
-was **0.782%** for the single injection and **0.306%** for the same peaks in the joint fit.
-The acid illustrates how a shared spectrum can help when a compound
-overlaps different neighbours in different samples.
+GCMSprime recovered all **120 interior peaks** in the joint fit.
+The median absolute area error was **0.158%**. Fitting a batch did
+not improve every injection. For the eight peaks in sample 002, the
+median error was **0.782%** when analysed alone and **1.04%** in the
+joint fit.
 
 ![Fitted and true shark-fin profiles for the same injection, analysed alone and jointly using a calibrated PSF for GCMSprime and data-only starts at the supplied interior ranks for the two MCR methods.](figures/window-acid-mcr.png)
 
@@ -137,7 +138,7 @@ overlaps different neighbours in different samples.
 
 The R ALS package takes starting concentrations. Its data-only runs here used NNDSVD and the package's spectra-first update and stopping tolerance. The original MATLAB toolbox gives the analyst SVD and EFA diagnostics for choosing the rank. Its data-only runs used the authors' pure-variable initialisation. Both MCR solvers used nonnegativity and per-injection unimodality. For a reproducible automatic comparison we applied the same permutation rule to both. We permuted scan order independently within each sample and ion 19 times and retained consecutive singular values above their pointwise 95th-percentile null values. We compared the covariance and correlation versions. Channel standardisation affects only this rank diagnostic. [R ALS manual](https://cran.r-project.org/web/packages/ALS/ALS.pdf) · [MCR-ALS 2.0 toolbox](https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox/)
 
-The acid in sample 002 illustrates the change in recovered area from a single injection to a joint fit. GCMSprime recovered 99.94% and 100.71% of its true area, R ALS 66.61% and 110.33%, and MCR-ALS 2.0 210.77% and 102.40%, respectively. The tables summarise the acid ratio across the positive injections in each fit. We matched shared spectra to interior identities one-to-one at cosine ≥0.70, then called an occurrence above 1% of that factor's largest area across the selected injections. In the single sample this includes each positive factor. An extra call counted as a real tail if both its spectral and temporal cosines reached 0.70 against a distinct outside-window compound contributing at least one count. Area accuracy is scored on true-positive interior occurrences. Acid area recovery is scored across all injections in which the acid was present. Timings are single serial measurements on the benchmark laptop (R 4.5.0, ALS 0.0.7, MATLAB R2025b, four MATLAB computational threads). They include rank diagnostics for automatic runs and process startup for MATLAB. [Per-occurrence results and solver-only timings](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks)
+The acid in sample 002 illustrates the change in recovered area from a single injection to a joint fit. GCMSprime recovered 99.94% and 96.83% of its true area, R ALS 66.61% and 110.33%, and MCR-ALS 2.0 210.77% and 102.40%, respectively. The tables summarise the acid ratio across the positive injections in each fit. We matched shared spectra to interior identities one-to-one at cosine ≥0.70, then called an occurrence above 1% of that factor's largest area across the selected injections. In the single sample this includes each positive factor. An extra call counted as a real tail if both its spectral and temporal cosines reached 0.70 against a distinct outside-window compound contributing at least one count. Area accuracy is scored on true-positive interior occurrences. Acid area recovery is scored across all injections in which the acid was present. Timings are single serial measurements on the benchmark laptop (R 4.5.0, ALS 0.0.7, MATLAB R2025b, four MATLAB computational threads). They include rank diagnostics for automatic runs and process startup for MATLAB. [Per-occurrence results and solver-only timings](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks)
 
 </details>
 
@@ -145,7 +146,7 @@ The acid in sample 002 illustrates the change in recovered area from a single in
 
 | Rank and start | Solver | Rank | Interior TP | Real tails | Unassigned (FP) | Median absolute area error, % [P25, P75] | Range, % | Acid area / truth | Seconds |
 | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Automatic, calibrated PSF | GCMSprime | 8 | 8/8 | 0 | 0 | 0.782 [0.270, 2.32] | 0.0647–10.17 | 99.94% | 4.95 |
+| Automatic, calibrated PSF | GCMSprime | 8 | 8/8 | 0 | 0 | 0.782 [0.270, 2.32] | 0.0647–10.17 | 99.94% | 4.82 |
 | Covariance, data-only | R ALS | 4 | 4/8 | 0 | 0 | 32.79 [25.38, 71.93] | 4.89–187.58 | 0.00% | 0.46 |
 | Covariance, data-only | MCR-ALS 2.0 | 4 | 4/8 | 0 | 0 | 19.78 [7.63, 60.07] | 3.72–148.43 | 0.00% | 34.92 |
 | Correlation, data-only | R ALS | 7 | 6/8 | 0 | 1 | 29.11 [11.15, 30.99] | 4.06–147.76 | 0.00% | 0.31 |
@@ -161,7 +162,7 @@ With eight components supplied, MCR-ALS 2.0 identified 8 of eight compounds. It 
 
 | Rank and start | Solver | Rank | Interior TP | Real tails | Unassigned (FP) | Median absolute area error, % [P25, P75] | Range, % | Acid area / truth | Seconds |
 | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Automatic, calibrated PSF | GCMSprime | 18 | 120/120 | 20 | 0 | 0.182 [0.0963, 0.456] | 0.00573–4.64 | 99.85% | 20.56 |
+| Automatic, calibrated PSF | GCMSprime | 18 | 120/120 | 20 | 0 | 0.158 [0.0556, 0.347] | 0.000331–3.85 | 99.76% | 33.04 |
 | Covariance, data-only | R ALS | 6 | 48/120 | 0 | 45 | 24.43 [7.06, 69.56] | 0.529–571.78 | 0.00% | 9.89 |
 | Covariance, data-only | MCR-ALS 2.0 | 6 | 48/120 | 0 | 45 | 21.71 [14.19, 44.85] | 0.315–399.49 | 0.00% | 37.08 |
 | Correlation, data-only | R ALS | 16 | 120/120 | 11 | 57 | 2.68 [0.812, 4.89] | 0.0353–34.78 | 101.62% | 64.24 |
@@ -171,7 +172,15 @@ With eight components supplied, MCR-ALS 2.0 identified 8 of eight compounds. It 
 
 Standardising ion variances before rank selection changed the estimated count from **6 to 16**. With this choice R ALS recovered 120 interior peaks and left 57 calls unassigned. MCR-ALS 2.0 recovered 120 and left 16 unassigned. With the interior rank of 15 supplied, the two solvers gave median errors of 2.40% and 1.99%, respectively.
 
-GCMSprime selected **18 factors**. It matched **120/120** interior peaks and 20 identifiable tails, leaving **0 unassigned**. Median absolute area error was **0.182%** for the matched interior peaks. The median fitted acid area was **99.85%** of truth. For the eight peaks in sample 002 the joint fit gave a median error of **0.306%**, compared with **0.782%** in the single-sample fit. Given the interior count, R ALS and MCR-ALS 2.0 gave joint-fit errors of 4.09% and 1.74% for the matched peaks of this injection. [Reference fits, settings and timing scopes](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks)
+The window contained 15 compounds with an apex inside it. GCMSprime
+estimated **18 factors** and recovered **120/120** interior peaks
+and 20 identifiable tails from neighbouring compounds, leaving **0
+unassigned calls**. The median fitted acid area was **99.76%** of truth
+across the positive injections. With the interior count supplied, R ALS
+and MCR-ALS 2.0 gave joint-fit errors of 4.09% and 1.74% for the matched
+peaks in sample 002.
+
+[GCMSprime single fit](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/window-single-gcmsprime.csv) · [Joint fit](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/window-joint-gcmsprime.csv) · [Individual peak areas](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/window-gcmsprime-occurrences.csv) · [Other solvers and settings](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks)
 
 ### Solver controls using GCMSprime initialisation
 

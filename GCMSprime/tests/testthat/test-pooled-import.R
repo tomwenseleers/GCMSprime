@@ -52,3 +52,41 @@ test_that("streamed Poisson Ward groups equal grouping the full stacked summarie
     expect_identical(GCMS_stream_groups(slices,3L,k,mass,1L),expected)
   }
 })
+
+test_that("a pooled count fit selects sample dictionaries with autoSelect", {
+  skip_if_not_installed("ncdf4")
+  skip_if_not_installed("openxlsx")
+  set.seed(731)
+  root <- tempfile()
+  inputs <- file.path(root, "in")
+  dir.create(inputs, recursive = TRUE)
+  on.exit(unlink(root, recursive = TRUE))
+  n <- 180L
+  kernel <- logconNMF::convKernel("gaussian", 15L, list(sigma = 1.8))
+  design <- logconNMF::convMatrix(kernel, n)
+  peaks <- c(24L, 65L, 103L, 145L)
+  spectra <- cbind(50000 * diag(4), c(12000, 8000, 7000, 6000), c(0, 0, 4000, 2500))
+  for (i in 1:2) {
+    mu <- as.matrix(design[, peaks + i - 1L] %*% spectra) + 10
+    y <- matrix(rpois(length(mu), mu), nrow = n)
+    writeGCMSCDF(y, file.path(inputs, paste0("sample", i, ".cdf")),
+                 time = seq_len(n) / 60, mass = 41:46,
+                 acquired_at = as.POSIXct("2026-11-01", tz = "UTC") + 3600 * i)
+  }
+  fit <- gcmsDeco(inputs, output_dir = file.path(root, "out"),
+                  family = quasipoisson("identity"), dispersion = 1, ncores = 1L,
+                  precluster = 4L, nwindows = 1L, baseline_df = 4L, correlation = "none",
+                  batch = list(workers = 1L, coupling = list(penalty_search = TRUE)))
+  selected <- fit$coupled$initial_selection
+  expect_identical(fit$coupled$control$initial$initial_solver$solver, "autoSelect")
+  expect_identical(selected$sample, fit$samples$sample_id)
+  expect_true(all(selected$candidates > 0L))
+  expect_type(selected$staged_background, "logical")
+  expect_false(anyNA(selected$staged_background))
+  expect_true("singleton reassignment" %in% names(fit$coupled$refinement$batch_moves))
+  expect_equal(fit$coupled$rank, nrow(spectra))
+  expect_true(all(is.finite(fit$areas) & fit$areas > 0))
+  expect_true(is.finite(GIC(fit)))
+  expect_equal(ncol(fit$coupled$P), ncol(spectra))
+  expect_true(all(file.exists(fit$paths)))
+})

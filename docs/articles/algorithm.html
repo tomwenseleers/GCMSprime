@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -147,34 +147,19 @@ equals one for independent residuals. Backgrounds are estimated on a
 fixed basis and remain unpenalized. The fitted noise parameters add a
 constant charge to the reported information criterion for that
 dataset.</p>
-<p>For the local count search, pass
-<code>batch = list(coupling = list(penalty_search = TRUE))</code>. Weak
-occurrences can transfer their signal to overlapping log-concave
-profiles. Across samples, similar spectra with overlapping aligned
-half-height intervals can share one identity after a local joint refit
-with their neighbours. The original-channel GIC decides each support
-change. <a href="multisample.html#local-rank-search">Shared rank and
-time per sample on full chromatograms</a>.</p>
-<p>The adaptive-ridge calibration in the initial PSF regression applies
-each time that regression uses the surrogate. Factor updates charge the
-full original GIC price per degree of freedom. A temporary fourfold
-price proposes a sparser support. After refitting, the original price
-decides whether to keep the candidate. For simultaneous count fits a
-second blind PSF also proposes groups of overlapping factors for
-exchange. Long refinements revisit all factors on the first, every tenth
-and the final sweep. Supply <code>refinement_sweeps=100L</code>,
-<code>penalty_search=TRUE</code> and <code>alternative_X=TRUE</code> in
-<code>batch$coupling</code> for this search.</p>
+<p>The final score uses all measured ions. The grouped regression below
+supplies starting peaks on a smaller set of ion traces. Its row penalty
+only applies during that regression. Each subsequent support decision
+compares the fit and the dimension of the affected profiles and spectra
+on the original ions.</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Form a spectral dictionary.</strong> Calibrate the PSF, form
-its banded design and fit a nonnegative grouped L0 regression across
-channels. For a single sample the independent log-concave fit supplies
-local starts. Repeated acquisitions can share a PSF estimated from
-pooled, count-conserving total-ion traces. Channel aggregation
-accelerates the initial regression. Estimate the original-ion
-intensities by nonnegative least squares. The sparse Gram matrix records
-which initial profiles overlap.</li>
+its banded design and fit a nonnegative grouped L₀ regression. In a
+pooled count fit, <a href="https://tomwenseleers.github.io/autoSelect/" class="external-link">autoSelect</a>
+selects candidate positions separately in each injection, using up to 32
+ion groups by default. A single CDF uses a banded adaptive-ridge start.
+The sparse Gram matrix records which initial profiles overlap.</li>
 <li>
 <strong>Locate candidate occurrences.</strong> With several samples,
 interpolate each peak’s 1%-height onset on its native scan grid.
@@ -203,20 +188,39 @@ Relative objective improvement below <span class="math inline">10^{-3}</span> en
 return a local solution. Supplied ground truth need not minimize a
 penalized criterion on one realization of noisy data.</li>
 </ol>
-<p>For overlapping peaks, a spectrum observed in relatively few samples
-can be proposed as a nonnegative combination of recurring spectra from
-the same aligned retention interval. Each proposed template must also
-occur in a sample where the putative mixture is absent. The solver
-refits the contributing log-concave profiles and shared spectra on the
-original ion counts. It tests both redistribution and retention of a
-residual spectrum. Within a sample, profiles whose half-height intervals
-overlap and whose spectra are nearly linearly dependent are also
-refitted jointly. The fit compares keeping the locally redundant
-profiles with dropping them. The fitted background and other compounds
-contribute to the offset in each comparison. An exchange is accepted
-only when it lowers the same deviance-plus-dimension penalty as the
-factor updates. Library identities and known peak areas enter only at
-validation.</p>
+<div class="section level3">
+<h3 id="local-rank-search">Local rank search<a class="anchor" aria-label="anchor" href="#local-rank-search"></a>
+</h3>
+<p>Both full-chromatogram benchmarks used
+<code>batch = list(coupling = list(penalty_search = TRUE))</code>. Among
+other moves, the search checks whether a spectrum detected in just one
+injection can be explained by one or two spectra seen in other
+injections. It uses aligned retention times to find candidates and
+includes the full tails of recurring neighbours already active in that
+injection. It holds the shared spectra fixed for this comparison and
+refits the local log-concave profiles.</p>
+<p>Write <span class="math inline">\Delta D</span> for the change in
+dispersion-scaled deviance and <span class="math inline">\Delta
+d_H</span> for the change in total profile dimension, including removal
+of the old profile. If the single-occurrence spectrum had <span class="math inline">u</span> nonzero ions, the change in the objective
+is</p>
+<p><span class="math display">
+\Delta J=\Delta D+\lambda_{\rm eff}\{\Delta d_H-(u-1)\}.
+</span></p>
+<p>Removing its last occurrence saves <span class="math inline">u-1</span> spectral parameters. The replacement must
+reduce <span class="math inline">J</span>. A distinctive compound can
+therefore remain in the fit even when it occurs only once. In the
+100-sample simulation, five such reassignments reduced the rank from
+5,005 to <a href="benchmarks.html#scalability">exactly 5,000</a>.</p>
+<p>The search can also adjust the limits of a profile, merge compatible
+aligned peaks and transfer signal between overlapping profiles. A trial
+with a stronger penalty may propose a sparser model. After refitting,
+the original penalty determines acceptance. To explore a second blind
+PSF and allow longer refinement, supply
+<code>alternative_X = TRUE</code>, <code>penalty_search = TRUE</code>
+and <code>refinement_sweeps = 100L</code> in
+<code>batch$coupling</code>. The two benchmark fits used the calibrated
+PSF alone.</p>
 <p>With the spectra fixed, profiles in different samples have separate
 likelihood contributions. With profiles fixed, the spectral likelihood
 and ion inclusion penalty separate by ion. Workers therefore update
@@ -258,6 +262,7 @@ timing</a>.</p>
 component-count penalty used for other noise families and for
 disk-backed joint refinement.</p>
 </div>
+</div>
 <div class="section level2">
 <h2 id="deconvolution-based-on-a-known-peak-shape">1. Deconvolution based on a known peak shape<a class="anchor" aria-label="anchor" href="#deconvolution-based-on-a-known-peak-shape"></a>
 </h2>
@@ -282,34 +287,45 @@ target</strong> is</p>
 \mathcal G(C,A;g)
 =-2\ell_\nu\{X(g)C+BA+O;Y\}+\lambda_g s(C).
 </span></p>
-<p>The row charge <span class="math inline">\lambda_g</span> trades
-improved fit against the number of called peaks; background terms are
-compulsory and unpenalized. Minimizing this criterion corresponds to
-<strong>best subset of groups selection (BSGS)</strong>: each group
-consists of all channel coefficients at one candidate position. It seeks
-the jointly most parsimonious peak calls supported by the complete
-multichannel signal.</p>
-<p><a href="https://tomwenseleers.github.io/logconNMF/articles/algorithm.html" class="external-link">logconNMF</a>
-and <a href="https://tomwenseleers.github.io/autoSelect/" class="external-link">autoSelect</a>
-approximate this selection problem using iterative adaptive ridge
-regression within GLM IRLS (and fast banded sparse Cholesky solvers).
-Alongside the classic GIC preset</p>
+<p>The row charge <span class="math inline">\lambda_g</span> applies
+once to all coefficients at one candidate position. The background
+columns are compulsory and unpenalised. This is a best subset of groups
+selection problem.</p>
+<p>For the default pooled Poisson or quasi-Poisson fit with unit
+exposure, <a href="https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#grouped-selection-of-initial-peaks" class="external-link">logconNMF</a>
+uses <a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link"><code>autoSelect::gselect()</code></a>.
+If the regression uses <span class="math inline">r&gt;1</span> ion
+groups and the sample’s base penalty is <span class="math inline">\lambda_s</span>, the row charge is <span class="math inline">\lambda_g=(\sqrt{r/2}+\sqrt{\lambda_s})^2</span>.
+For a single channel, <span class="math inline">\lambda_g=\lambda_s</span>.</p>
+<p>A wide peak or a slowly varying baseline can give rise to a series of
+narrow candidates. To check for an underestimated background, fit the
+background basis to the total ion counts and iteratively set aside
+positive excesses with dispersion-scaled Poisson deviance above <span class="math inline">\log n</span>. For the remaining scans, compare the
+counts with the background from the grouped regression. If their median
+one-sided deviance exceeds <span class="math inline">\log n</span>,
+repeat selection with a provisional background fitted to those scans for
+each ion group. Refit all retained coefficients jointly. The <a href="multisample.html#calibrated-beer-example">two beer samples</a>
+both triggered this check. Neither full simulation needed a second
+fit.</p>
+<p>The default for single CDFs and general likelihood fits is banded
+adaptive ridge regression. A pooled fit can also request this start
+explicitly with
+<code>control = list(initial_solver = list(solver = "eigen"))</code>.
+The factor of one quarter used to calibrate the adaptive-ridge
+subproblems applies only to this solver.</p>
+<p>For the GIC preset we use</p>
 <p><span class="math display">
 \lambda_{\rm IC}=\log p\,\log\log n,
 </span></p>
-<p>with natural logarithms, as motivated for high-dimensional penalized
-likelihood by <a href="https://doi.org/10.1111/rssb.12001" class="external-link">Fan &amp;
-Tang (2013)</a>, <code><a href="../reference/gcmsDeco.html">gcmsDeco()</a></code> also supports harmonised
-minimax prediction (<code>ic = "prediction"</code>) and FWER-calibrated
-support recovery (<code>ic = "support"</code>, with nominal level
-<code>alpha = 0.05</code>) shared across the companion
-<code>autoSelect</code>, <code>autoCluster</code>, and
-<code>logconNMF</code> packages. The adaptive-ridge calibration uses a
-quarter of this scale, with the appropriate dispersion factor in the
-working quadratic. Grouped selection shares support information across
-channels; a relaxed fit then re-estimates the amplitudes on the selected
-rows. The total compound charge used by GCMSprime’s final factorization
-is specified in Section 3.</p>
+<p>with natural logarithms, following <a href="https://doi.org/10.1111/rssb.12001" class="external-link">Fan &amp; Tang (2013)</a>. Two
+other settings change the selection penalty. Use
+<code>ic = "prediction"</code> for prediction or
+<code>ic = "support"</code> for support recovery. The latter uses
+<code>alpha</code> as the nominal family-wise error level (default
+0.05). For simultaneous count fitting, the original-ion criterion above
+charges separately for the free ion proportions and the profile shapes.
+Section 3 describes the compound-count convention for the general
+solver.</p>
 <p>The sparse pulse-train formulation was inspired by <a href="https://doi.org/10.1016/j.aca.2011.05.030" class="external-link">de Rooi &amp; Eilers
 (2011)</a>. Our extensions add an efficient information-criterion
 regularization preset, grouped selection approximating BSGS, and
@@ -414,7 +430,8 @@ constraint commonly used in MCR-ALS, helping prevent shoulders and
 fragments from being assigned to a single incoherent component. The
 MCR-ALS framework and its constraints are reviewed by <a href="https://doi.org/10.1039/C4AY00571F" class="external-link">de Juan, Jaumot &amp; Tauler
 (2014)</a>.</p>
-<p>The <strong>rank-selection objective</strong> is</p>
+<p>For the general identity-link solver, the <strong>compound-count
+objective</strong> is</p>
 <p><span class="math display">
 J(H,S,A,K)
 =-2\ell_\nu(HS+BA+O;Y)+\lambda_RK,
@@ -475,10 +492,10 @@ supplies a statistically grounded set of candidate components. An
 unusually broad or tailed compound can initially produce several nearby
 components; spectral similarity identifies plausible fragments of the
 same compound.</p>
-<p>The starting search uses an unadjusted IC preset to retain a useful
-pool of candidate components while their shapes are being refined. Final
-rank selection then applies the requested working-correlation multiplier
-<span class="math inline">\kappa</span>. The initialization and final
+<p>In the general solver, the starting search uses an unadjusted IC
+preset to retain a useful pool of candidate components while their
+shapes are being refined. Final rank selection then applies the
+requested working-correlation multiplier <span class="math inline">\kappa</span>. The initialization and final
 criterion have separate ledgers when their penalties differ.</p>
 <p>The algorithm then proposes fusions of correlated spectra whose
 profiles overlap and whose combined elution profile is compatible with
@@ -505,19 +522,18 @@ merge and an unmerged control receive the same local joint-refinement
 budget. All original ion channels enter the decision. The other fitted
 components and background remain in an offset, and local windows include
 the entire support of each component whose spectrum changes.</p>
-<p>The distinctive contribution is the combination of grouped sparse
-PSF-based initialization, noise-aware log-concave refinement and
-explicit compound-count selection within one objective-driven workflow.
-It extends conventional fixed-rank MCR-ALS formulations by selecting the
+<p>The combination of grouped sparse PSF-based initialization,
+noise-aware log-concave refinement and explicit compound-count selection
+extends conventional fixed-rank MCR-ALS formulations by selecting the
 rank during refinement. Automatic component determination also appears
 in other GC/MS approaches, including <a href="https://doi.org/10.1021/acs.analchem.9b01424" class="external-link">ADAP-GC 4.0</a>;
 here it is integrated with the rank-penalized, shape-constrained
 likelihood.</p>
 <p>For speed, initialization and fusion can aggregate ion traces into at
-most 32 size-adjusted groups. The compound charge retains the original
-<span class="math inline">m</span>, and final refinement and acceptance
-checks use every original channel. Thus the fitted spectra retain
-low-abundance diagnostic ions. The <a href="https://tomwenseleers.github.io/logconNMF/articles/algorithm.html" class="external-link">logconNMF
+most 32 size-adjusted groups. In the general solver the compound charge
+retains the original <span class="math inline">m</span>, and final
+refinement and acceptance checks use every original channel. Thus the
+fitted spectra retain low-abundance diagnostic ions. The <a href="https://tomwenseleers.github.io/logconNMF/articles/algorithm.html" class="external-link">logconNMF
 mathematical article</a> gives the precise initialization, constrained
 solvers and pseudocode.</p>
 </div>
@@ -668,9 +684,11 @@ coherent log-concave ridge across samples. Shared spectra are refined
 using pooled evidence from their occurrences. The simultaneous criterion
 counts a shared spectrum once and each detected occurrence’s amplitude
 separately.</p>
-<p>For <span class="math inline">G</span> shared spectra and <span class="math inline">L</span> detected sample–compound occurrences over
-<span class="math inline">m</span> original mass channels, the joint
-objective is</p>
+<p>The default conditional count fit uses the <a href="#conditional-count-objective">sparse spectrum and profile
+criterion</a>. For <span class="math inline">G</span> shared spectra and
+<span class="math inline">L</span> detected sample–compound occurrences
+over <span class="math inline">m</span> original mass channels, the
+general identity-link solver uses the compound-count criterion</p>
 <p><span class="math display">
 J=-2\sum_s\ell_{\nu_s}(M_s;Y_s)
 +\kappa\lambda_{\rm IC}\{(m-1)G+L+d_\nu\}.
@@ -680,7 +698,7 @@ spectrum and one amplitude per occurrence give the selection count. The
 term <span class="math inline">d_\nu</span> counts estimated noise
 parameters. For one sample, <span class="math inline">G=L=K</span> gives
 the same <span class="math inline">mK</span> compound count as in
-Section 3. The GIC preset for the joint fit uses the total scan count
+Section 3. The GIC preset for both joint fits uses the total scan count
 for both of its dimension inputs.</p>
 <p>Alignment retains each sample’s measured scan grid. Profile
 coordinates and bin widths transform with an area-preserving Jacobian.

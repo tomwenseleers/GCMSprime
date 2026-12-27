@@ -47,7 +47,8 @@ plotBenchmark16 <- function(results, output_dir = results) {
   reference_colour <- "black"
   fmt <- function(x, digits) ifelse(is.na(x), "–", formatC(x, format = "f", digits = digits))
   draw <- function(name, width, height, expr) {
-    grDevices::png(file.path(output_dir, name), width = width, height = height, res = 155)
+    png_device <- if (requireNamespace("ragg", quietly = TRUE)) ragg::agg_png else grDevices::png
+    png_device(file.path(output_dir, name), width = width, height = height, res = 155)
     on.exit(grDevices::dev.off())
     force(expr)
   }

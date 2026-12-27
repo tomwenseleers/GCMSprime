@@ -15,7 +15,7 @@ development libraries requested by the R package installers.
 
 ```r
 install.packages(c("remotes", "BiocManager", "clue", "processx", "ggplot2",
-                   "erah", "future", "ncdf4"))
+                   "erah", "future", "ncdf4", "ragg"))
 remotes::install_github("tomwenseleers/autoSelect", subdir = "autoSelect")
 remotes::install_github("tomwenseleers/autoCluster", subdir = "autoCluster")
 remotes::install_github("tomwenseleers/logconNMF", subdir = "logconNMF")
@@ -29,7 +29,10 @@ format conversion used for several external engines.
 [Bioconductor installation](https://bioconductor.org/install/) ·
 [eRah manual](https://cran.r-project.org/web/packages/erah/vignettes/erah-manual.html)
 
-GCMSprime uses the compiled count solver included in logconNMF.
+For the full-chromatogram runs, install GCMSprime ≥ 0.2.2, logconNMF ≥ 0.2.2
+and autoSelect ≥ 0.1.2. The grouped PSF regressions use autoSelect through
+logconNMF. Install ragg to use the same plotting device as the website.
+Without it, the plotting scripts use the standard R PNG device.
 Run `logconNMF::conditionalSolverAvailable()` in R to check the installation.
 
 ## MS-DIAL

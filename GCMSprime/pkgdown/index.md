@@ -13,7 +13,7 @@
 
 <div class="l0-stat-grid">
 <a href="articles/benchmarks.html#sixteen-simulated-chromatograms"><strong>0.1%</strong><span>median absolute peak area error, compared with 3.6% for the next best program</span></a>
-<a href="articles/benchmarks.html#scalability"><strong>49,999 / 50,000</strong><span>peaks recovered in 100 simulated samples, only 5 false positives</span></a>
+<a href="articles/benchmarks.html#scalability"><strong>50,000 / 50,000</strong><span>peaks recovered in 100 simulated samples, exact rank of 5,000 and zero false positives</span></a>
 <a href="articles/benchmarks.html#icicle-identification"><strong>8.6 s</strong><span>for 1,000 queries against 87 million ICICLE in-silico predicted EI spectra (cached)</span></a>
 </div>
 
@@ -50,23 +50,26 @@ concentration increases.*
 [![Estimated versus true peak areas in 16 simulated chromatograms. GCMSprime’s 8,000 points closely follow the diagonal.](reference/figures/simulated-16-area-predictions.png)](reference/figures/simulated-16-area-predictions.png)
 
 *The dashed diagonal marks exact agreement. For GCMSprime, the adjusted R²
-on the log₁₀ scale exceeded **0.9999** across all 8,000 peaks.*
+on the log₁₀ scale was **0.999989** across all 8,000 peaks.*
 [Compare all eight programs](articles/benchmarks.html#quantification-and-spectral-recovery)
 
-On a 64 GB laptop, GCMSprime took **22 seconds per sample** for 16
-chromatograms and **55 seconds per sample** for [100 chromatograms](articles/benchmarks.html#scalability).
-The larger fit used **12.1 GiB** of peak memory and estimated 5,002 components
-for 5,000 simulated compounds.
+On a 64 GB laptop, GCMSprime took **26 seconds per sample** for 16
+chromatograms and **68 seconds per sample** for [100 chromatograms](articles/benchmarks.html#scalability).
+The larger fit used **12.0 GiB** of peak memory. Each of its **5,000 factors**
+matched one distinct compound in all ten injections where it occurred.
+Median absolute peak area error was **0.062%**.
 
 Put the sample CDF files in `chromatograms/` and an alkane ladder in
 `chromatograms/standards/` for retention index (RI) calibration.
 
 ```r
 library(GCMSprime)
-fit <- gcmsDeco("chromatograms", output_dir = "results")
+fit <- gcmsDeco("chromatograms", output_dir = "results",
+                batch = list(coupling = list(penalty_search = TRUE)))
 fit <- annotateRI(fit, phase = "DB5")
 ```
 
+Both simulations used the optional local rank search shown above.
 Open `results/experiment.xlsx` for peak areas and `results/consensus.msp`
 for the shared spectra. The [same function fits a single sample](articles/gcms-deconvolution.html)
 when you supply a CDF file instead of a [batch directory](articles/multisample.html).
@@ -129,8 +132,10 @@ molecular connectivity ranked first for **65%** of queries and in the top five f
 
 [Install GCMSprime and run your first batch](articles/get-started.html).
 Windows binaries for R 4.5 and 4.6 install without Rtools.
+Update the packages together. GCMSprime requires logconNMF ≥ 0.2.2,
+which in turn requires autoSelect ≥ 0.1.2.
 
-**GCMSprime 0.2.1** · [R 4.5 ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.1.zip) · [R 4.6 ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.1.zip) · [Source](https://tomwenseleers.github.io/GCMSprime/src/contrib/GCMSprime_0.2.1.tar.gz)
+**GCMSprime 0.2.2** · [R 4.5 ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.2.zip) · [R 4.6 ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.2.zip) · [Source](https://tomwenseleers.github.io/GCMSprime/src/contrib/GCMSprime_0.2.2.tar.gz)
 
 <details>
 <summary>Windows installation commands</summary>

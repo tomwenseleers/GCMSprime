@@ -39,17 +39,21 @@ install.packages(
 library(GCMSprime)
 ```
 
+If you have an earlier installation, run the same installation command
+in a fresh R session to update all four packages together. GCMSprime
+0.2.2 requires logconNMF ≥ 0.2.2, which requires autoSelect ≥ 0.1.2.
+
 In later sessions, just run
 [`library(GCMSprime)`](https://tomwenseleers.github.io/GCMSprime/).
 
 If you already have the dependencies, you can also download GCMSprime
-0.2.1 for manual installation. Choose the ZIP that matches your R
+0.2.2 for manual installation. Choose the ZIP that matches your R
 version.
 
 [R 4.5.x
-ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.1.zip)
+ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.2.zip)
 · [R 4.6.x
-ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.1.zip)
+ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.2.zip)
 
 ### Building from source
 
@@ -125,6 +129,13 @@ standard if several were run. If the CDFs lack acquisition dates, supply
 their order explicitly, for example by adding
 `batch = list(sample_order = c("sample01.cdf", "sample02.cdf"))` to the
 call.
+
+To use the local rank search from the [full-chromatogram
+benchmarks](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#sixteen-simulated-chromatograms),
+add `batch = list(coupling = list(penalty_search = TRUE))` to the same
+call. This lets the model check whether an apparent extra compound in
+one sample can be explained by overlapping peaks already detected in
+other samples.
 
 Open `results/experiment.xlsx` for the compound and area tables.
 `results/areas.csv` gives integrated areas by sample and compound, and

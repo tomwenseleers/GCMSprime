@@ -62,7 +62,11 @@ positive fitted ion.}
 \value{
 A \code{GCMSbatch} object with \code{samples}, optional \code{coupled} fit, sample
 RDS \code{paths}, consensus \code{areas}, reusable \code{channel_groups}, the \code{parallel}
-thread allocation, output files and stage timings. Use
+thread allocation, output files and stage timings. For a conditional
+fit, \code{x$coupled$initial_selection} gives candidate counts by sample.
+Its \code{staged_background} column records use of the second background
+fit (\code{NA} when unavailable). With local search enabled, inspect
+\code{x$coupled$refinement$batch_moves} for accepted moves. Use
 \code{readRDS(x$paths[i])} for a full per-sample \code{\link[=gcmsDeco]{gcmsDeco()}} object.
 }
 \description{
@@ -105,13 +109,26 @@ allocate acquisition time over m/z; exported peak counts and retained traces
 do not identify the per-mass dwell time. No automatic division by the number
 of exported channels is applied.
 
-Samples run concurrently with their own sparse PSF and smooth background. A
-simultaneous multisample fit uses criterion-checked sparse initial spectra
-for these per-sample fits; set \code{control=list(initial_relaxed=TRUE)} to request the
-relaxed grouped-support start used by standalone single-sample fits.
-A
-common channel map is learned from summed, time-binned chromatograms; pass a
-saved \code{\link[logconNMF:channelGroups]{logconNMF::channelGroups()}} map as \code{precluster} to reuse reference groups.
+In the default pooled Poisson and quasi-Poisson workflow, GCMSprime
+estimates a common PSF and transfers it to each sample's scan times.
+With unit exposure, a common mass axis and a shared calibration,
+\code{\link[logconNMF:logconNMF]{logconNMF::logconNMF()}} calls \code{autoSelect::gselect()} for each
+sample. This nonnegative regression selects peak positions jointly
+across the initial ion groups and retains the smooth background.
+If the fitted background underestimates the signal in quiet scans,
+the solver repeats selection with a background fitted to those scans.
+Pass a saved \code{\link[logconNMF:channelGroups]{logconNMF::channelGroups()}} map as \code{precluster} to reuse
+the same ion groups.
+
+The optional local rank search can redistribute a peak found in only
+one sample among recurring spectra at the same aligned retention time.
+It refits the overlapping profiles and keeps the change if the GIC
+on the original ions decreases. A compound can still occur in just
+one sample. Neither the number of compounds nor their identities
+need to be supplied.
+
+For separate starting fits, \code{control=list(initial_relaxed=TRUE)}
+requests the relaxed grouped-support start used for a single CDF.
 Compatible Poisson/quasipoisson initial fits also reuse these groups for
 restart proposal screening; completed candidates and controls are checked
 on every original channel before acceptance.
@@ -129,10 +146,11 @@ The returned object stores file paths, tables and common spectra. Automatic
 worker allocation for conditional PSF regressions accounts for memory.
 Set \code{batch=list(workers=4L)} to cap sample-level concurrency explicitly.
 Use \code{batch=list(workers=1L)} to process PSF starts one sample at a time.
-\code{control$initial_solver} and \code{control$initial_fallback} apply to every
-independent sample initialization, just as for a single chromatogram.
-The solver's \code{max.memory} bounds its Gram/factor workspace, not total RAM;
-each active sample still requires its observations, profiles and fit buffers.
+A nonempty \code{control$initial_solver} overrides the default solver. Use
+\code{control=list(initial_solver=list(solver="eigen"))} for the banded
+adaptive-ridge start. Its \code{max.memory} limits the Gram and factor
+workspace. \code{control$initial_fallback} controls the retry with conjugate
+gradients if this budget is exceeded.
 Keep the output directory with the saved object. Explicit \code{resume=TRUE}
 reuses independent fits only when the file metadata and fitting arguments
 match; simultaneous refinement is recomputed.

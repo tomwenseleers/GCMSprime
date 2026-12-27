@@ -16,7 +16,7 @@ We simulated 16 full chromatograms, each with 10,000 scans and 550 ion
 channels. Each of 1,000 compounds occurred in eight injections.
 **GCMSprime alone recovered all 8,000 peaks with zero false positives**,
 including all 80 shark-fin acid peaks. It also had the lowest median
-absolute peak area error, **0.097%**. The next lowest was **3.59%** for
+absolute peak area error, **0.088%**. The next lowest was **3.59%** for
 mzmine.
 
 Each program ran separately on the same 64 GB Windows laptop. Times
@@ -27,7 +27,7 @@ counts missed peaks.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
 |----|---:|---:|---:|---:|---:|---:|---:|---:|
-| GCMSprime | 22.19 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.097 \[0.042, 0.198\] |
+| GCMSprime | 26.40 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.088 \[0.040, 0.176\] |
 | MS-DIAL | 10.58 | 1,199 (aligned groups) | 1,000 (989 aligned) | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 \[4.39, 23.22\] |
 | mzmine GC-EI (Wavelet) | 5.59 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 \[1.46, 9.56\] |
 | eRah | 21.62 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
@@ -103,7 +103,7 @@ IDs](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/b
 
 | Workflow | Area adjusted R² | Median absolute area error, % \[P25, P75\] | Median spectral cosine | Mean ion-support F1 | Median profile cosine |
 |----|---:|---:|---:|---:|---:|
-| GCMSprime | 0.999987 | 0.097 \[0.042, 0.198\] | 0.9999995 | 0.995 | 0.999994 |
+| GCMSprime | 0.999989 | 0.088 \[0.040, 0.176\] | 0.9999995 | 0.995 | 0.999994 |
 | MS-DIAL | 0.870776 | 11.87 \[4.39, 23.22\] | 0.9951595 | 0.913 | 0.996933 |
 | mzmine GC-EI (Wavelet) | 0.961764 | 3.59 \[1.46, 9.56\] | 0.9985995 | 0.875 | — |
 | eRah | 0.853212 | 12.03 \[5.62, 25.70\] | 0.9957392 | 0.794 | 0.001678 |
@@ -114,12 +114,14 @@ IDs](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/b
 | alsace (unimodal windowed MCR-ALS) | 0.457506 | 16.81 \[12.81, 21.72\] | 0.9999171 | 0.961 | 0.999971 |
 
 Among GCMSprime’s 8,000 matched occurrences, the median absolute peak
-area error was **0.097% \[0.042%, 0.198%\]** and ordinary adjusted R² on
-the log₁₀ scale was **0.999987**. The area panels use ordinary
-least-squares regression with pointwise 95% prediction intervals. Square
-axes span 7.5 to 10.5 on both log₁₀ scales. The fits include every
-positive matched pair, including observations outside the displayed
-limits. The dashed diagonal marks exact area recovery.
+area error was **0.088% \[0.040%, 0.176%\]** and ordinary adjusted R² on
+the log₁₀ scale was **0.999989**. The 95th percentile of the absolute
+error was 0.454%. Two of the 8,000 errors exceeded 5%, with a maximum of
+8.64%. The area panels use ordinary least-squares regression with
+pointwise 95% prediction intervals. Square axes span 7.5 to 10.5 on both
+log₁₀ scales. The fits include every positive matched pair, including
+observations outside the displayed limits. The dashed diagonal marks
+exact area recovery.
 
 [![Estimated versus true total-ion areas across all eight
 programs](../reference/figures/simulated-16-area-predictions.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-area-predictions.png)
@@ -140,11 +142,12 @@ programs](../reference/figures/simulated-16-spectral-support.png)](https://tomwe
 The first distribution includes all reciprocal library hits. Crosses
 identify hits to references absent from the sample. All cosines use
 their measured values on the logit scale. Of the 8,000 GCMSprime
-spectra, 5,656 scored above 0.999999 and the maximum was 0.9999999913.
-Exact ion-support matches occupy a separate position at 1, with the
-violin showing the remaining observations. Ion-support F1 compares the
-nonzero ions at or above 0.1% of each spectrum’s own base peak and is
-averaged over correct matches.
+matches, 5,800 scored above 0.999999 and the maximum was 0.9999999902.
+Each of the 1,000 shared spectra contributes one match per injection in
+which its compound occurred. Exact ion-support matches occupy a separate
+position at 1, with the violin showing the remaining observations.
+Ion-support F1 compares the nonzero ions at or above 0.1% of each
+spectrum’s own base peak and is averaged over correct matches.
 
 ### Elution profile recovery
 
@@ -177,7 +180,7 @@ without a sample-specific profile in this workflow.
 ### Recovery of all ten shark-fin acids
 
 All ten acids occurred in eight injections each. GCMSprime recovered all
-80 with a median absolute area error of **0.130%**.
+80 with a median absolute area error of **0.136%**.
 
 See detection counts and area errors by acid
 
@@ -192,9 +195,9 @@ and mean matched profile cosine where available.
 
 ## Scalability on 100 samples
 
-GCMSprime recovered **49,999 of 50,000 peaks with only 5 false
-positives**. The estimated shared rank was **5,002** for 5,000
-compounds. This run tested GCMSprime alone.
+**GCMSprime recovered all 50,000 peaks with zero false positives and
+selected exactly 5,000 compounds.** We tested GCMSprime alone at this
+scale.
 
 The 100 full chromatograms contained 10,000 scans and 550 channels each.
 Every one of the 5,000 distinct simulated compounds occurred in ten
@@ -208,17 +211,19 @@ automatic local rank search.
 
 | Quantity | Result |
 |:---|---:|
-| True / estimated shared rank | 5,000 / 5,002 |
+| Estimated / true shared rank | **5,000 / 5,000 (exact)** |
 | True compounds with at least one reciprocal detection | 5,000 / 5,000 |
-| True positive / false positive / missed occurrences | 49,999 / 5 / 1 |
-| Sensitivity / precision | 99.998% / 99.990% |
+| One-to-one matches with all ten true occurrences and no extra calls | 5,000 / 5,000 |
+| True positive / false positive / missed occurrences | 50,000 / 0 / 0 |
+| Sensitivity / precision | 100% / 100% |
 | Shark-fin acid occurrences recovered | 500 / 500 |
-| Median absolute peak area error, matched peaks (% \[P25, P75\]) | 0.062 \[0.028, 0.119\] |
-| Median absolute peak area error, matched acids (% \[P25, P75\]) | 0.071 \[0.032, 0.136\] |
-| Original-ion quasi-GIC | 244,243,306.8 |
-| Initialisation / joint analysis / export (s/sample) | 8.14 / 44.37 / 1.90 |
-| Elapsed time per sample / whole batch | 54.53 s / 90.88 min |
-| Sampled peak process-tree working set | 12.13 GiB |
+| Median absolute peak area error, matched peaks (% \[P25, P75\]) | 0.062 \[0.027, 0.118\] |
+| Median absolute peak area error, matched acids (% \[P25, P75\]) | 0.072 \[0.034, 0.132\] |
+| Adjusted R² for log₁₀ areas | 0.999997 |
+| Original-ion quasi-GIC | 244,153,341.1 |
+| Initialisation / joint analysis / export (s/sample) | 7.76 / 57.85 / 1.90 |
+| Elapsed time per sample / whole batch | 67.65 s / 112.76 min |
+| Sampled peak process-tree working set | 12.02 GiB |
 
 We timed PSF calibration, CDF import, dictionary construction, rank
 search and native exports with a 16-thread budget. We fitted the ten
@@ -228,15 +233,27 @@ full spectral update from 17 to four. The total time also includes
 calibration on the independent standard and setup. After fitting, we
 compared each spectrum against all 5,000 references. A reciprocal match
 within ±30 retention-index units at cosine ≥0.70 earned one credit per
-compound per sample. For **4,999 compounds**, one fitted factor
-accounted for all ten occurrences. No compound was split across two or
-more credited factors. Two additional factors accounted for four of the
-five extra peaks. Each spectrum closely matched a mixture of two
-neighbours. The other call matched a compound absent from that
-injection. [Inspect the five calls and the missed
-peak](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000#overlapping-peaks).
-[Simulation, code and measured
-results](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000)
+compound per sample.
+
+The initial autoSelect regressions selected 162,302 candidates across
+the 100 samples. None required a second background fit. In the final
+search, five factors seen in only one sample could be explained by
+spectra present in other samples and by the tails of overlapping peaks.
+Reassigning these signals reduced the rank from 5,005 to **5,000**. The
+search also refined the limits of 7,822 profiles.
+
+Each of the 5,000 factors corresponded to a different compound in
+precisely its ten injections. No compound split across factors and no
+factor combined two identities. All 500 shark-fin acid peaks were
+recovered. The 95th percentile of the absolute peak area error was
+0.267% and the largest error was 3.12%.
+
+[Simulation and
+scoring](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000)
+· [Results by
+sample](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/rank5000/by-sample.csv)
+· [Accepted
+changes](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/batch-search.csv)
 
 ## Identification against 87 million ICICLE in-silico predicted EI spectra
 
@@ -292,10 +309,11 @@ results](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/icicl
 
 ## Single-sample and joint fits on the same window
 
-For the eight peaks in sample 002, the median absolute area error was
-**0.782%** when fitted alone and **0.306%** when fitted with the other
-15 injections. Across all 120 matched interior peaks the joint error was
-**0.182%**. The [window
+In a 150-scan window GCMSprime recovered all 120 interior peaks with a
+median absolute area error of **0.158%**. The first injection containing
+the acid illustrates why we compared the same eight peaks under both
+conditions. Their median error was **0.782%** for sample 002 alone and
+**1.04%** for that injection in the joint fit. The [window
 comparison](https://tomwenseleers.github.io/GCMSprime/articles/software-comparison.html#mcr-window)
 includes R ALS, the MATLAB MCR-ALS toolbox, CANDECOMP/PARAFAC and
 flexible PARAFAC2. It separates independent starts from runs given the
@@ -363,9 +381,12 @@ PSF refinement
 the sample regressions, 32 pooled mass-channel groups and the final
 local rank search
 (`batch = list(workers = 8L, coupling = list(penalty_search = TRUE))`).
-The search compares changes to the original-ion GIC. It receives neither
-the expected number of compounds nor their spectra. The other programs
-used their local GC–EI workflows. The settings and software versions
+The grouped regressions selected 26,992 candidates across the 16
+injections. The background check retained the first fit in every
+injection. The local search refined the limits of 1,961 profiles. It
+compares changes to the original-ion GIC. It receives neither the
+expected number of compounds nor their spectra. The other programs used
+their local GC–EI workflows. The settings and software versions
 accompany the results.
 
 MS-DIAL 5.5.261105 used the console’s default minimum peak height of
@@ -416,9 +437,7 @@ and area from its detected ion peaks, without gap filling or correlation
 regrouping. [CAMERA multisample
 grouping](https://rdrr.io/bioc/CAMERA/man/groupFWHM-methods.html) AMDIS
 used `PEAKWIDTH = 16`, `SENSIT = 60`, `RESOLUTION = 0` and
-`PEAKSHAPE = 0`. MSHub used its standalone deconvolution workflow. The
-published CDF files were held fixed. The new fits used GCMSprime 0.2.1,
-logconNMF 0.2.1, autoSelect 0.1.1 and autoCluster 0.1.0.
+`PEAKSHAPE = 0`. MSHub used its standalone deconvolution workflow.
 
 Ron Wehrens and colleagues’ **alsace** fits multiset multivariate curve
 resolution by alternating least squares (MCR-ALS). We fitted a shared
@@ -435,6 +454,23 @@ merging](https://tomwenseleers.github.io/GCMSprime/articles/software-comparison.
 
 ### Timing boundaries
 
+We used identical CDFs for all programs. The full-batch measurements
+used GCMSprime 0.2.1 with logconNMF 0.2.2, autoSelect 0.1.2 and
+autoCluster 0.1.0. GCMSprime 0.2.2 requires these updated fitting
+routines and uses the same analysis code. We retained the measured runs
+for the other programs. We also verified the release with GCMSprime
+0.2.2 and GCMSbenchmark 0.1.14. Running the 16-sample recipe from the
+Windows R 4.5 binary reproduced all 8,000 assignments and peak areas.
+Re-scoring the saved 100-sample fit reproduced all 50,000 matches. These
+checks are outside the timings.
+
+[Initial candidates by
+sample](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/batch-initial-selection.csv)
+· [Fit
+summaries](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/batch-summary.csv)
+· [Local search
+results](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/batch-search.csv)
+
 Each program was timed in isolation on the same 64 GB Windows laptop
 with eight physical cores and 16 logical processors. Seconds per sample
 means wall time divided by 16 for the whole batch. The comparison
@@ -447,7 +483,7 @@ descriptive timing for these files and this machine.
 
 | Workflow | Native analysis (s/sample) | Input conversion or staging (s/sample) | Through result extraction (s/sample) |
 |----|---:|---:|---:|
-| GCMSprime | 22.19 | — | 22.59 |
+| GCMSprime | 26.40 | — | 27.42 |
 | MS-DIAL | 7.47 | 3.11 | 11.51 |
 | mzmine GC-EI (Wavelet) | 5.59 | — | 5.78 |
 | eRah | 21.62 | — | 22.21 |
@@ -478,21 +514,21 @@ Compare the two R installations
 | Estimated rank / true rank | 1,000 / 1,000 | 1,000 / 1,000 |
 | True positives / false positives / misses | 8,000 / 0 / 0 | 8,000 / 0 / 0 |
 | Shark-fin acid peaks recovered | 80 / 80 | 80 / 80 |
-| Original-ion GIC | 32,571,281.223 | 32,538,392.187 |
-| Absolute peak area error (%) | 0.09729 \[0.04233, 0.19803\] | 0.09497 \[0.04179, 0.19788\] |
-| Median absolute acid area error (%) | 0.12969 | 0.13505 |
-| Adjusted R² for log₁₀ areas | 0.99998676 | 0.99998195 |
-| Standard calibration and other overhead (s/sample) | 0.32 | 0.31 |
-| CDF import, pooled PSF and ion grouping (s/sample) | 8.54 | 8.49 |
-| Grouped regressions, joint fit and rank search (s/sample) | 11.54 | 11.81 |
-| Result construction and export (s/sample) | 1.80 | 1.85 |
-| Wall time (seconds per sample) | **22.19** | **22.47** |
-| Peak working set (GiB) | 6.38 | 6.55 |
+| Original-ion GIC | 32,500,294.153 | 32,479,513.122 |
+| Absolute peak area error (%) | 0.08793 \[0.03969, 0.17597\] | 0.08885 \[0.03948, 0.17696\] |
+| Median absolute acid area error (%) | 0.13612 | 0.16220 |
+| Adjusted R² for log₁₀ areas | 0.99998887 | 0.99998727 |
+| Standard calibration and other overhead (s/sample) | 0.36 | 0.36 |
+| CDF import, pooled PSF and ion grouping (s/sample) | 8.42 | 8.45 |
+| Grouped regressions, joint fit and rank search (s/sample) | 15.81 | 15.83 |
+| Result construction and export (s/sample) | 1.81 | 1.87 |
+| Wall time (seconds per sample) | **26.40** | **26.52** |
+| Peak working set (GiB) | 6.56 | 6.67 |
 
 All 8,000 assignments agreed. The median absolute difference in peak
-area between builds was **0.020%** of the R 4.5.0 estimate. For 37 peaks
-the difference exceeded 1%. The largest difference was **11.14%** for
-compound 85 in sample 002. The GICs differed by 0.101%. The table
+area between builds was **0.021%** of the R 4.5.0 estimate. For 27 peaks
+the difference exceeded 1%. The largest difference was **5.52%** for
+compound 94 in sample 001. The GICs differed by 0.064%. The table
 reports absolute area errors against simulation truth as the median
 \[25th, 75th percentiles\] and adjusted R² from a least-squares
 regression of log₁₀ estimated area on log₁₀ true area.
@@ -511,16 +547,16 @@ stage](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst
 ### Convergence behaviour
 
 In a separate run on the 16 chromatograms, the original-ion GIC
-decreased monotonically from 47,008,997 to 32,571,281 over eight sweeps.
-The blind fit finished within **0.29%** of the GIC obtained after the
-same eight sweeps from the true elution profiles and identities. Both
-runs estimated spectra, peak shapes, areas and background from the
-observed counts.
+decreased monotonically from 45,341,945 to 32,500,294 over 11 sweeps.
+The blind fit finished within **0.50%** of the GIC obtained after the
+same 11 sweeps from the true elution profiles and identities. Both runs
+estimated spectra, peak shapes, areas and background from the observed
+counts.
 
-[![Original-ion GIC over eight sweeps of the blind fit on 16 full
+[![Original-ion GIC over 11 sweeps of the blind fit on 16 full
 chromatograms](../reference/figures/full-benchmark-gic-gap.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/full-benchmark-gic-gap.png)
 
-The curve joins 29 recorded values. Each sweep can update several blocks
+The curve joins 41 recorded values. Each sweep can update several blocks
 of the model. We divide the absolute difference in final GIC by the
 magnitude of the GIC from the truth-initialised fit. This empirical gap
 measures agreement between two starts.

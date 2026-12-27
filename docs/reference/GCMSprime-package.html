@@ -9,7 +9,7 @@ Chromatogram deconvolution, compound spectra, integrated areas and reproducible 
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,10 @@ Chromatogram deconvolution, compound spectra, integrated areas and reproducible 
     <p><code><a href="gcmsDeco.html">gcmsDeco</a></code> resolves overlapping GC-MS signals from a single
 CDF file or a directory of related samples. It returns fitted peak profiles,
 full spectra and integrated areas, with MSP and optional Excel output.
-Directory fits align samples and report a common compound list.</p>
+Directory fits align samples and report a common compound list.
+For pooled count data, <code>logconNMF</code> calls <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>
+to select peak positions across ion groups. The simultaneous fit then
+estimates shared spectra and sample-specific profiles on the original ions.</p>
 <p>Use <code><a href="standardPeaks.html">standardPeaks</a></code> to review external standards,
 <code><a href="calibrateAmounts.html">calibrateAmounts</a></code> to fit response curves and
 <code><a href="quantify.html">quantify</a></code> to estimate amounts in the original extracts.</p>
@@ -112,4 +115,3 @@ predictions. <code><a href="annotateLibraryRI.html">annotateLibraryRI</a></code>
 
 
   </body></html>
-

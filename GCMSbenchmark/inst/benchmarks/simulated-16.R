@@ -175,6 +175,12 @@ fitFullBenchmark <- function(directory, method, control = list(), ncores = 16L) 
   result$status <- "ok"
   result$message <- ""
   saveRDS(result, raw_file)
+  if (method == "GCMSprime") {
+    utils::write.csv(fit$coupled$initial_selection, file.path(out, "initial-selection.csv"),
+                     row.names = FALSE)
+    utils::write.csv(as.data.frame(as.list(fit$coupled$refinement$batch_moves)),
+                     file.path(out, "moves.csv"), row.names = FALSE)
+  }
   write.csv(data.frame(method = method, seconds_per_sample = result$analysis / length(files),
     occurrences_called = nrow(result$peaks)), file.path(out, "timing.csv"), row.names = FALSE)
   capture.output(sessionInfo(), file = file.path(out, "session-info.txt"))

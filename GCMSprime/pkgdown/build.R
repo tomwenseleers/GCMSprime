@@ -24,3 +24,11 @@ file.copy(file.path(package, "pkgdown/extra.css"),
   file.path(destination, "extra.css"), overwrite = TRUE)
 file.copy(file.path(package, "pkgdown/favicon/site.webmanifest"),
   file.path(destination, "site.webmanifest"), overwrite = TRUE)
+
+# Retain direct links to the benchmark figures even if an article now
+# links to the same image in the function reference.
+figures <- list.files(file.path(package, "vignettes/articles/figures"),
+                      pattern = "[.]png$", full.names = TRUE)
+target <- file.path(destination, "articles/figures")
+dir.create(target, recursive = TRUE, showWarnings = FALSE)
+stopifnot(all(file.copy(figures, target, overwrite = TRUE)))

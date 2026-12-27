@@ -56,9 +56,15 @@ assess <- function(i) {
              single_cosine = sc[top[1L]], second_weight = w,
              pair_cosine = cosine(y, a + w*d), local_area_ratio = ratio)
 }
-if (nrow(unmatched)) {
-  audit <- do.call(rbind, lapply(seq_len(nrow(unmatched)), assess))
-  write.csv(audit, file.path(root, "overlap.csv"), row.names = FALSE)
-  print(audit, row.names = FALSE)
+# Always replace a previous audit, including when there are no unmatched calls
+# or fewer than two reference spectra within every retention-index window.
+audit <- do.call(rbind, lapply(seq_len(nrow(unmatched)), assess))
+if (is.null(audit)) {
+  audit <- data.frame(sample = character(), factor = integer(), first = integer(),
+                      second = integer(), first_present = logical(), second_present = logical(),
+                      single_cosine = numeric(), second_weight = numeric(),
+                      pair_cosine = numeric(), local_area_ratio = numeric())
 }
+write.csv(audit, file.path(root, "overlap.csv"), row.names = FALSE)
+print(audit, row.names = FALSE)
 print(missed, row.names = FALSE)

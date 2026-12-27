@@ -1,3 +1,20 @@
+# GCMSprime 0.2.2
+
+- Pooled count fits now require logconNMF 0.2.2 or later, which uses
+  autoSelect 0.1.2 or later to select peaks jointly across ion groups.
+  `fit$coupled$initial_selection` shows how many candidates each sample
+  contributed and whether the background needed a second fit.
+- With `batch = list(coupling = list(penalty_search = TRUE))`, the local
+  search can explain an apparent single-sample compound by refitting
+  recurring neighbours on the original ions. See
+  `fit$coupled$refinement$batch_moves` for the accepted changes.
+- In the 16- and 100-sample simulations the fits recovered the exact ranks
+  of 1,000 and 5,000 and all 8,000 and 50,000 peaks with zero false positives.
+  Median absolute area errors were 0.088% and 0.062%. The fits took 26.40 and
+  67.65 seconds per sample on Windows with R 4.5.0.
+- Refreshed the benchmark results, experimental examples and installation
+  files for Windows R 4.5 and 4.6.
+
 # GCMSprime 0.2.1
 
 - Repeated the full chromatogram benchmarks. The 16-sample fit recovered

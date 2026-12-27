@@ -1,2 +1,2 @@
 "joint_GIC","deconvolution_wall_seconds","RI_calibration_seconds","RI_annotation_seconds","reported_total_seconds","clustering","initial","coupled","exports","total","ncores","workers","threads","shared_compounds","occurrences"
-28077837.2370486,270.42,2.03999999999996,3.52999999999997,275.99,0,122.31,141.44,6.18000000000004,269.93,8,2,4,657,1065
+23993102.6051298,541.73,2.34000000000003,4,548.07,0,140.39,393.77,6.98000000000002,541.14,8,2,4,761,1191

@@ -21,7 +21,7 @@ share spectra through logconNMF::logconNMF() while keeping original scan grids."
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -152,7 +152,11 @@ positive fitted ion.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>GCMSbatch</code> object with <code>samples</code>, optional <code>coupled</code> fit, sample
 RDS <code>paths</code>, consensus <code>areas</code>, reusable <code>channel_groups</code>, the <code>parallel</code>
-thread allocation, output files and stage timings. Use
+thread allocation, output files and stage timings. For a conditional
+fit, <code>x$coupled$initial_selection</code> gives candidate counts by sample.
+Its <code>staged_background</code> column records use of the second background
+fit (<code>NA</code> when unavailable). With local search enabled, inspect
+<code>x$coupled$refinement$batch_moves</code> for accepted moves. Use
 <code>readRDS(x$paths[i])</code> for a full per-sample <code><a href="gcmsDeco.html">gcmsDeco()</a></code> object.</p>
     </div>
     <div class="section level2">
@@ -184,13 +188,24 @@ data are integrated ion counts. Sequential full-scan mass spectrometers
 allocate acquisition time over m/z; exported peak counts and retained traces
 do not identify the per-mass dwell time. No automatic division by the number
 of exported channels is applied.</p>
-<p>Samples run concurrently with their own sparse PSF and smooth background. A
-simultaneous multisample fit uses criterion-checked sparse initial spectra
-for these per-sample fits; set <code>control=list(initial_relaxed=TRUE)</code> to request the
-relaxed grouped-support start used by standalone single-sample fits.
-A
-common channel map is learned from summed, time-binned chromatograms; pass a
-saved <code><a href="https://tomwenseleers.github.io/logconNMF/reference/channelGroups.html" class="external-link">logconNMF::channelGroups()</a></code> map as <code>precluster</code> to reuse reference groups.
+<p>In the default pooled Poisson and quasi-Poisson workflow, GCMSprime
+estimates a common PSF and transfers it to each sample's scan times.
+With unit exposure, a common mass axis and a shared calibration,
+<code><a href="https://tomwenseleers.github.io/logconNMF/reference/logconNMF.html" class="external-link">logconNMF::logconNMF()</a></code> calls <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> for each
+sample. This nonnegative regression selects peak positions jointly
+across the initial ion groups and retains the smooth background.
+If the fitted background underestimates the signal in quiet scans,
+the solver repeats selection with a background fitted to those scans.
+Pass a saved <code><a href="https://tomwenseleers.github.io/logconNMF/reference/channelGroups.html" class="external-link">logconNMF::channelGroups()</a></code> map as <code>precluster</code> to reuse
+the same ion groups.</p>
+<p>The optional local rank search can redistribute a peak found in only
+one sample among recurring spectra at the same aligned retention time.
+It refits the overlapping profiles and keeps the change if the GIC
+on the original ions decreases. A compound can still occur in just
+one sample. Neither the number of compounds nor their identities
+need to be supplied.</p>
+<p>For separate starting fits, <code>control=list(initial_relaxed=TRUE)</code>
+requests the relaxed grouped-support start used for a single CDF.
 Compatible Poisson/quasipoisson initial fits also reuse these groups for
 restart proposal screening; completed candidates and controls are checked
 on every original channel before acceptance.
@@ -207,10 +222,11 @@ The returned object stores file paths, tables and common spectra. Automatic
 worker allocation for conditional PSF regressions accounts for memory.
 Set <code>batch=list(workers=4L)</code> to cap sample-level concurrency explicitly.
 Use <code>batch=list(workers=1L)</code> to process PSF starts one sample at a time.
-<code>control$initial_solver</code> and <code>control$initial_fallback</code> apply to every
-independent sample initialization, just as for a single chromatogram.
-The solver's <code>max.memory</code> bounds its Gram/factor workspace, not total RAM;
-each active sample still requires its observations, profiles and fit buffers.
+A nonempty <code>control$initial_solver</code> overrides the default solver. Use
+<code>control=list(initial_solver=list(solver="eigen"))</code> for the banded
+adaptive-ridge start. Its <code>max.memory</code> limits the Gram and factor
+workspace. <code>control$initial_fallback</code> controls the retry with conjugate
+gradients if this budget is exceeded.
 Keep the output directory with the saved object. Explicit <code>resume=TRUE</code>
 reuses independent fits only when the file metadata and fitting arguments
 match; simultaneous refinement is recomputed.</p>
@@ -250,4 +266,3 @@ match; simultaneous refinement is recomputed.</p>
 
 
   </body></html>
-

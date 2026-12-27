@@ -33,3 +33,7 @@ write.csv(summary,file.path(out,"fit.csv"),row.names=FALSE)
 stage_times <- as.data.frame(as.list(c(calibration=calibration,batch$seconds)))
 write.csv(stage_times,file.path(out,"timing.csv"),row.names=FALSE)
 saveRDS(batch,file.path(out,"fit.rds"))
+utils::write.csv(batch$coupled$initial_selection, file.path(out, "initial-selection.csv"),
+                 row.names = FALSE)
+utils::write.csv(as.data.frame(as.list(batch$coupled$refinement$batch_moves)),
+                 file.path(out, "moves.csv"), row.names = FALSE)

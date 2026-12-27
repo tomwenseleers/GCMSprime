@@ -1,7 +1,7 @@
 # Re-run the calibrated full benchmark with both objective traces.
 runFullBenchmarkGIC <- function(directory, output_dir, ncores = 16L) {
-  if (utils::packageVersion("logconNMF") < "0.1.0.9015")
-    stop("The matched-sweep diagnostic requires logconNMF 0.1.0.9015 or later.")
+  if (utils::packageVersion("logconNMF") < "0.2.2")
+    stop("Reproducing the pooled autoSelect fit requires logconNMF 0.2.2 or later.")
   directory <- normalizePath(directory, winslash = "/")
   truth <- readRDS(file.path(directory, "truth.rds"))
   profiles <- lapply(truth, function(x) x[c("id", "time", "H")])
@@ -40,7 +40,8 @@ plotFullBenchmarkGIC <- function(trace, file) {
   ink <- "#19354a"
   blue <- "#17649a"
 
-  grDevices::png(file, width = 1460, height = 760, res = 155)
+  png_device <- if (requireNamespace("ragg", quietly = TRUE)) ragg::agg_png else grDevices::png
+  png_device(file, width = 1460, height = 760, res = 155)
   on.exit(grDevices::dev.off())
   graphics::par(mar = c(4.0, 4.6, 4.2, 1.1), mgp = c(2.6, 0.7, 0),
                 las = 1, family = "sans", col.lab = ink, col.axis = ink)

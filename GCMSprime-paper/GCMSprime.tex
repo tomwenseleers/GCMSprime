@@ -30,7 +30,7 @@
 \begin{document}
 
 \begin{abstract}
-Gas chromatography--mass spectrometry (GC--MS) frequently yields overlapping peaks whose widths and retention times vary between injections. We developed \pkg{GCMSprime} to estimate a common electron-ionization spectrum per compound and a separate log-concave elution profile in each injection. A grouped $L_0$ regression initializes the simultaneous nonnegative matrix factorization. The algorithm adjusts the number of components by comparing penalized deviances on the original ion counts. It also supports retention-index calibration and spectral library search. We compared eight platforms on 16 simulated chromatograms containing 1,000 compounds and 8,000 peaks. Only \pkg{GCMSprime} selected exactly 1,000 components, linked all eight occurrences of each compound and recovered all 8,000 peaks with zero false positives. Median absolute peak-area error was 0.097\%, compared with 3.59\% for the closest alternative. Processing took 22.19~s per sample. On 100 chromatograms containing 5,000 compounds, the fit selected 5,002 components, recovered 49,999 of 50,000 peaks with 5 false positives and used 12.13~GiB of peak memory. Two experimental chromatograms illustrate the separation of closely eluting hydrocarbons and a broad, fronting acid peak. On an independent spectral retrieval task, Stein--Scott weighting ranked the correct structure first for 57.2\% of 250 queries against 19,066 MoNA reference spectra.
+Gas chromatography--mass spectrometry (GC--MS) frequently yields overlapping peaks whose widths and retention times vary between injections. We developed \pkg{GCMSprime} to estimate a common electron-ionization spectrum per compound and a separate log-concave elution profile in each injection. A grouped $L_0$ regression initializes the simultaneous nonnegative matrix factorization. The algorithm adjusts the number of components by comparing penalized deviances on the original ion counts. It also supports retention-index calibration and spectral library search. We compared eight platforms on 16 simulated chromatograms containing 1,000 compounds and 8,000 peaks. Only \pkg{GCMSprime} selected exactly 1,000 components, linked all eight occurrences of each compound and recovered all 8,000 peaks with zero false positives. Median absolute peak-area error was 0.088\%, compared with 3.59\% for the closest alternative. Processing took 26.40~s per sample. On 100 simulated chromatograms the fit selected exactly 5,000 components and recovered all 50,000 peaks with zero false positives, using 12.02~GiB of peak memory. Two experimental chromatograms illustrate the separation of closely eluting hydrocarbons and a broad, fronting acid peak. On an independent spectral retrieval task, Stein--Scott weighting ranked the correct structure first for 57.2\% of 250 queries against 19,066 MoNA reference spectra.
 \end{abstract}
 
 % ==============================================================================
@@ -61,7 +61,7 @@ We developed \pkg{GCMSprime} to resolve coeluting compounds across a batch of GC
 Electron-multiplier overdispersion $\phi_s$ and lag-one temporal residual autocorrelation $\kappa_s = \max(1, 1 + 2\hat{\rho}_{1,s})$ are estimated directly from fourth- and eighth-order temporal differences in quiescent baseline regions of each chromatogram, keeping marginal dispersion in the likelihood and accounting for short-range scan correlation in the selection penalty. A smoothly time-varying chromatographic point spread function (PSF) $g_t$ is either calibrated from an alkane standard injection (\fn{alkanes\_file}) or learned blindly in overlapping retention windows using smoothstep log-kernel interpolation, which preserves log-concavity between anchor windows.\cite{wenseleers2026logconnmf}
 
 \paragraph{2. Grouped $L_0$ Candidate Screening.}
-For the initial regression we can pool ion channels into 32 groups with \pkg{autoCluster}.\cite{wenseleers2026autocluster} Under independent Poisson noise, the sum is Poisson. With quasi-Poisson noise and a common dispersion $\phi$, the sum retains the same variance-to-mean ratio. We regress the resulting traces on a sparse matrix $X_s$ of shifted point spread functions (PSFs), including a smooth unpenalized cubic B-spline background $B_s A_s$. A grouped $L_0$ penalty selects locations jointly across traces. We use nonnegative adaptive ridge updates, with a banded solver in \pkg{logconNMF} or sparse regression in \pkg{autoSelect}.\cite{derooi2011deconvolution,wenseleers2026autoselect} The default penalty uses the generalized information criterion (GIC).\cite{fan2013tuning} Two alternatives target predictive accuracy and support recovery, the latter with a nominal family-wise error level $\alpha$.
+For the initial regression we can pool ion channels into 32 groups with \pkg{autoCluster}.\cite{wenseleers2026autocluster} Under independent Poisson noise, the sum is Poisson. With quasi-Poisson noise and a common dispersion $\phi$, the sum retains the same variance-to-mean ratio. We regress the resulting traces on a sparse matrix $X_s$ of shifted point spread functions (PSFs), including a smooth unpenalized cubic B-spline background $B_s A_s$. A grouped $L_0$ penalty selects locations jointly across traces. For pooled count data, \pkg{logconNMF} calls \pkg{autoSelect} to select nonnegative groups in each injection. If the fitted baseline underestimates the signal in quiet scans, selection is repeated with a background estimated from those scans. Single chromatograms use a banded adaptive ridge fit.\cite{derooi2011deconvolution,wenseleers2026autoselect} The default penalty uses the generalized information criterion (GIC).\cite{fan2013tuning} Two alternatives target predictive accuracy and support recovery, the latter with a nominal family-wise error level $\alpha$.
 
 \paragraph{3. Simultaneous Log-Concave NMF and Rank Selection.}
 For a multi-sample experiment ($S_{\mathrm{n}}$ chromatograms $Y_s \in \R_+^{n_s \times m}$ on native scan grids $t_{s,1} < \dots < t_{s,n_s}$), high-confidence reciprocal spectral matches anchor a robust monotone alignment spline $u_{si} = w_s(t_{si})$ that adjusts for log-area-dependent peak motion. Crucially, raw ion counts are \emph{never} interpolated onto a common grid; instead, native bin widths $\Delta t_{si}$ and aligned widths $\Delta u_{si} = w_s(t_{s,i+1/2}) - w_s(t_{s,i-1/2})$ enter the expected ion-count model through the exact area-conserving Jacobian $J_{si} = \Delta u_{si}/\Delta t_{si}$:
@@ -72,13 +72,13 @@ For a multi-sample experiment ($S_{\mathrm{n}}$ chromatograms $Y_s \in \R_+^{n_s
 \end{equation}
 where $p_k$ is the shared unit-sum EI spectrum of compound $k$, $a_{sk} \ge 0$ is its exact integrated total-ion area in sample $s$, and every positive elution profile $h_{sk}$ ($\sum_i \Delta u_{si} h_{sk}(u_{si}) = 1$) obeys irregular-grid discrete log-concavity: contiguous positive support with nonincreasing slopes $(\log h_{sk,i+1} - \log h_{sk,i})/(u_{s,i+1} - u_{si})$.\cite{saumard2014logconcavity} Log-concavity strictly includes symmetric Gaussian peaks, exponentially modified Gaussian (EMG) tailing peaks (by Pr\'ekopa's theorem), and strongly asymmetric Langmuir-overloaded shark-fin acid peaks while preventing split shoulders and noise ripples.\cite{wenseleers2026logconnmf}
 
-Refinement returns to all original mass channels and minimizes the exact original-ion quasi-Poisson GIC:
+Refinement uses all original mass channels. Up to terms constant across fits with the same noise model, the quasi-Poisson GIC is
 \begin{equation}
   J = 2 \sum_{s,i,j} \frac{y_{sij}\log(y_{sij}/\mu_{sij}) - y_{sij} + \mu_{sij}}{\phi_s}
       + \lambda_{\mathrm{eff}} \!\left[\sum_{k=1}^{K} (\|p_k\|_0 - 1) + \sum_{s,k} d(h_{s\cdot k})\right],
   \label{eq:gcms_gic}
 \end{equation}
-where $\lambda_{\mathrm{eff}} = \kappa \log(p)\log\log(n)$ ($p = n = \sum_s n_s$ across batches), $\|p_k\|_0 - 1$ counts free positive fragment ions per shared spectrum, and $d(h_{s\cdot k})$ equals the linear face dimension of the fitted log-concave profile (zero if absent). Alternating updates use an exact $O(q)$ tridiagonal $\mathrm{LDL}^\top$ active-set log-concave solver across OpenMP sample workers and parallel ion-stripe spectral updates backed by tiled disk storage, so peak RAM remains bounded regardless of batch size. Local deletions, fusions, residual additions, and cross-sample support exchanges are accepted strictly when complete original-ion $J$ decreases.\cite{wenseleers2026logconnmf}
+where $\lambda_{\mathrm{eff}} = \kappa \log(p)\log\log(n)$ ($p = n = \sum_s n_s$ across batches), $\|p_k\|_0 - 1$ counts free positive fragment ions per shared spectrum, and $d(h_{s\cdot k})$ equals the linear face dimension of the fitted log-concave profile (zero if absent). We update log-concave profiles in parallel across samples and shared spectra in blocks of ions read from disk. The local search tests whether spectra from other injections can explain a component seen only once. It refits the overlapping profiles, including the tails of recurring neighbors. Reassignments, deletions, fusions and additions must decrease $J$ on the original ions.\cite{wenseleers2026logconnmf}
 
 \paragraph{4. Standardized Reporting.}
 Final results export directly to NIST-compatible \texttt{.msp} libraries (retaining unique peak identifiers, RIs, fitted total-ion pseudocounts, and tentative library matches) and multi-sheet \texttt{.xlsx} quantification workbooks containing compound-by-sample area tables, alignment diagnostics, and ranked spectral hits.
@@ -111,12 +111,12 @@ The function \fn{readMSP()} can store large spectral libraries in SQLite. For a 
 
 \subsection{Experimental Datasets and Multi-Platform Benchmark Design}
 
-We evaluated \pkg{GCMSprime}~0.2.1 with \pkg{logconNMF}~0.2.1, \pkg{autoSelect} and \pkg{autoCluster} under Windows with R~4.5.0 on an Intel Core i9-11950H laptop (8 physical cores, 16 logical processors, 64~GB RAM). We ran one workflow at a time. Batch timings include calibration, input, analysis and native export. We excluded simulation and scoring. The joint fit processed blocks of ions with a working budget of 768~MiB for 16 samples and 4~GiB for 100.
+The full-batch fits used \pkg{GCMSprime}~0.2.1 with \pkg{logconNMF}~0.2.2, \pkg{autoSelect}~0.1.2 and \pkg{autoCluster}~0.1.0. The Windows binary of \pkg{GCMSprime}~0.2.2 reproduced all 8,000 peak areas in the 16-sample fit under R~4.5.0. We also used this release for the experimental windows. We ran R~4.5.0 under Windows on an Intel Core i9-11950H laptop (8 physical cores, 16 logical processors, 64~GB RAM). We ran one workflow at a time. Batch timings include calibration, input, analysis and native export. We excluded simulation and scoring. The joint fit processed blocks of ions with a working budget of 768~MiB for 16 samples and 4~GiB for 100.
 
 \begin{enumerate}
   \item \emph{Real experimental GC--MS chromatograms:} Two bundled real windows: (i) insect cuticular hydrocarbons (\texttt{gcmsData1}, $119\text{ scans} \times 670\; m/z$),\cite{vanoystaeyen2014queen} containing six tightly co-eluting long-chain hydrocarbons on a flat baseline; and (ii) beer-headspace volatiles (\texttt{gcmsData2}, $1{,}764\text{ scans} \times 518\; m/z$),\cite{schreurs2024beer} mixing narrow volatile esters/alcohols with a broad overloaded carboxylic acid on a drifting baseline. Both were processed end-to-end from CDF to MSP using \fn{gcmsDeco()} on 8 threads.
   \item \emph{Sixteen-sample benchmark.} Sixteen complete 50-minute chromatograms ($10{,}000\text{ scans} \times 550$ ion channels, $m/z\; 30\text{--}579$; $88\times 10^6$ measurements) containing $1{,}000$ distinct compounds (990 EMG peaks + 10 overloaded shark-fin acids), each present in 8 randomly selected samples ($8{,}000$ true peaks, $80$ acid peaks; 479--517 peaks per sample; median co-elution 1, 95th percentile 3, maximum 5 per scan at 1\% height). Realistic concentration-dependent broadening (within-compound area--FWHM Spearman $\rho = 0.86$ for EMGs, $0.94$ for acids), quasi-Poisson electron-multiplier noise ($\phi = 783.18$, matched to \texttt{gcmsData2}), smooth empirical background, up to $2.93$~s retention drift, and $\sim 2\%$ scan-spacing jitter were simulated. We supplied the same chromatograms to \pkg{GCMSprime}, \pkg{MS-DIAL} 5.5.261105 (minimum peak height 1,000), \pkg{mzmine} 4.11.0 (author-supplied full-range GC--EI Wavelet batch + GC aligner), \pkg{eRah} 2.2.0, \pkg{AMDIS} 2.71, \pkg{xcms} 4.6.4 + \pkg{CAMERA} 1.64.0 (per-sample and multisample modes), \pkg{GNPS/MSHub} standalone, and \pkg{alsace} 1.30.0 (133 overlapping 150-scan windows using unimodal multiset MCR-ALS with parallel-analysis rank selection and reciprocal cross-window merging). Every reported peak was scored blindly against all 1,000 references via reciprocal best match (cosine $\ge 0.70$, $|\Delta\text{RI}| \le 30$), awarding at most one true positive per sample and compound.
-  \item \emph{100-sample batch scalability benchmark:} One hundred complete chromatograms ($10{,}000 \times 550$ each; $550\times 10^6$ measurements) containing $5{,}000$ distinct compounds (each in 10 random samples; $50{,}000$ peaks, $500$ shark-fin acids), fitted blindly with \pkg{GCMSprime} on 16 logical threads.
+  \item \emph{100-sample benchmark.} We fitted 100 chromatograms ($10{,}000 \times 550$ each) with local rank search on 16 logical processors. Each of the $5{,}000$ compounds occurred in 10 random samples. The $50{,}000$ peaks included 500 occurrences of 50 shark-fin acids.
   \item \emph{MoNA EI library search validation:} From MassBank of North America (MoNA) EI spectra ($m/z\; 33\text{--}550$), 500 queries from distinct InChIKey/CAS groups (250 development, 250 validation) were searched against 19,066 remaining non-duplicate reference spectra without RI filtering to isolate pure spectral scoring accuracy and 8-thread search speed.
 \end{enumerate}
 
@@ -126,7 +126,7 @@ We evaluated \pkg{GCMSprime}~0.2.1 with \pkg{logconNMF}~0.2.1, \pkg{autoSelect} 
 
 \subsection{Deconvolution of Real Experimental Chromatograms}
 
-Processing the cuticular-hydrocarbon window (\texttt{gcmsData1}, $119 \times 670$) from CDF to MSP took 2.39~s on eight threads, including 0.030~s to read and bin the CDF. The model selected six components, with an original-ion quasi-GIC of $214{,}702$ and an adjusted weighted $R^2$ of 0.98982 (Figure~\ref{fig:real_gcms}A,B). The fourth spectrum contains 399 nonzero ions across 670 channels.
+Processing the cuticular-hydrocarbon window (\texttt{gcmsData1}, $119 \times 670$) from CDF to MSP took 2.58~s on eight threads, including 0.010~s to read and bin the CDF. The model selected six components, with an original-ion quasi-GIC of $214{,}702$ and an adjusted weighted $R^2$ of 0.98982 (Figure~\ref{fig:real_gcms}A,B). The fourth spectrum contains 399 nonzero ions across 670 channels.
 
 \begin{figure}[htbp]
   \centering
@@ -135,7 +135,7 @@ Processing the cuticular-hydrocarbon window (\texttt{gcmsData1}, $119 \times 670
   \label{fig:real_gcms}
 \end{figure}
 
-The beer-headspace window (\texttt{gcmsData2}, $1{,}764\times 518$) took 34.64~s, including 0.190~s for CDF import. The fit selected 43 components (quasi-GIC $1{,}004{,}356$, adjusted weighted $R^2=0.99496$). The broadest component reached its apex at 22.30~min. Its width at 1\% of peak height was 2.61~min, an interval containing the apices of 21 other fitted peaks (Figure~\ref{fig:real_gcms}C,D). The initial Gaussian kernel had a standard deviation of just six scans. The subsequent profile updates let the acid peak extend across this interval while retaining its asymmetric shape. These counts describe the fitted components in experimental samples of unknown composition.
+The beer-headspace window (\texttt{gcmsData2}, $1{,}764\times 518$) took 36.17~s, including 0.180~s for CDF import. The fit selected 43 components (quasi-GIC $1{,}004{,}356$, adjusted weighted $R^2=0.99496$). The broadest component reached its apex at 22.30~min. Its width at 1\% of peak height was 2.61~min, an interval containing the apices of 21 other fitted peaks (Figure~\ref{fig:real_gcms}C,D). The initial Gaussian kernel had a standard deviation of just six scans. The subsequent profile updates let the acid peak extend across this interval while retaining its asymmetric shape. These counts describe the fitted components in experimental samples of unknown composition.
 
 \subsection{Eight-Platform Benchmark on 16 Full Chromatograms}
 
@@ -152,7 +152,7 @@ Table~\ref{tab:bench16} and Figures~\ref{fig:perf16}--\ref{fig:acid16} compare t
 \toprule
 Workflow & Time & Rank & Comp. & TP (Sens.) & FP & Acids & Area err.\ \% [IQR] & Adj.\ $R^2$ & Med.\ cos & $F_1$ \\
 \midrule
-\textbf{\pkg{GCMSprime}} & \textbf{22.19} & \textbf{1,000} & \textbf{1,000} & \textbf{8,000 (100\%)} & \textbf{0} & \textbf{80/80} & \textbf{0.097 [0.042, 0.198]} & \textbf{0.999987} & \textbf{0.9999995} & \textbf{0.995} \\
+\textbf{\pkg{GCMSprime}} & \textbf{26.40} & \textbf{1,000} & \textbf{1,000} & \textbf{8,000 (100\%)} & \textbf{0} & \textbf{80/80} & \textbf{0.088 [0.040, 0.176]} & \textbf{0.999989} & \textbf{0.9999995} & \textbf{0.995} \\
 MS-DIAL 5.5 & 10.58 & 1,199\textsuperscript{a} & 1,000 & 7,728 (96.6\%) & 2,168 & 77/80 & 11.87 [4.39, 23.22] & 0.870776 & 0.9951595 & 0.913 \\
 mzmine 4.11 & 5.59 & 1,626\textsuperscript{a} & 1,000 & 7,570 (94.6\%) & 832 & 66/80 & 3.59 [1.46, 9.56] & 0.961764 & 0.9985995 & 0.875 \\
 eRah 2.2 & 21.62 & --- & 1,000 & 7,172 (89.7\%) & 5,615 & 70/80 & 12.03 [5.62, 25.70] & 0.853212 & 0.9957392 & 0.794 \\
@@ -170,7 +170,7 @@ alsace (MCR)\textsuperscript{c} & 188.85 & 1,506\textsuperscript{a} & 973 & 7,73
 \paragraph{Detection Sensitivity, Zero False Positives, and Runtime.}
 Among the eight platforms, only \pkg{GCMSprime} estimated the exact batch rank of 1,000, recovered all 8,000 occurrences and made zero false-positive calls (Figure~\ref{fig:perf16}). AMDIS recovered 7,878 peaks with 9,122 extra calls. The mzmine Wavelet workflow recovered 7,570 with 832 extra calls. The differences were particularly evident among the 2,000 least abundant peaks (Figure~\ref{fig:sens_mona}A). All 2,000 were recovered by \pkg{GCMSprime}, compared with 89.4\% by mzmine and 77.5\% by per-sample xcms+CAMERA.
 
-Using 16 logical processors and a peak working set of 6.38~GiB, \pkg{GCMSprime} took 22.19~s per sample. Independent calibration took 0.27~s per sample, initialization 8.54~s, coupled refinement 11.54~s and export 1.80~s. The fit reached an original-ion GIC of $32{,}571{,}281$. A separate diagnostic run tracked the blind fit over eight sweeps. Its objective decreased monotonically to within 0.29\% of the GIC obtained by initializing with the true profiles and identities. Repeating the benchmark under R~4.6.2 took 22.47~s per sample and gave identical assignments of the 8,000 peaks.
+Using 16 logical processors, \pkg{GCMSprime} took 26.40~s per sample with a peak working set of 6.56~GiB. Independent calibration took 0.27~s per sample, initialization 8.42~s, grouped regression and joint refinement 15.81~s, and export 1.81~s. In a separate diagnostic run, the original-ion GIC decreased monotonically from $45{,}341{,}945$ to $32{,}500{,}294$ in 11 sweeps. The final GIC differed by 0.50\% from that obtained after the same number of sweeps starting from the true elution profiles and identities. Repeating the benchmark under R~4.6.2 took 26.52~s per sample and gave identical assignments for all 8,000 peaks.
 
 \begin{figure}[htbp]
   \centering
@@ -180,7 +180,7 @@ Using 16 logical processors and a peak working set of 6.38~GiB, \pkg{GCMSprime} 
 \end{figure}
 
 \paragraph{Quantitative Peak-Area Accuracy.}
-For the 8,000 matched peaks, the median absolute area error was 0.097\% (interquartile range 0.042--0.198\%). Regressing $\log_{10}$ estimated area on $\log_{10}$ true area gave an adjusted $R^2$ of 0.999987 (Figure~\ref{fig:area16}). The next lowest median error, 3.59\% for mzmine, was 36.9 times as large. Each workflow contributes its own true-positive set, so methods that miss different peaks are evaluated on different subsets.
+For the 8,000 matched peaks, the median absolute area error was 0.088\% (interquartile range 0.040--0.176\%). Regressing $\log_{10}$ estimated area on $\log_{10}$ true area gave an adjusted $R^2$ of 0.999989 (Figure~\ref{fig:area16}). The next lowest median error, 3.59\% for mzmine, was 40.9 times as large. Each workflow contributes its own true-positive set, so methods that miss different peaks are evaluated on different subsets.
 
 \begin{figure}[htbp]
   \centering
@@ -190,7 +190,7 @@ For the 8,000 matched peaks, the median absolute area error was 0.097\% (interqu
 \end{figure}
 
 \paragraph{Spectral Purity and Overloaded Shark-Fin Acid Recovery.}
-The median cosine similarity between the recovered and reference spectra was 0.9999995. In 5,776 of the 8,000 matched occurrences the cosine exceeded 0.999999 (Figure~\ref{fig:spec16}). Applying the same 0.1\% base-peak threshold to both spectra gave a mean ion-support $F_1$ of 0.9952 and exactly matching ion sets in 4,840 occurrences. These summaries count occurrences. The 1,000 fitted spectra each contribute eight times.
+The median cosine similarity between the recovered and reference spectra was 0.9999995. In 5,800 of the 8,000 matched occurrences the cosine exceeded 0.999999 (Figure~\ref{fig:spec16}). Applying the same 0.1\% base-peak threshold to both spectra gave a mean ion-support $F_1$ of 0.9951 and exactly matching ion sets in 4,784 occurrences. These summaries count occurrences. The 1,000 fitted spectra each contribute eight times.
 
 \begin{figure}[htbp]
   \centering
@@ -199,7 +199,7 @@ The median cosine similarity between the recovered and reference spectra was 0.9
   \label{fig:spec16}
 \end{figure}
 
-The ten shark-fin acids contributed 80 occurrences. All 80 were recovered by \pkg{GCMSprime}, with a median absolute area error of 0.130\%. Median errors by acid ranged from 0.047\% to 0.272\%. Across the 80 occurrences the median profile cosine was 0.999958. Figure~\ref{fig:acid16} shows the acid with the largest total simulated area, chosen before scoring.
+The ten shark-fin acids contributed 80 occurrences. All 80 were recovered by \pkg{GCMSprime}, with a median absolute area error of 0.136\%. Median errors by acid ranged from 0.046\% to 0.276\%. Across the 80 occurrences the median profile cosine was 0.999959. Figure~\ref{fig:acid16} shows the acid with the largest total simulated area, chosen before scoring.
 
 \begin{figure}[htbp]
   \centering
@@ -232,12 +232,12 @@ MS-DIAL 5.5 & 1,199 & 989 & 453 & 335 & 151 & 288 & 390 \\
 \bottomrule
 \end{tabular}
 \vspace{4pt}
-\parbox{\textwidth}{\footnotesize \textbf{100-sample batch.} For 550 million measurements, \pkg{GCMSprime} selected 5,002 factors for 5,000 compounds and recovered 49,999 of 50,000 occurrences (5 false positives), including 500 of 500 acid peaks. Median absolute area error was 0.062\% overall and 0.071\% for the acids. Processing took 54.53~s per sample and peaked at 12.13~GiB.}
+\parbox{\textwidth}{\footnotesize \textbf{100-sample batch.} For 550 million measurements, \pkg{GCMSprime} selected exactly 5,000 factors and recovered all 50,000 peaks with zero false positives, including all 500 acid peaks. Median absolute area error was 0.062\% overall and 0.072\% for the acids. Processing took 67.65~s per sample and peaked at 12.02~GiB.}
 \end{table}
 
 Each of the 1,000 factors recovered by \pkg{GCMSprime} matched exactly one simulated compound and accounted for all eight of its occurrences. The corresponding number of complete one-to-one groups was 895 for \pkg{alsace}, 715 for mzmine and 335 for MS-DIAL. A compound was counted as split if its correct matches spanned several groups. A group was counted as mixed if its correct matches included multiple compounds. Both errors can occur in the same group.
 
-In the 100-sample simulation each compound occurred in ten injections, maintaining an average of 500 peaks per chromatogram. Of 5,000 compounds, 4,999 had all ten occurrences assigned to one shared factor. No compound was split across two or more credited factors. Two unassigned spectra accounted for four extra peaks. Each was close to a convex combination of the two best matching local reference spectra (cosine $>0.9997$). In the injection with the only missed peak, the summed area of its neighbourhood was within 0.09\% of the true two-compound area. The fifth extra peak matched a compound absent from that injection. The 100-sample and 16-sample runs used peak working sets of 12.13 and 6.38~GiB, respectively, with a 6.25-fold difference in the number of input measurements. The two simulations also differed in prevalence and spectral composition.
+In the 100-sample simulation each compound occurred in ten injections, maintaining an average of 500 peaks per chromatogram. The grouped regressions selected 162,302 candidate peaks. The local search reassigned five apparent single-injection components to recurring neighbors, reducing the rank from 5,005 to 5,000. Each fitted factor corresponded to a different compound in all ten injections where it occurred. The 95th percentile of the absolute peak-area error was 0.267\%, with a maximum of 3.12\%. The 100- and 16-sample runs used peak working sets of 12.02 and 6.56~GiB, respectively, for a 6.25-fold difference in the number of input measurements. The two simulations also differed in prevalence and spectral composition.
 
 \subsection{Weighted EI Spectral Library Search on MoNA}
 
@@ -279,7 +279,7 @@ A separate throughput experiment used a synthetic library of 20,017 spectra obta
 \section{Conclusions}
 % ==============================================================================
 
-\pkg{GCMSprime} estimates compound spectra and sample-specific elution profiles in a joint model. On the 16 simulated chromatograms the fit recovered the 1,000 compound identities without a supplied rank and quantified all 8,000 occurrences at 0.097\% median absolute error. In the 100-sample experiment it estimated 5,002 components for 5,000 compounds. The simulations provide known identities and areas for scoring. The experimental examples illustrate how to inspect the fitted spectra and peak shapes when the true composition is unknown.
+\pkg{GCMSprime} estimates compound spectra and sample-specific elution profiles in a joint model. On the 16 simulated chromatograms the fit recovered the 1,000 compound identities without a supplied rank and quantified all 8,000 occurrences at 0.088\% median absolute error. In the 100-sample simulation it selected exactly 5,000 components and assigned all 50,000 peaks to the correct compound. The simulations provide known identities and areas for scoring. The experimental examples illustrate how to inspect the fitted spectra and peak shapes when the true composition is unknown.
 
 % ==============================================================================
 \section*{Associated Content}

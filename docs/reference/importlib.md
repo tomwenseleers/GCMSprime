@@ -215,10 +215,10 @@ lib <- importlib(c(Standards = f), origin = "experimental")
 libraryMetadata(lib)
 #>   id    name formula  cas inchi inchikey smiles license    source source_id
 #> 1  1 example    <NA> <NA>  <NA>     <NA>   <NA>    <NA> Standards      <NA>
-#>         origin source_line npeaks pseudocount          source_file
-#> 1 experimental           1      2          NA filebb1c292957bd.msp
-#>   source_record format inchikey14
-#> 1             1    msp       <NA>
+#>         origin source_line npeaks pseudocount        source_file source_record
+#> 1 experimental           1      2          NA fileb64ce2b26c.msp             1
+#>   format inchikey14
+#> 1    msp       <NA>
 branched <- importlib("methylalkanes", max_spectra = 3)
 retentionIndices(branched, phase = "DB5")
 #>   id value phase_class column convention       origin

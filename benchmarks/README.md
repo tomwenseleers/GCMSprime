@@ -10,6 +10,12 @@
   include the fitting calls, timing protocol and downloadable spectra.
 - [The full-chromatogram comparison](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html) uses 16 shared inputs, 10,000 scans, 550 channels and 1,000 true compounds. [Simulation, software settings and figures](../GCMSbenchmark/README.md).
 
+- For the 150-scan window, `runGCMSprimeWindow()` in [NMFbenchmarks](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks)
+  uses an independent PSF standard. We ran GCMSprime 0.2.2 with four
+  threads on [sample 002](results/window-single-gcmsprime.csv) and
+  [all 16 injections](results/window-joint-gcmsprime.csv).
+  [Paired peak areas](results/window-gcmsprime-occurrences.csv).
+
 - [100-sample disk-backed benchmark with 5,000 generating compounds](rank5000/README.md).
 
 - [Identification against 87 million ICICLE spectra](icicle-search/README.md)
@@ -38,6 +44,15 @@
   come from the same joint analysis. The experimental data and the commercial
   library are not distributed.
 
-We used GCMSprime 0.2.1, logconNMF 0.2.1, autoSelect 0.1.1 and autoCluster 0.1.0 for this comparison.
-The full 16-sample comparison uses R 4.5.0, with a separate run of GCMSprime
-on R 4.6.2. The 100-sample run uses R 4.5.0.
+[Batch summaries](results/batch-summary.csv) and [accepted local search moves](results/batch-search.csv)
+cover the two simulations. The full runs used GCMSprime 0.2.1 with logconNMF 0.2.2,
+autoSelect 0.1.2 and autoCluster 0.1.0. GCMSprime 0.2.2 requires the updated
+fitting packages. The analysis code is unchanged. We used R 4.5.0 for the
+16- and 100-sample benchmarks and repeated the 16-sample fit under R 4.6.2.
+We retained the measured results for the other programs and the independent
+library-search and retention-index benchmarks.
+
+We also verified the release with GCMSprime 0.2.2 and GCMSbenchmark 0.1.14.
+Running the 16-sample recipe from the Windows R 4.5 binary reproduced
+all 8,000 assignments and peak areas. Re-scoring the saved 100-sample fit
+reproduced all 50,000 matches. These checks are outside the timings.

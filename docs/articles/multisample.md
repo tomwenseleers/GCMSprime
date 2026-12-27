@@ -68,14 +68,35 @@ experiment <- gcmsDeco("chromatograms", output_dir="beer_results",
 
 ### Aligning and fitting the samples
 
-The initial regression uses a common set of ion groups to match peaks
-between injections. Each sample has its own time-varying PSF. Monotone
-retention maps align candidate peaks, after which the model estimates a
-common spectrum for each compound and a separate log-concave profile
-wherever it occurs. The GIC charges once for the free positive ion
-proportions of a shared spectrum and separately for each fitted profile.
-[Rank-selection
-objective](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#conditional-count-objective)
+For a batch with a common mass axis, shared calibration and unit
+exposure, the default quasi-Poisson analysis estimates a common,
+time-varying point spread function (PSF) and transfers it to each
+injection’s scan grid. Through logconNMF,
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+selects candidate peaks jointly across the ion groups in each injection.
+The fit then aligns the peaks, estimates one spectrum per compound and
+fits a separate log-concave profile wherever that compound occurs. The
+final fit uses all measured ions.
+
+To use the local rank search from the full-chromatogram benchmarks, set
+`batch = list(coupling = list(penalty_search = TRUE))` in
+[`gcmsDeco()`](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.md).
+For example, the search can replace a peak found in only one sample with
+overlapping peaks whose spectra recur elsewhere in the batch. It keeps
+the replacement if the [original-ion
+GIC](https://tomwenseleers.github.io/GCMSprime/articles/algorithm.html#local-rank-search)
+decreases.
+
+``` r
+
+experiment$coupled$initial_selection
+experiment$coupled$refinement$batch_moves  # with penalty_search = TRUE
+```
+
+`initial_selection` reports the number of candidate peaks for each
+sample. A `TRUE` in `staged_background` means that the solver repeated
+selection after estimating the background from quiet scans.
+`batch_moves` counts the changes accepted during the local search.
 
 ### Scan spacing and exposure
 
@@ -200,40 +221,47 @@ experiment <- annotateRI(experiment, cal, phase="DB5",
   xlsx_file="beer_results/experiment.xlsx")
 ```
 
-A 28-column spline basis with separate nonnegative coefficients for each
-ion lets the background spectrum vary through the run. With four threads
-per worker the joint fit retained **657 shared identities and 1,065
-occurrences**.
+The joint fit estimated **761 distinct spectra and 1,191 occurrences**.
+Each ion had its own background on a 28-column spline basis. Both
+injections triggered the second background fit. The grouped regressions
+retained 1,358 and 1,327 initial candidates, respectively.
 
 | Sample         | Occurrences | Dispersion | Sample quasi-GIC | Adjusted weighted R² |
 |:---------------|------------:|-----------:|-----------------:|---------------------:|
-| 502131900304_a |         535 |     631.78 |       15,608,431 |              0.98155 |
-| 54040014_a     |         530 |     617.21 |       13,329,561 |              0.98493 |
+| 502131900304_a |         615 |     631.78 |       12,378,768 |              0.98613 |
+| 54040014_a     |         576 |     617.21 |       12,450,435 |              0.98619 |
 
-The joint quasi-GIC was **28,077,837**, counting each shared spectrum
-once. The two beer CDFs took **270.42 s** from input through export.
-Sample preparation and PSF calibration took 122.31 s, grouped regression
-and joint refinement 141.44 s, and result construction and export 6.18
-s. Calibrating the retention indices added 2.04 s. Annotation and export
-added 3.53 s, bringing the total to **275.99 s** before plotting.
+The joint quasi-GIC was **23,993,103**, counting each shared spectrum
+once. With two workers and four threads each, reading, fitting and
+exporting the two chromatograms took **541.73 s**. Sample preparation
+and PSF calibration took 140.39 s, grouped regression and joint
+refinement 393.77 s, and export 6.98 s. Fitting the RI calibration added
+2.34 s and annotating the results added 4.00 s, bringing the elapsed
+time to **548.07 s**.
 
-With the Agilent NIST library, an RI tolerance of ±30 and a minimum
-spectral cosine of 0.85, we obtained **201 and 199 distinct reciprocal
-matches**. A further 77 and 69 forward assignments repeated identities
-already called in the same sample. These identifications are tentative
-because we do not know the true composition of either beer.
+At a tolerance of ±30 RI units and a minimum spectral cosine of 0.85,
+the Agilent NIST search gave **240 and 217 distinct reciprocal
+matches**. Of the forward assignments, 73 and 62 repeated a library
+identity in the same injection. These identifications are tentative
+because we do not know the composition of either beer. [Fit
+statistics](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/beer_current.csv)
+·
+[Timings](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/beer_timings.csv)
+· [Library
+matches](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/beer_reciprocal_validation.csv)
 
-**Sensitivity to the alkane calibration.** In this experiment, 19
-baseline splines in the alkane standard reached the iteration limit.
-Raising it from 100 to 500 removed the warnings. The same 15 calibration
-peaks were found. The largest change in a normalised kernel coefficient
-was 5.4 × 10⁻¹³ on the standard and 0.00216 after the pooled fit.
-Refitting the two beers gave 650 shared components (quasi-GIC
-28,426,350) and 195 and 199 reciprocal library matches. Of those, 176
-and 172 identities were also found with the default fit. The fitted ion
-intensities changed by 0.97% and 0.82% in relative Frobenius norm. Even
-similar reconstructions can give different assignments for individual
-peaks. [Paired
+**Sensitivity to the alkane calibration.** Nineteen baseline spline fits
+reached the 100-iteration limit. Raising it to 500 removed the warnings
+and retained the same 15 calibration peaks. The largest change in a
+normalised PSF coefficient was 5.4 × 10⁻¹³ for the standard and 0.00216
+after refinement on the pooled chromatograms.
+
+Refitting the beers gave 756 spectra (joint quasi-GIC 28,016,551) and
+228 and 215 reciprocal library matches. Of those, 195 and 185 identities
+were also found with the default calibration. The fitted ion intensities
+changed by 3.65% and 3.04% in relative Frobenius norm. The choice of
+calibration can affect individual assignments even when the number of
+library matches is similar. [Paired
 comparison](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/beer_calibration_sensitivity.csv).
 
 Diagnostic ions identify all 17 alkanes from C7 to C23. The retention
@@ -243,15 +271,13 @@ alkane anchors exactly. MSP files contain phase-labelled DB5 indices;
 the consensus library uses their medians. Values outside the accepted
 calibration range remain unassigned.
 
-The full beer fits still contain residual fragmentation and occasional
-overly broad profiles in difficult overlapping regions. Component counts
-are estimates under the fitted model, rather than a verified inventory
-of chemical compounds.
+Some overlapping peaks still split into fragments or received very broad
+profiles. The fitted component count estimates how many spectra account
+for the observed data.
 
-The following panels zoom into the 4.5–6 minute region of these
-full-chromatogram fits. They are not separately fitted cropped windows.
-Grey lines show observed ions after subtracting the jointly modelled
-background; coloured lines are the fitted compounds.
+The panels show the 4.5–6 minute region of the full fits. Grey lines
+show individual ions after subtraction of the fitted background.
+Coloured lines show fitted compound profiles.
 
 ![Local full-fit profiles for beer sample
 502131900304_a](../reference/figures/beer-502131900304_a-local.png)
@@ -285,10 +311,13 @@ for diagnostic plots, profile fitting and spectral recovery.
 
 In the 16-sample simulation the fit selected **1,000 factors for 1,000
 compounds** and recovered all **8,000 peaks with zero false positives**.
-It took 22.19 seconds per sample and used 6.38 GiB of peak memory. In a
-separate 150-scan window test, the median absolute area error for the
-eight peaks in sample 002 was 0.782% when analysed alone and 0.306% in
-the joint fit.
+It took 26.40 seconds per sample and used 6.56 GiB of peak memory.
+Median absolute area error was 0.088% \[0.040%, 0.176%\].
+
+In a separate 150-scan window the joint fit recovered all 120 interior
+peaks with a median absolute error of 0.158%. For the eight peaks in
+sample 002 the error was lower when fitted alone (0.782%) than in the
+joint fit (1.04%).
 
 [Cross-sample
 grouping](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#cross-sample-compound-grouping)
@@ -302,16 +331,16 @@ comparison](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#r
 ### Convergence behaviour
 
 In a separate run on the 16 chromatograms, the original-ion GIC
-decreased monotonically from 47,008,997 to 32,571,281 over eight sweeps.
-The blind fit finished within **0.29%** of the GIC obtained after the
-same eight sweeps from the true elution profiles and identities. Both
-runs estimated spectra, peak shapes, areas and background from the
-observed counts.
+decreased monotonically from 45,341,945 to 32,500,294 over 11 sweeps.
+The blind fit finished within **0.50%** of the GIC obtained after the
+same 11 sweeps from the true elution profiles and identities. Both runs
+estimated spectra, peak shapes, areas and background from the observed
+counts.
 
-[![Original-ion GIC over eight sweeps of the blind fit on 16 full
+[![Original-ion GIC over 11 sweeps of the blind fit on 16 full
 chromatograms](../reference/figures/full-benchmark-gic-gap.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/full-benchmark-gic-gap.png)
 
-The curve joins 29 recorded values. Each sweep can update several blocks
+The curve joins 41 recorded values. Each sweep can update several blocks
 of the model. We divide the absolute difference in final GIC by the
 magnitude of the GIC from the truth-initialised fit. This empirical gap
 measures agreement between two starts.
@@ -328,9 +357,13 @@ tutorial](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.ht
 
 ## 100-sample scalability benchmark
 
-With 100 simulated chromatograms the fit recovered 49,999 of 50,000
-peaks with only 5 false positives. It estimated **5,002 components for
-5,000 compounds**. No compound was split across two or more credited
-factors. The batch took 54.53 seconds per sample on a 64 GB laptop, with
-a peak working set of 12.13 GiB. [Design, rank and quantification
+GCMSprime selected **exactly 5,000 factors for 5,000 simulated
+compounds** and recovered **all 50,000 peaks with zero false
+positives**. Each factor accounted for exactly the ten injections
+containing that compound. The local search reassigned five apparent
+single-sample components to recurring neighbours. Median absolute peak
+area error was 0.062% \[0.027%, 0.118%\]. The fit took 67.65 seconds per
+sample on a 64 GB laptop and used 12.02 GiB of peak memory.
+
+[Design, rank and quantification
 results](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#scalability)
