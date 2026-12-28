@@ -8,5 +8,5 @@ LinkingTo: Rcpp
 Suggests: testthat (>= 3.0.0), knitr, rmarkdown, pkgdown, mgcv, ncdf4,
         openxlsx, DBI, RSQLite, jsonlite, hdf5r
 License: GPL (>= 2)
-MD5sum: 35446e50c1866ed0cd066cb2c3f488a9
+MD5sum: 6b8d335933bd3ac3cf8245235fe697dd
 NeedsCompilation: yes

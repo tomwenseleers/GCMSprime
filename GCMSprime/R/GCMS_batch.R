@@ -542,7 +542,10 @@ GCMS_batch_apply <- function(tasks,workers,threads,fun=GCMS_initial_sample) {
   if(workers==1L)return(lapply(tasks,fun))
   keys<-c("OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","OMP_NUM_THREADS","OMP_WAIT_POLICY","R_LIBS")
   old<-Sys.getenv(keys,unset=NA_character_)
-  on.exit({Sys.unsetenv(keys[is.na(old)]);do.call(Sys.setenv,as.list(old[!is.na(old)]))},add=TRUE)
+  on.exit({
+    if(any(is.na(old)))Sys.unsetenv(keys[is.na(old)])
+    if(any(!is.na(old)))do.call(Sys.setenv,as.list(old[!is.na(old)]))
+  },add=TRUE)
   Sys.setenv(OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1,OMP_NUM_THREADS=threads,OMP_WAIT_POLICY="PASSIVE",
     R_LIBS=paste(.libPaths(),collapse=.Platform$path.sep))
   cl<-parallel::makePSOCKcluster(workers,rscript_args="--vanilla",useXDR=FALSE)
