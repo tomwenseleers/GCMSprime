@@ -31,8 +31,8 @@ library(GCMSprime)
 ```
 
 If you have an earlier installation, run the same installation command in
-a fresh R session to update all four packages together. GCMSprime 0.2.2
-requires logconNMF ≥ 0.2.2, which requires autoSelect ≥ 0.1.2.
+a fresh R session to update all four packages together. GCMSprime 0.2.3
+requires logconNMF ≥ 0.2.3, autoSelect ≥ 0.1.3 and autoCluster ≥ 0.1.1.
 
 In later sessions, just run `library(GCMSprime)`.
 
@@ -97,10 +97,11 @@ fit <- gcmsDeco("chromatograms", output_dir = "results")
 
 GCMSprime orders samples by acquisition time and uses the nearest standard if several were run. If the CDFs lack acquisition dates, supply their order explicitly, for example by adding `batch = list(sample_order = c("sample01.cdf", "sample02.cdf"))` to the call.
 
-To use the local rank search from the [full-chromatogram benchmarks](benchmarks.html#sixteen-simulated-chromatograms),
-add `batch = list(coupling = list(penalty_search = TRUE))` to the same call.
-This lets the model check whether an apparent extra compound in one sample
-can be explained by overlapping peaks already detected in other samples.
+For comparable count data the [batch workflow](multisample.html#aligning-and-fitting-the-samples)
+finds candidates in triplets, or a single doublet for two samples, then
+matches spectra and refines the entire batch. It tests whether nearby
+peaks should share a spectrum. Incompatible scan grids use separate
+grouped PSF regressions to find candidates.
 
 Open `results/experiment.xlsx` for the compound and area tables. `results/areas.csv` gives integrated areas by sample and compound, and `results/consensus.msp` contains the shared spectra. In R, `coef(fit)` returns those spectra as a compound-by-ion matrix.
 

@@ -1,3 +1,18 @@
+# GCMSprime 0.2.3
+
+* Reconstruct predictions in blocks when available memory is low.
+  Inspect `coupled$storage$mode` for the choice made at the start of
+  conditional refinement.
+* Calibrate the pooled PSF with ordered regressions and group ions
+  across injections with shared size factors. On compatible count
+  batches, logconNMF now starts with local fits to triplets or one doublet
+  for two samples. It refines spectra, profiles and rank on the full batch.
+* Release import copies as soon as the joint store is ready. Wide or
+  sparse area workbooks list sample, compound and area for each
+  detection. `areas.csv` retains the complete sample-by-compound table.
+* Require logconNMF 0.2.3 and autoCluster 0.1.1. The updated logconNMF
+  requires autoSelect 0.1.3.
+
 # GCMSprime 0.2.2
 
 - Pooled count fits now require logconNMF 0.2.2 or later, which uses

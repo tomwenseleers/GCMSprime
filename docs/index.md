@@ -64,16 +64,17 @@ GCMSprime’s 8,000 points closely follow the
 diagonal.](reference/figures/simulated-16-area-predictions.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-area-predictions.png)
 
 *The dashed diagonal marks exact agreement. For GCMSprime, the adjusted
-R² on the log₁₀ scale was **0.999989** across all 8,000 peaks.* [Compare
+R² on the log₁₀ scale was **0.999985** across all 8,000 peaks.* [Compare
 all eight
 programs](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#quantification-and-spectral-recovery)
 
-On a 64 GB laptop, GCMSprime took **26 seconds per sample** for 16
-chromatograms and **68 seconds per sample** for [100
+On a 64 GB laptop, GCMSprime took **11 seconds per sample** for 16
+chromatograms and **25 seconds per sample** for [100
 chromatograms](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#scalability).
-The larger fit used **12.0 GiB** of peak memory. Each of its **5,000
-factors** matched one distinct compound in all ten injections where it
-occurred. Median absolute peak area error was **0.062%**.
+The larger fit peaked at **7.6 GiB of private memory** and a **13.8 GiB
+working set** including mapped pages. Each of its **5,000 factors**
+matched one distinct compound in all ten injections where it occurred.
+Median absolute peak area error was **0.061%**.
 
 Put the sample CDF files in `chromatograms/` and an alkane ladder in
 `chromatograms/standards/` for retention index (RI) calibration.
@@ -81,12 +82,13 @@ Put the sample CDF files in `chromatograms/` and an alkane ladder in
 ``` r
 
 library(GCMSprime)
-fit <- gcmsDeco("chromatograms", output_dir = "results",
-                batch = list(coupling = list(penalty_search = TRUE)))
+fit <- gcmsDeco("chromatograms", output_dir = "results")
 fit <- annotateRI(fit, phase = "DB5")
 ```
 
-Both simulations used the optional local rank search shown above. Open
+On comparable scan grids, GCMSprime first fits triplets of samples or
+one doublet for a pair. It then aligns retention times, groups the
+spectra and refines the peaks and rank across the full batch. Open
 `results/experiment.xlsx` for peak areas and `results/consensus.msp` for
 the shared spectra. The [same function fits a single
 sample](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.md)
@@ -161,15 +163,15 @@ validation](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#i
 [Install GCMSprime and run your first
 batch](https://tomwenseleers.github.io/GCMSprime/articles/get-started.md).
 Windows binaries for R 4.5 and 4.6 install without Rtools. Update the
-packages together. GCMSprime requires logconNMF ≥ 0.2.2, which in turn
-requires autoSelect ≥ 0.1.2.
+packages together. GCMSprime requires logconNMF ≥ 0.2.3, autoSelect ≥
+0.1.3 and autoCluster ≥ 0.1.1.
 
-**GCMSprime 0.2.2** · [R 4.5
-ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.2.zip)
+**GCMSprime 0.2.3** · [R 4.5
+ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.3.zip)
 · [R 4.6
-ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.2.zip)
+ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.3.zip)
 ·
-[Source](https://tomwenseleers.github.io/GCMSprime/src/contrib/GCMSprime_0.2.2.tar.gz)
+[Source](https://tomwenseleers.github.io/GCMSprime/src/contrib/GCMSprime_0.2.3.tar.gz)
 
 Windows installation commands
 

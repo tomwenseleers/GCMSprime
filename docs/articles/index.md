@@ -54,7 +54,7 @@
 - [GC–MS
   benchmarks](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.md):
 
-  Compare eight deconvolution workflows, check scalability on 100
+  Compare nine deconvolution workflows, check scalability on 100
   chromatograms and assess ICICLE identifications on measured spectra.
 
 - [Comparison with other GC–MS
@@ -69,9 +69,8 @@
 - [GC/MS deconvolution: mathematical
   basis](https://tomwenseleers.github.io/GCMSprime/articles/algorithm.md):
 
-  Grouped L0 selection, alternating PSF estimation, log-concave
-  factorization, automatic compound-count selection and noise-aware
-  GC/MS analysis.
+  Local simultaneous log-concave NMF, alignment, spectral grouping and
+  automatic rank selection on the original ion counts.
 
 - [Retention indices and spectral
   identification](https://tomwenseleers.github.io/GCMSprime/articles/identification-theory.md):

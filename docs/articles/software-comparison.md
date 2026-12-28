@@ -140,10 +140,12 @@ al.](https://doi.org/10.1016/j.chemolab.2016.02.006)
 
 ### Automatic rank selection
 
-GCMSprime starts with grouped L₀ regression against shifted copies of
-the chromatographic response. It then tests local additions, deletions
-and fusions against the original-ion information criterion. [Algorithm
-and
+In the 16- and 100-sample benchmarks, GCMSprime first fitted shared
+spectra and separate log-concave peaks in consecutive triplets of
+injections. After alignment, it grouped the candidate spectra and tested
+additions, deletions and mergers against the same information criterion
+on the original ion counts from the whole batch. With two compatible
+injections the initial fit uses one doublet. [Algorithm and
 objective](https://tomwenseleers.github.io/GCMSprime/articles/algorithm.md)
 
 Among the published tests of conventional NMF on noisy simulated data
@@ -172,19 +174,22 @@ inside its window. The simulation determined which window to study. Rank
 estimation and data-only initialisation used only the observed counts in
 the selected injections.
 
-GCMSprime recovered all **120 interior peaks** in the joint fit. The
-median absolute area error was **0.158%**. Fitting a batch did not
-improve every injection. For the eight peaks in sample 002, the median
-error was **0.782%** when analysed alone and **1.04%** in the joint fit.
+In the joint fit GCMSprime recovered **120/120 interior peaks** with a
+median absolute area error of **0.174%**. For the eight peaks in sample
+002 the median error was **0.782%** when fitted alone and **0.942%**
+when fitted jointly with the other 15 injections. With the interior
+count supplied, R ALS and MCR-ALS 2.0 gave joint-fit errors of 4.09% and
+1.74% for those peaks.
 
-![Fitted and true shark-fin profiles for the same injection, analysed
-alone and jointly using a calibrated PSF for GCMSprime and data-only
-starts at the supplied interior ranks for the two MCR
-methods.](figures/window-acid-mcr.png)
+![Fitted and true shark-fin profiles in sample 002, analysed alone and
+with 15 other injections. Both GCMSprime fits used a calibrated PSF. The
+batch fit started with triplets. The two MCR fits used data-only starts
+at the supplied interior ranks.](figures/window-acid-mcr.png)
 
-Fitted and true shark-fin profiles for the same injection, analysed
-alone and jointly using a calibrated PSF for GCMSprime and data-only
-starts at the supplied interior ranks for the two MCR methods.
+Fitted and true shark-fin profiles in sample 002, analysed alone and
+with 15 other injections. Both GCMSprime fits used a calibrated PSF. The
+batch fit started with triplets. The two MCR fits used data-only starts
+at the supplied interior ranks.
 
 Rank diagnostics, starting values and scoring
 
@@ -203,7 +208,7 @@ manual](https://cran.r-project.org/web/packages/ALS/ALS.pdf) · [MCR-ALS
 2.0 toolbox](https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox/)
 
 The acid in sample 002 illustrates the change in recovered area from a
-single injection to a joint fit. GCMSprime recovered 99.94% and 96.83%
+single injection to a joint fit. GCMSprime recovered 99.94% and 97.95%
 of its true area, R ALS 66.61% and 110.33%, and MCR-ALS 2.0 210.77% and
 102.40%, respectively. The tables summarise the acid ratio across the
 positive injections in each fit. We matched shared spectra to interior
@@ -224,7 +229,7 @@ timings](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/in
 
 | Rank and start | Solver | Rank | Interior TP | Real tails | Unassigned (FP) | Median absolute area error, % \[P25, P75\] | Range, % | Acid area / truth | Seconds |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Automatic, calibrated PSF | GCMSprime | 8 | 8/8 | 0 | 0 | 0.782 \[0.270, 2.32\] | 0.0647–10.17 | 99.94% | 4.82 |
+| Automatic, calibrated PSF | GCMSprime | 8 | 8/8 | 0 | 0 | 0.782 \[0.270, 2.32\] | 0.0647–10.17 | 99.94% | 4.39 |
 | Covariance, data-only | R ALS | 4 | 4/8 | 0 | 0 | 32.79 \[25.38, 71.93\] | 4.89–187.58 | 0.00% | 0.46 |
 | Covariance, data-only | MCR-ALS 2.0 | 4 | 4/8 | 0 | 0 | 19.78 \[7.63, 60.07\] | 3.72–148.43 | 0.00% | 34.92 |
 | Correlation, data-only | R ALS | 7 | 6/8 | 0 | 1 | 29.11 \[11.15, 30.99\] | 4.06–147.76 | 0.00% | 0.31 |
@@ -249,7 +254,7 @@ The two permutation diagnostics estimated ranks 4 and 7.
 
 | Rank and start | Solver | Rank | Interior TP | Real tails | Unassigned (FP) | Median absolute area error, % \[P25, P75\] | Range, % | Acid area / truth | Seconds |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Automatic, calibrated PSF | GCMSprime | 18 | 120/120 | 20 | 0 | 0.158 \[0.0556, 0.347\] | 0.000331–3.85 | 99.76% | 33.04 |
+| Automatic, triplet | GCMSprime | 19 | 120/15 | 20 | 0 | 0.174 \[0.0914, 0.475\] | 0.00176–2.29 | 99.67% | 13.31 |
 | Covariance, data-only | R ALS | 6 | 48/120 | 0 | 45 | 24.43 \[7.06, 69.56\] | 0.529–571.78 | 0.00% | 9.89 |
 | Covariance, data-only | MCR-ALS 2.0 | 6 | 48/120 | 0 | 45 | 21.71 \[14.19, 44.85\] | 0.315–399.49 | 0.00% | 37.08 |
 | Correlation, data-only | R ALS | 16 | 120/120 | 11 | 57 | 2.68 \[0.812, 4.89\] | 0.0353–34.78 | 101.62% | 64.24 |
@@ -263,13 +268,11 @@ peaks and left 57 calls unassigned. MCR-ALS 2.0 recovered 120 and left
 16 unassigned. With the interior rank of 15 supplied, the two solvers
 gave median errors of 2.40% and 1.99%, respectively.
 
-The window contained 15 compounds with an apex inside it. GCMSprime
-estimated **18 factors** and recovered **120/120** interior peaks and 20
-identifiable tails from neighbouring compounds, leaving **0 unassigned
-calls**. The median fitted acid area was **99.76%** of truth across the
-positive injections. With the interior count supplied, R ALS and MCR-ALS
-2.0 gave joint-fit errors of 4.09% and 1.74% for the matched peaks in
-sample 002.
+GCMSprime selected **19 factors** for the 15 compounds with an apex
+inside the window and the additional tails. It matched **120/120**
+interior peaks and 20 identifiable tails, leaving **0 unassigned**.
+Median absolute area error was **0.174%** for matched interior peaks.
+The median fitted acid area was **99.67%** of truth.
 
 [GCMSprime single
 fit](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/window-single-gcmsprime.csv)

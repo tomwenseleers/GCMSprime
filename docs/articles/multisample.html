@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -148,29 +148,42 @@ in the intended run order.</p>
 <div class="section level3">
 <h3 id="aligning-and-fitting-the-samples">Aligning and fitting the samples<a class="anchor" aria-label="anchor" href="#aligning-and-fitting-the-samples"></a>
 </h3>
-<p>For a batch with a common mass axis, shared calibration and unit
-exposure, the default quasi-Poisson analysis estimates a common,
-time-varying point spread function (PSF) and transfers it to each
-injection’s scan grid. Through logconNMF,
-<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> selects candidate peaks jointly
-across the ion groups in each injection. The fit then aligns the peaks,
-estimates one spectrum per compound and fits a separate log-concave
-profile wherever that compound occurs. The final fit uses all measured
-ions.</p>
-<p>To use the local rank search from the full-chromatogram benchmarks,
-set <code>batch = list(coupling = list(penalty_search = TRUE))</code> in
-<code><a href="../reference/gcmsDeco.html">gcmsDeco()</a></code>. For example, the search can replace a peak
-found in only one sample with overlapping peaks whose spectra recur
-elsewhere in the batch. It keeps the replacement if the <a href="algorithm.html#local-rank-search">original-ion GIC</a>
-decreases.</p>
+<p>With a common mass axis, shared calibration and unit exposure,
+GCMSprime estimates a time-varying point spread function (PSF) from the
+pooled ion counts. This gives the reference peak width and helps set the
+background smoothness. The default groups ions into at most 32
+traces.</p>
+<p>On comparable scan grids, logconNMF starts with local simultaneous
+fits to consecutive triplets. With two injections it fits a single
+doublet. Each compound has one spectrum but can shift in time, vary in
+width or be absent from an injection. If the final group is short,
+earlier injections provide context. Each injection contributes once to
+the final fit.</p>
+<p>The solver aligns the peaks, returns to the original ions and groups
+the spectra across samples. It then refines a single set of spectra and
+separate log-concave profiles on the full batch. The local search can
+replace a mixed peak by two peaks resolved in other samples if this
+reduces the <a href="algorithm.html#local-rank-search">original-ion
+GIC</a>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">experiment</span><span class="op">$</span><span class="va">coupled</span><span class="op">$</span><span class="va">initial_selection</span></span>
-<span><span class="va">experiment</span><span class="op">$</span><span class="va">coupled</span><span class="op">$</span><span class="va">refinement</span><span class="op">$</span><span class="va">batch_moves</span>  <span class="co"># with penalty_search = TRUE</span></span></code></pre></div>
-<p><code>initial_selection</code> reports the number of candidate peaks
-for each sample. A <code>TRUE</code> in <code>staged_background</code>
-means that the solver repeated selection after estimating the background
-from quiet scans. <code>batch_moves</code> counts the changes accepted
-during the local search.</p>
+<span><span class="va">experiment</span><span class="op">$</span><span class="va">coupled</span><span class="op">$</span><span class="va">refinement</span><span class="op">$</span><span class="va">batch_moves</span></span></code></pre></div>
+<p><code>initial_selection</code> reports the starting method, first
+sample in each block and number of candidates in each injection.
+<code>batch_moves</code> records accepted changes. To skip the default
+local rank search set
+<code>batch = list(coupling = list(penalty_search = FALSE))</code>.</p>
+<p>For two injections on comparable grids, the <code>method</code>
+column reads <code>"doublet"</code> for both. In a crowded chromatogram,
+try <code>precluster = 64L</code> to keep more ion traces separate
+during the initial fit. Whichever grouping you use, the final fit uses
+all the original ions.</p>
+<p>Incompatible grids use individual grouped PSF regressions. To request
+this explicitly, set
+<code>batch = list(coupling = list(triplets = FALSE))</code>. For these
+starts <code>staged_background</code> records whether autoSelect
+repeated selection after fitting a provisional background to quiet
+scans.</p>
 </div>
 <div class="section level3">
 <h3 id="scan-spacing-and-exposure">Scan spacing and exposure<a class="anchor" aria-label="anchor" href="#scan-spacing-and-exposure"></a>
@@ -224,20 +237,20 @@ NIST-compatible MSP and Excel results, plus trace and heatmap PDFs when
 <code>batch$plots=TRUE</code>.</li>
 </ul>
 <p>Spectral text cells are unwrapped and list fragments by decreasing
-intensity. Sample objects retain factor matrices and CDF paths. The
-initial grouped regressions run in parallel over samples, subject to the
-available RAM and the total core budget. During the joint count fit,
-logconNMF keeps observations and fitted means on disk. It reads local
-scan windows for profile updates and blocks of original ions for the
-shared spectrum and background updates. Both operations use OpenMP.
-<code>ncores</code> sets the total thread budget.
-<code>batch = list(workers = 4L)</code> requests four sample workers. To
-choose the number of workers for pooled PSF refinement separately, use
-<code>psf_control = list(workers = 4L)</code>. The sample regressions
-and PSF windows run in successive stages.
-<code>experiment$parallel$workers</code> and
-<code>experiment$parallel$threads</code> describe the sample
-regressions.</p>
+intensity. Keep the output directory with the fit on a fast local drive.
+By default the joint count fit caches predictions in temporary files
+when memory permits and reconstructs them in blocks otherwise.
+<code>fit$coupled$storage$mode</code> reports <code>"cache"</code> or
+<code>"recompute"</code>. <a href="https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#working-storage" class="external-link">Storage
+options</a> let you reduce the budget on a shared machine. The workbook
+lists sample and compound pairs when a table is very wide or sparse.
+<code>areas.csv</code> always contains the full rectangular table.</p>
+<p><code>ncores</code> sets the total thread budget.
+<code>batch = list(workers = 4L)</code> caps the number of concurrent
+starts. To control pooled PSF windows separately, use
+<code>psf_control = list(workers = 4L)</code>. After initialisation,
+OpenMP divides profile updates over samples and spectral updates over
+mass channels.</p>
 <p>To reuse an ion grouping learned from a pooled time-binned
 chromatogram or from reference spectra, pass the saved channel map
 through <code>precluster</code>. <a href="https://tomwenseleers.github.io/logconNMF/reference/channelGroups.html" class="external-link">Channel
@@ -269,12 +282,12 @@ the annotated batch directly to <code><a href="../reference/searchICICLE.html">s
 <h2 id="calibrated-beer-example">Calibrated beer example<a class="anchor" aria-label="anchor" href="#calibrated-beer-example"></a>
 </h2>
 <p>An alkane standard supplies narrow peak shapes for both full
-chromatograms. The conditional count workflow estimates a pooled
-time-varying PSF and transfers it to each sample’s observed scan times.
-In this example, <code>calibration_range=c(6, Inf)</code> excludes the
-solvent and early contaminated region from PSF calibration; the
-analytical samples retain their full time range and all 518 measured
-mass channels.</p>
+chromatograms. The two beer injections have different numbers of scans,
+so each starts from a grouped regression. The solver transfers the
+pooled time-varying PSF to each sample’s scan times. The option
+<code>calibration_range=c(6, Inf)</code> excludes the solvent and early
+contaminated region from PSF calibration; the analytical samples retain
+their full time range and all 518 measured mass channels.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">standard</span> <span class="op">&lt;-</span> <span class="st">"chromatograms/standards/alkanes.cdf"</span></span>
 <span><span class="va">experiment</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"chromatograms"</span>, output_dir<span class="op">=</span><span class="st">"beer_results"</span>,</span>
@@ -288,11 +301,10 @@ mass channels.</p>
 <span><span class="va">experiment</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotateRI.html">annotateRI</a></span><span class="op">(</span><span class="va">experiment</span>, <span class="va">cal</span>, phase<span class="op">=</span><span class="st">"DB5"</span>,</span>
 <span>  msp_file<span class="op">=</span><span class="st">"beer_results/consensus.msp"</span>,</span>
 <span>  xlsx_file<span class="op">=</span><span class="st">"beer_results/experiment.xlsx"</span><span class="op">)</span></span></code></pre></div>
-<p>The joint fit estimated <strong>761 distinct spectra and 1,191
+<p>The joint fit estimated <strong>742 distinct spectra and 1,173
 occurrences</strong>. Each ion had its own background on a 28-column
-spline basis. Both injections triggered the second background fit. The
-grouped regressions retained 1,358 and 1,327 initial candidates,
-respectively.</p>
+spline basis. Both injections needed a second background fit. The
+grouped regressions retained 1,390 and 1,348 initial candidates.</p>
 <table class="table">
 <colgroup>
 <col width="20%">
@@ -311,44 +323,45 @@ respectively.</p>
 <tbody>
 <tr class="odd">
 <td align="left">502131900304_a</td>
-<td align="right">615</td>
+<td align="right">595</td>
 <td align="right">631.78</td>
-<td align="right">12,378,768</td>
-<td align="right">0.98613</td>
+<td align="right">14,761,668</td>
+<td align="right">0.98291</td>
 </tr>
 <tr class="even">
 <td align="left">54040014_a</td>
-<td align="right">576</td>
+<td align="right">578</td>
 <td align="right">617.21</td>
-<td align="right">12,450,435</td>
-<td align="right">0.98619</td>
+<td align="right">15,147,421</td>
+<td align="right">0.98309</td>
 </tr>
 </tbody>
 </table>
-<p>The joint quasi-GIC was <strong>23,993,103</strong>, counting each
+<p>The joint quasi-GIC was <strong>29,044,623</strong>, counting each
 shared spectrum once. With two workers and four threads each, reading,
-fitting and exporting the two chromatograms took <strong>541.73
-s</strong>. Sample preparation and PSF calibration took 140.39 s,
-grouped regression and joint refinement 393.77 s, and export 6.98 s.
-Fitting the RI calibration added 2.34 s and annotating the results added
-4.00 s, bringing the elapsed time to <strong>548.07 s</strong>.</p>
+fitting and exporting the two chromatograms took <strong>311.37
+s</strong>. Sample preparation and PSF calibration took 75.17 s, grouped
+regression and joint refinement 231.71 s, and export 3.96 s. Fitting the
+RI calibration added 1.67 s and annotating the results added 3.61 s,
+bringing the elapsed time to <strong>316.65 s</strong>.</p>
 <p>At a tolerance of ±30 RI units and a minimum spectral cosine of 0.85,
-the Agilent NIST search gave <strong>240 and 217 distinct reciprocal
-matches</strong>. Of the forward assignments, 73 and 62 repeated a
+the Agilent NIST search gave <strong>217 and 207 distinct reciprocal
+matches</strong>. Of the forward assignments, 76 and 72 repeated a
 library identity in the same injection. These identifications are
 tentative because we do not know the composition of either beer. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/beer_current.csv" class="external-link">Fit
 statistics</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/beer_timings.csv" class="external-link">Timings</a>
 · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/beer_reciprocal_validation.csv" class="external-link">Library
 matches</a></p>
-<p><strong>Sensitivity to the alkane calibration.</strong> Nineteen
-baseline spline fits reached the 100-iteration limit. Raising it to 500
-removed the warnings and retained the same 15 calibration peaks. The
-largest change in a normalised PSF coefficient was 5.4 × 10⁻¹³ for the
-standard and 0.00216 after refinement on the pooled chromatograms.</p>
-<p>Refitting the beers gave 756 spectra (joint quasi-GIC 28,016,551) and
-228 and 215 reciprocal library matches. Of those, 195 and 185 identities
+<p><strong>Sensitivity to the alkane calibration.</strong> At the
+default limit of 100 iterations, 19 baseline spline fits raised
+convergence warnings. Raising the limit to 500 removed the warnings and
+retained the same 15 calibration peaks. The largest change in a
+normalised PSF coefficient was 5.36 × 10⁻¹³ for the standard and
+0.000831 after refinement on the pooled chromatograms.</p>
+<p>Refitting the beers gave 738 spectra (joint quasi-GIC 29,232,057) and
+215 and 206 reciprocal library matches. Of those, 195 and 182 identities
 were also found with the default calibration. The fitted ion intensities
-changed by 3.65% and 3.04% in relative Frobenius norm. The choice of
+changed by 1.36% and 2.26% in relative Frobenius norm. The choice of
 calibration can affect individual assignments even when the number of
 library matches is similar. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/results/beer_calibration_sensitivity.csv" class="external-link">Paired
 comparison</a>.</p>
@@ -391,13 +404,13 @@ for diagnostic plots, profile fitting and spectral recovery.</p>
 </h2>
 <p>In the 16-sample simulation the fit selected <strong>1,000 factors
 for 1,000 compounds</strong> and recovered all <strong>8,000 peaks with
-zero false positives</strong>. It took 26.40 seconds per sample and used
-6.56 GiB of peak memory. Median absolute area error was 0.088% [0.040%,
-0.176%].</p>
-<p>In a separate 150-scan window the joint fit recovered all 120
-interior peaks with a median absolute error of 0.158%. For the eight
-peaks in sample 002 the error was lower when fitted alone (0.782%) than
-in the joint fit (1.04%).</p>
+zero false positives</strong>. It took 10.64 seconds per sample and used
+6.70 GiB of peak memory. Median absolute area error was 0.095% [0.043%,
+0.191%].</p>
+<p>In a separate <a href="software-comparison.html#mcr-window">150-scan
+window</a>, the joint fit recovered 120 of the 120 interior peaks with a
+median absolute area error of 0.174%. For the eight peaks in sample 002
+the median was 0.782% when fitted alone and 0.942% in the joint fit.</p>
 <p><span id="cross-sample-compound-grouping"></span></p>
 <p><span id="comparing-a-single-injection-with-the-joint-fit"></span></p>
 <p><a href="benchmarks.html#cross-sample-compound-grouping">Cross-sample
@@ -411,13 +424,13 @@ comparison</a></p>
 <h3 id="convergence-behaviour">Convergence behaviour<a class="anchor" aria-label="anchor" href="#convergence-behaviour"></a>
 </h3>
 <p>In a separate run on the 16 chromatograms, the original-ion GIC
-decreased monotonically from 45,341,945 to 32,500,294 over 11 sweeps.
-The blind fit finished within <strong>0.50%</strong> of the GIC obtained
-after the same 11 sweeps from the true elution profiles and identities.
+decreased monotonically from 53,701,161 to 32,409,390 over 13 sweeps.
+The blind fit finished within <strong>0.73%</strong> of the GIC obtained
+after the same 13 sweeps from the true elution profiles and identities.
 Both runs estimated spectra, peak shapes, areas and background from the
 observed counts.</p>
-<p><a href="../reference/figures/full-benchmark-gic-gap.png"><img src="../reference/figures/full-benchmark-gic-gap.png" alt="Original-ion GIC over 11 sweeps of the blind fit on 16 full chromatograms"></a></p>
-<p>The curve joins 41 recorded values. Each sweep can update several
+<p><a href="../reference/figures/full-benchmark-gic-gap.png"><img src="../reference/figures/full-benchmark-gic-gap.png" alt="Original-ion GIC over 13 sweeps of the blind fit on 16 full chromatograms"></a></p>
+<p>The curve joins 47 recorded values. Each sweep can update several
 blocks of the model. We divide the absolute difference in final GIC by
 the magnitude of the GIC from the truth-initialised fit. This empirical
 gap measures agreement between two starts.</p>
@@ -436,11 +449,10 @@ NMF tutorial</a>.</p>
 <p>GCMSprime selected <strong>exactly 5,000 factors for 5,000 simulated
 compounds</strong> and recovered <strong>all 50,000 peaks with zero
 false positives</strong>. Each factor accounted for exactly the ten
-injections containing that compound. The local search reassigned five
-apparent single-sample components to recurring neighbours. Median
-absolute peak area error was 0.062% [0.027%, 0.118%]. The fit took 67.65
-seconds per sample on a 64 GB laptop and used 12.02 GiB of peak
-memory.</p>
+injections containing that compound. Median absolute peak area error was
+0.061% [0.027%, 0.117%]. The fit took 25.26 seconds per sample on a 64
+GB laptop. Private memory peaked at 7.65 GiB. Including resident pages
+of mapped files, the working set reached 13.83 GiB.</p>
 <p><a href="benchmarks.html#scalability">Design, rank and quantification
 results</a></p>
 </div>

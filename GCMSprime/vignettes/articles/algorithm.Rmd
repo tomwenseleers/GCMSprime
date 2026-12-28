@@ -1,6 +1,6 @@
 ---
 title: "GC/MS deconvolution: mathematical basis"
-description: "Grouped L0 selection, alternating PSF estimation, log-concave factorization, automatic compound-count selection and noise-aware GC/MS analysis."
+description: "Local simultaneous log-concave NMF, alignment, spectral grouping and automatic rank selection on the original ion counts."
 output: rmarkdown::html_document
 ---
 
@@ -8,9 +8,9 @@ Let \(Y=(y_{ij})\in\mathbb R_+^{n\times m}\) contain the observed ion
 intensities, with scans \(i=1,\ldots,n\) in rows and mass channels
 \(j=1,\ldots,m\) in columns. Deconvolution estimates the contributions of
 individual compounds to the mean signal \(M=(\mu_{ij})\), together with a
-smooth background. GCMSprime combines grouped sparse regression, PSF
-estimation and shape-constrained matrix factorization in a common
-likelihood-based workflow.
+smooth background. GCMSprime estimates the chromatographic point spread
+function (PSF) and fits a common mass spectrum for each compound.
+Its peak shape, retention time and abundance can vary between injections.
 
 Write the weighted observation log likelihood as
 
@@ -61,21 +61,26 @@ for independent residuals. Backgrounds are estimated on a fixed basis and
 remain unpenalized. The fitted noise parameters add a constant charge to the
 reported information criterion for that dataset.
 
-The final score uses all measured ions. The grouped regression below supplies
-starting peaks on a smaller set of ion traces. Its row penalty only applies
-during that regression. Each subsequent support decision compares the fit
-and the dimension of the affected profiles and spectra on the original ions.
+The initial fit combines ion traces into at most 32 groups by default.
+All subsequent rank decisions compare models on the original ions.
 
-1. **Form a spectral dictionary.** Calibrate the PSF, form its banded design
-   and fit a nonnegative grouped L₀ regression. In a pooled count fit,
-   [autoSelect](https://tomwenseleers.github.io/autoSelect/) selects
-   candidate positions separately in each injection, using up to 32 ion
-   groups by default. A single CDF uses a banded adaptive-ridge start.
-   The sparse Gram matrix records which initial profiles overlap.
-2. **Locate candidate occurrences.** With several samples, interpolate each peak’s 1%-height onset on its native scan grid. Reciprocal spectral matches within the retention window provide the anchors for monotone time maps. On that shared clock, propose local spectral
-   directions that overlapping candidates cannot already explain by a
-   nonnegative mixture. Retain native time coordinates for testing peak shape.
-   With one sample the time map is the identity.
+1. **Find peaks in up to three injections at a time.** Calibrate the time-varying
+   PSF to estimate the local peak width and choose a smooth background.
+   With comparable scan grids, fit a [simultaneous log-concave NMF](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#grouped-selection-of-initial-peaks)
+   to consecutive triplets in overlapping windows. Two injections form a
+   single doublet. Each component shares one spectrum but can shift,
+   broaden or disappear between injections.
+   A final short group borrows context from the preceding samples.
+   Incompatible grids use separate grouped PSF regressions.
+   A single CDF uses a banded adaptive-ridge start.
+2. **Align and group spectra.** Reciprocal matches provide anchors for
+   monotone alignment. Refit spectra on the original ions.
+   Start with background-adjusted spectra near each apex. With two samples
+   both apices may be mixed, so also try the spectra fitted over whole peaks.
+   Visit candidates in decreasing order of spectral purity. A nonnegative
+   mixture of up to eight similar spectra in overlapping aligned intervals
+   can explain a mixed peak. When it cannot, retain a new spectral direction.
+   With one sample, the time map is the identity.
 3. **Alternate two conditional updates.** Visit components in decreasing total
    abundance. To update one profile, put all other components and background in
    the offset. Compute per-scan conditional count estimates, project their
@@ -89,14 +94,15 @@ and the dimension of the affected profiles and spectra on the original ions.
    joint refits against the same original-channel objective. The default
    allows 12 initial sweeps and up to two exchange rounds, with at most ten
    refit sweeps after an accepted exchange. Relative objective improvement
-   below \(10^{-3}\) ends a round. These bounded searches return a local
-   solution. Supplied ground truth need not minimize a penalized criterion
-   on one realization of noisy data.
+   below \(10^{-3}\) ends a round. Even with the true profiles as starting
+   values, the fitted model can change because the data contain noise and
+   the criterion penalises model complexity.
 
 ### Local rank search
 
-Both full-chromatogram benchmarks used
-`batch = list(coupling = list(penalty_search = TRUE))`. Among other moves,
+Both full-chromatogram benchmarks use the local search included by
+default for doublets and triplets. Set `batch = list(coupling = list(penalty_search = FALSE))` to skip
+it, or `penalty_search = TRUE` to include it with other count starts. In particular,
 the search checks whether a spectrum detected in just one injection can be
 explained by one or two spectra seen in other injections. It uses aligned
 retention times to find candidates and includes the full tails of recurring
@@ -114,9 +120,9 @@ ions, the change in the objective is
 
 Removing its last occurrence saves \(u-1\) spectral parameters.
 The replacement must reduce \(J\). A distinctive compound can therefore
-remain in the fit even when it occurs only once. In the 100-sample
-simulation, five such reassignments reduced the rank from 5,005 to
-[exactly 5,000](benchmarks.html#scalability).
+remain in the fit even when it occurs only once. The
+[100-sample simulation](benchmarks.html#scalability) includes 5,000
+compounds, each present in ten samples.
 
 The search can also adjust the limits of a profile, merge compatible
 aligned peaks and transfer signal between overlapping profiles. A trial
@@ -188,9 +194,11 @@ The row charge \(\lambda_g\) applies once to all coefficients at one
 candidate position. The background columns are compulsory and unpenalised.
 This is a best subset of groups selection problem.
 
-For the default pooled Poisson or quasi-Poisson fit with unit exposure,
-[logconNMF](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#grouped-selection-of-initial-peaks)
-uses [`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html).
+For incompatible scan grids or with
+`batch = list(coupling = list(triplets = FALSE))`,
+[logconNMF](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#individual-grouped-psf-starts)
+uses [`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+for individual grouped count regressions.
 If the regression uses \(r>1\) ion groups and the sample's base penalty
 is \(\lambda_s\), the row charge is
 \(\lambda_g=(\sqrt{r/2}+\sqrt{\lambda_s})^2\).
@@ -204,14 +212,13 @@ For the remaining scans, compare the counts with the background from the
 grouped regression. If their median one-sided deviance exceeds \(\log n\),
 repeat selection with a provisional background fitted to those scans for
 each ion group. Refit all retained coefficients jointly.
-The [two beer samples](multisample.html#calibrated-beer-example) both
-triggered this check. Neither full simulation needed a second fit.
+The [two beer samples](multisample.html#calibrated-beer-example) illustrate
+this route. Doublets and triplets use the quiet scans to initialise their own backgrounds.
 
-The default for single CDFs and general likelihood fits is banded adaptive
-ridge regression. A pooled fit can also request this start explicitly with
-`control = list(initial_solver = list(solver = "eigen"))`.
-The factor of one quarter used to calibrate the adaptive-ridge subproblems
-applies only to this solver.
+For a single CDF or a general likelihood fit, the banded working
+regression uses adaptive ridge weights. Its [quarter-factor calibration](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#single-matrices-and-general-likelihoods)
+applies only to this initial fit. The joint rank search charges the
+full penalty per fitted dimension.
 
 For the GIC preset we use
 
@@ -246,33 +253,30 @@ When \(g\) is unknown, the convolution model is bilinear in \(g\) and
 X(g)c_j=T(c_j)g,
 \]
 
-where \(T(c_j)\) contains shifted copies of \(c_j\). Thus both conditional
-subproblems can be expressed as nonnegative GLMs. Blind PSF estimation
-(`logconNMF::blindDeco()`) alternates two sparse/damped nonnegative GLM fits:
+where \(T(c_j)\) contains shifted copies of \(c_j\).
+`logconNMF::blindDeco()` alternates two updates.
 
-1. **Spike-train update:** hold \(g\) fixed and estimate \(C,A\) from
-   \(Y\) using grouped sparse regression on \([X(g),B]\).
-2. **PSF update:** hold the spike trains fixed and regress informative ion
-   traces on \(T(c_j)\), with the background and known signal in the offset.
-   The current kernel is the ridge prior center; positive starts preserve
-   eligible tails. Combine the channel estimates, impose the kernel shape
-   constraint, align its centroid and normalize its sum to one.
+1. With \(g\) fixed, estimate the nonnegative spike trains \(C\)
+   and the background coefficients \(A\) by grouped sparse regression
+   on \([X(g),B]\).
+2. With the spike trains fixed, regress each informative ion trace on
+   \(T(c_j)\), keeping the background and known signal in the offset.
+   A small quadratic penalty towards the current kernel stabilises
+   estimates in the tails. Its weights stay fixed within each regression.
+   By default the algorithm smooths the kernels under log-concavity,
+   aligns them, normalises their areas and averages the informative channels.
 
-These are alternating block-coordinate updates for the joint sparse
-likelihood target
+The joint selection criterion is
 
 \[
 \mathcal G(C,A,g)
-=-2\ell_\nu\{X(g)C+BA+O;Y\}+\lambda_g s(C),
+=-2\ell_\nu\{X(g)C+BA+O;Y\}+\lambda_g s(C).
 \]
 
-subject to nonnegativity and a normalized, log-concave kernel. The second
-block uses adaptive ridge regularization and shape smoothing to stabilize
-kernel estimation. Completed kernel proposals are compared after refitting
-their spike trains and backgrounds with the requested information criterion;
-the best synchronized checkpoint is retained. This makes the criterion apply
-to the complete reconstructed signal. The numerical procedure uses approximate
-conditional updates rather than exact minimization of each block.
+The solver refits the spike trains and backgrounds for each proposed
+kernel and retains the fit with the lowest information criterion.
+The quadratic penalty helps estimate the kernel. It does not enter the
+score used to compare completed fits.
 
 The same observation model is carried through both fits. With the default
 quasipoisson model, the pooled dispersion is estimated first and reused as a
@@ -543,10 +547,10 @@ demonstrates the CDF workflow and MSP, Excel and PDF outputs.
 
 ## 7. Analyze samples together
 
-Across samples, retention times drift and a compound can vary in width,
-tailing and abundance or be entirely absent. Simultaneous factorisation starts
-from individual-sample fits and estimates a shared spectrum for matched
-occurrences while retaining sample-specific profiles, areas and backgrounds.
+One compound can elute earlier in one injection, tail in a second and
+be absent from a third. The triplet fits allow all three possibilities
+while sharing a spectrum. After matching peaks across triplets, we refine
+the profiles, spectra and backgrounds jointly over the full batch.
 
 High-confidence spectral matches supply alignment anchors. Each anchor is
 the leading 1%-height crossing plus half the width of a small peak in that
@@ -554,11 +558,13 @@ region, reducing tail-related timing shifts. A robust, smooth monotone map
 captures retention-time drift, with concentration-related anchor motion
 accounted for separately.
 
-Candidate matches must agree in spectral shape and aligned time. Comparing
-their profiles in area order checks compatibility with a coherent
-log-concave ridge across samples. Shared spectra are refined using pooled
-evidence from their occurrences. The simultaneous criterion counts a shared
-spectrum once and each detected occurrence's amplitude separately.
+A candidate aligned to a neighbouring peak can contain more than one
+compound. Let \(u\) be its unit-length spectrum and \(A\) the matrix of
+nearby candidate spectra. If the squared nonnegative least-squares
+residual \(\min_{w\ge0}\|u-Aw\|_2^2\) is below \(1-0.98^2\), the current
+dictionary explains the candidate. Otherwise it contributes a new direction.
+The count criterion charges once for each shared spectrum and separately
+for the fitted log-heights of every occurrence, including its amplitude.
 
 The default conditional count fit uses the [sparse spectrum and profile
 criterion](#conditional-count-objective). For \(G\) shared spectra and
@@ -576,18 +582,23 @@ noise parameters. For one sample, \(G=L=K\) gives the same \(mK\) compound
 count as in Section 3. The GIC preset for both joint fits uses the total scan
 count for both of its dimension inputs.
 
-Alignment retains each sample's measured scan grid. Profile coordinates and
-bin widths transform with an area-preserving Jacobian. Known exposure can
-be supplied for integrated-count measurements; the default unit exposure
-preserves vendor intensity units.
+The count fit constrains the profile on the original scan times.
+The reported aligned profile is divided by the bin-width ratio
+\(\Delta u/\Delta t\) so its integral equals the native area after
+scaling by the occurrence amplitude. The general likelihood solver
+constrains the aligned profile directly. Both use the measured scans.
+Known exposure can be supplied for integrated counts.
 
-Observations and factor checkpoints are stored per sample on disk during
-simultaneous refinement. Workers can update samples concurrently while shared
-spectra and compact matching summaries remain in memory. Local retention-time
-comparisons avoid an all-pairs occurrence-distance matrix. Samples retain
-acquisition order and group
-labels; alkane standards are selected by acquisition time. Missing
-occurrences are reported as `NA`.
+GCMSprime stores the original observations by sample and releases the
+import copies once the joint store is ready. The conditional solver
+estimates the space required for the observations, fitted means and
+background. If that exceeds 60% of available memory it reconstructs
+predictions from the factors in blocks. Otherwise it caches them in
+two scratch files. The criterion and the data used to score a rank
+change are the same in both modes. On 64-bit Windows the solver maps
+the files where possible. [Storage options](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#working-storage)
+allow a smaller budget or explicit block I/O. Time-interval searches
+avoid an all-pairs distance matrix. Missing occurrences have `NA` areas.
 
 See [multiple-sample deconvolution](multisample.html) for the directory
 workflow and [logconNMF's simultaneous model](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#simultaneous-model)
@@ -617,13 +628,12 @@ windows. Use `psf_control = list(workers = 1L)` to process the windows
 one at a time, or set `workers` up to the number of windows and available
 threads. The order of the fitted windows is fixed before interpolation.
 
-The initial grouped regressions run concurrently across samples, subject
-to available memory and `batch$workers`. Each sample retains its own time
-grid, PSF and noise calibration. The joint fit reads blocks of original
-ions from separate sample files in parallel. In the local rank search,
-the trial profiles for a proposed common spectrum can also be fitted
-independently. The joint change in the original-ion GIC determines
-whether the merger is retained.
+Independent blocks or individual fits run in parallel within the core and
+memory budgets. `batch$workers` limits concurrency. Each injection retains
+its measured scan times and noise calibration. During joint refinement,
+profile updates run across samples and spectral updates across mass
+channels. A merger is retained if it reduces the original-ion GIC for
+the batch.
 
 ### Disk-backed refinement in the general identity-link solver
 

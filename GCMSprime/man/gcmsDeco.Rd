@@ -200,6 +200,7 @@ Set \code{initial_fallback=FALSE} to require the requested solver.}
 
 \item{psf_control}{Named PSF settings. Entries \code{method}, \code{standard},
 \code{precluster}, \code{weights} and \code{offset} are passed directly to \code{\link[logconNMF:estimatePSF]{logconNMF::estimatePSF()}}.
+Pooled calibration uses \code{fit=list(ordered=TRUE)} by default.
 Other entries form its \code{control} list, for example
 \code{list(kernel_est=psf, maxiter=0L)} keeps a supplied PSF fixed and
 \code{list(L=61L, maxiter=8L, tol=1e-3)} estimates a PSF on the sample.
@@ -353,12 +354,11 @@ See \code{\link[logconNMF:estimatePSF]{logconNMF::estimatePSF()}} for the distri
 \code{psf_working_weight} summarises the average Poisson-scale precision for
 comparing noise scales; the actual PSF likelihood uses the specified family.
 
-With the conditional count solver, a grouped PSF regression supplies starting
-spectra. The final iterations use every ion, count the positive spectral
-coefficients and the free ordinates of each log-concave curve. Multiple
-samples share spectra on their native scan grids. Explicit numeric lambda
-is per fitted dimension for this solver. See the mathematical basis article.
-
+The conditional count solver fits a shared spectrum per compound and
+a log-concave profile for each occurrence. The final iterations use
+every ion and the original scan times. The penalty counts free spectral
+parameters and profile ordinates. A numeric \code{lambda} is the price
+per fitted dimension.
 With the general solver, \code{precluster=32L} performs selection and fusion in at most 32 size-adjusted
 outcome groups, followed by refinement on every original channel. The final
 original-channel cleanup checks deletions, local fusions and missed residual
@@ -371,23 +371,16 @@ working-correlation adjustment. Small fragments contained in a broad peak
 are assessed against equally refined unmerged local fits on every original
 ion channel. Trial diagnostics are in \code{model$contained_fusion}; the
 initialization criterion and history are in \code{model$initialization}.
-For a directory of samples, the default pooled count fit uses
-\code{autoSelect::gselect()} through \code{\link[logconNMF:logconNMF]{logconNMF::logconNMF()}} for the
-initial grouped regression. To add the local rank search used in the
-full-chromatogram benchmarks, pass
-\code{batch=list(coupling=list(penalty_search=TRUE))}. See \link{GCMSbatch}
-for the selection diagnostics and conditions for pooling.
-
-A single sample uses a banded adaptive-ridge start by default.
-Configure this solver via
-\code{control$initial_solver}, a named list of native solver arguments
-(including \code{solver}, \code{method}, \code{precond}, \code{tol}, \code{maxit}, and \code{max.memory}). For a full chromatogram, for example,
-\code{control=list(initial_solver=list(solver="eigen", method=3L, precond=1L))}
-requests conjugate gradients with diagonal preconditioning. \code{max.memory}
-in that list specifies the Gram/factor workspace budget in GiB. By default,
-a Cholesky workspace-budget error triggers a reported retry with this CG
-solver, preserving the memory limit and selection settings. Set
-\code{control=list(initial_fallback=FALSE)} to disable the retry.
+A pooled count fit first calibrates the PSF. On comparable scan grids,
+\code{\link[logconNMF:logconNMF]{logconNMF::logconNMF()}} starts from local simultaneous fits to consecutive
+triplets or a single doublet for two samples. It groups candidate spectra
+and refines a single dictionary on all observations, including a local
+rank search by default. For individual grouped PSF starts use
+\code{batch=list(coupling=list(triplets=FALSE))}. See \link{GCMSbatch} for details.
+A single CDF uses the banded solver in \code{\link[logconNMF:splogconNMF]{logconNMF::splogconNMF()}}.
+The option \code{control=list(initial_solver=list(method=3L))} requests
+conjugate gradients with diagonal preconditioning. A \code{max.memory} value
+in \code{initial_solver} limits estimated Gram and factor workspace in GiB.
 Compatible Poisson/quasipoisson fits reuse the ion groups to screen local
 width restarts. Promising candidates and matched controls are refined and
 accepted using all original channels, with background and noise settings
@@ -397,10 +390,9 @@ The
 spreadsheet and returned coefficient rows use increasing apex retention time. Rank selection,
 hard log concavity, censored Gamma intensities and compound-count information
 criteria follow \code{\link[logconNMF:logconNMF]{logconNMF::logconNMF()}}.
-The conditional solver uses grouped PSF regressions followed by original-ion
-updates of shared spectra, sample profiles and background. Its peak memory
-includes the raw count matrices and fitted means. For disk-backed joint
-refinement use \code{batch=list(cache=FALSE)}.
+The count solver stores observations on disk. It automatically
+reconstructs the fitted means and background in blocks when available
+memory is low. See \link{GCMSbatch} for storage options.
 }
 \section{Experimental GC/MS examples}{
 

@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,14 +130,14 @@ libraries.</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span></code></pre></div>
 <p>If you have an earlier installation, run the same installation
 command in a fresh R session to update all four packages together.
-GCMSprime 0.2.2 requires logconNMF ≥ 0.2.2, which requires autoSelect ≥
-0.1.2.</p>
+GCMSprime 0.2.3 requires logconNMF ≥ 0.2.3, autoSelect ≥ 0.1.3 and
+autoCluster ≥ 0.1.1.</p>
 <p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/GCMSprime/">library(GCMSprime)</a></code>.</p>
 <p>If you already have the dependencies, you can also download GCMSprime
-0.2.2 for manual installation. Choose the ZIP that matches your R
+0.2.3 for manual installation. Choose the ZIP that matches your R
 version.</p>
-<p><a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.2.zip">R
-4.5.x ZIP</a> · <a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.2.zip">R
+<p><a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.3.zip">R
+4.5.x ZIP</a> · <a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.3.zip">R
 4.6.x ZIP</a></p>
 </div>
 <div class="section level3">
@@ -208,12 +208,11 @@ standard if several were run. If the CDFs lack acquisition dates, supply
 their order explicitly, for example by adding
 <code>batch = list(sample_order = c("sample01.cdf", "sample02.cdf"))</code>
 to the call.</p>
-<p>To use the local rank search from the <a href="benchmarks.html#sixteen-simulated-chromatograms">full-chromatogram
-benchmarks</a>, add
-<code>batch = list(coupling = list(penalty_search = TRUE))</code> to the
-same call. This lets the model check whether an apparent extra compound
-in one sample can be explained by overlapping peaks already detected in
-other samples.</p>
+<p>For comparable count data the <a href="multisample.html#aligning-and-fitting-the-samples">batch
+workflow</a> finds candidates in triplets, or a single doublet for two
+samples, then matches spectra and refines the entire batch. It tests
+whether nearby peaks should share a spectrum. Incompatible scan grids
+use separate grouped PSF regressions to find candidates.</p>
 <p>Open <code>results/experiment.xlsx</code> for the compound and area
 tables. <code>results/areas.csv</code> gives integrated areas by sample
 and compound, and <code>results/consensus.msp</code> contains the shared

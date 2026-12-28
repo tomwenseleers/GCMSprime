@@ -39,25 +39,26 @@ peak, spectrum and total-ion profile records.
 
 ## Benchmark on 16 full chromatograms
 
-Use GCMSprime ≥ 0.2.2 with logconNMF ≥ 0.2.2 and autoSelect ≥ 0.1.2 to
-reproduce the grouped count regressions. For the timing runs we used
-the same fitting code in GCMSprime 0.2.1 with these dependencies.
+The full runs used GCMSprime 0.2.3, logconNMF 0.2.3, autoSelect 0.1.3
+and autoCluster 0.1.1 with GCMSbenchmark 0.1.15.
+The same input files and scoring rules apply to every workflow.
 [Software versions](inst/benchmarks/results/versions.csv) · [Run order](inst/benchmarks/results/run-order.csv)
 
-We also verified the release with GCMSprime 0.2.2 and GCMSbenchmark 0.1.14.
-Running the 16-sample recipe from the Windows R 4.5 binary reproduced
-all 8,000 assignments and peak areas. Re-scoring the saved 100-sample fit
-reproduced all 50,000 matches. These checks are outside the timings.
+The standard supplies a time-varying PSF. The solver starts with
+simultaneous fits to consecutive triplets using up to 32 ion groups.
+It aligns peaks, refits spectra on all 550 channels, groups overlapping
+candidates and refines all 16 samples together. The simulated rank and identities
+are used only for scoring.
 
 We simulated **16 full chromatograms** of **10,000 scans × 550 ion channels** (m/z 30–579), about 50 minutes per injection. Each of the **1,000 compounds** occurred in eight randomly chosen samples, giving **8,000 peaks** in total. Of these compounds, 990 had exponentially modified Gaussian (EMG) peaks and ten had shark-fin acid peaks. Both broadened with increasing concentration. The simulation included overdispersed counts, a smooth background, up to 2.93 seconds of retention drift and about 2% variation in scan spacing.
 
-**GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives**, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took **26.40 seconds per sample** for the 88 million ion measurements and peaked at **6.56 GiB** of sampled process-tree working memory.
+**GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives**, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took **10.64 seconds per sample** for the 88 million ion measurements and peaked at **6.70 GiB** of sampled process-tree working memory.
 
 GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For MS-DIAL, mzmine and the windowed alsace workflow, the rank column counts aligned peak groups before library matching. A dash in the rank column denotes an unreported estimate.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % [P25, P75] |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| GCMSprime | 26.40 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.088 [0.040, 0.176] |
+| GCMSprime | 10.64 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 [0.043, 0.191] |
 | MS-DIAL | 10.58 | 1,199 (aligned groups) | 1,000 (989 aligned) | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 [4.39, 23.22] |
 | mzmine GC-EI (Wavelet) | 5.59 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 [1.46, 9.56] |
 | eRah | 21.62 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 [5.62, 25.70] |
@@ -67,7 +68,7 @@ GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS
 | MSHub | 14.21 | 1,414 | 928 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 | 15.42 [5.96, 35.47] |
 | alsace (unimodal windowed MCR-ALS) | 188.85 | 1,506 (aligned groups) | 973 | 7,732 (96.7%) | 4,361 | 268 | 74 / 80 | 16.81 [12.81, 21.72] |
 
-We obtained the same rank and the same 8,000 peak assignments under Windows R 4.5.0 and 4.6.2. The table uses the R 4.5.0 run. The repeat under R 4.6.2 took **26.52 seconds per sample**. [Compare both runs](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-r-versions.csv).
+We obtained the same rank and the same 8,000 peak assignments under Windows R 4.5.0 and 4.6.2. The table uses the R 4.5.0 run. The repeat under R 4.6.2 took **14.65 seconds per sample**. [Compare both runs](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-r-versions.csv).
 
 Ron Wehrens and colleagues’ **alsace** fits multiset multivariate curve resolution by alternating least squares (MCR-ALS). We fitted a shared nonnegative spectrum for each local component and a separate unimodal elution profile in each injection using `ALS::als(uniC = TRUE)`. We joined reciprocal spectral matches across neighbouring windows, allowing retention time to drift between injections. When two windows assigned an injection conflicting peak apices, we kept the higher fitted total-ion peak. [Benchmark recipe](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/alsace-windows.R)
 
@@ -141,8 +142,8 @@ plotFullBenchmarkGIC(gap$trace, file.path(directory, "diagnostic", "full-benchma
 ```
 
 On the 16 chromatograms the original-ion GIC fell monotonically from
-45,341,945 to 32,500,294 in 11 sweeps. The absolute difference from a fit
-initialised with the true profiles after the same number of sweeps was 0.50%.
+53,701,161 to 32,409,390 in 13 sweeps. The absolute difference from a fit
+initialised with the true profiles after the same number of sweeps was 0.73%.
 [Trace](inst/benchmarks/results/gic-trace.csv) · [Final values](inst/benchmarks/results/gic-gap.csv)
 
 ## Supply simulation truth

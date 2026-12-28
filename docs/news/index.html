@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,13 @@
       <small>Source: <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.3" id="gcmsprime-023">GCMSprime 0.2.3<a class="anchor" aria-label="anchor" href="#gcmsprime-023"></a></h2>
+<ul><li>Reconstruct predictions in blocks when available memory is low. Inspect <code>coupled$storage$mode</code> for the choice made at the start of conditional refinement.</li>
+<li>Calibrate the pooled PSF with ordered regressions and group ions across injections with shared size factors. On compatible count batches, logconNMF now starts with local fits to triplets or one doublet for two samples. It refines spectra, profiles and rank on the full batch.</li>
+<li>Release import copies as soon as the joint store is ready. Wide or sparse area workbooks list sample, compound and area for each detection. <code>areas.csv</code> retains the complete sample-by-compound table.</li>
+<li>Require logconNMF 0.2.3 and autoCluster 0.1.1. The updated logconNMF requires autoSelect 0.1.3.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="gcmsprime-022">GCMSprime 0.2.2<a class="anchor" aria-label="anchor" href="#gcmsprime-022"></a></h2>
 <ul><li>Pooled count fits now require logconNMF 0.2.2 or later, which uses autoSelect 0.1.2 or later to select peaks jointly across ion groups. <code>fit$coupled$initial_selection</code> shows how many candidates each sample contributed and whether the background needed a second fit.</li>

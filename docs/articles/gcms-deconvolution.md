@@ -136,16 +136,16 @@ is available through the calls in this section.
 
 Each elapsed time covers CDF input, grouped PSF initialisation,
 factorisation, refinement on all mass channels and export to MSP and
-Excel. We used `GCMSprime 0.2.2` and `logconNMF 0.2.2` with R 4.5.0 on
+Excel. We used `GCMSprime 0.2.3` and `logconNMF 0.2.3` with R 4.5.0 on
 an Intel Core i9-11950H (64 GB RAM, eight OpenMP threads and one BLAS
 thread).
 
 | Dataset | Scans | Mass channels | Components | Seconds | Quasi-GIC | Adjusted weighted R² |
 |:---|---:|---:|---:|---:|---:|---:|
-| `gcmsData1` | 119 | 670 | 6 | 2.58 | 214,702 | 0.98982 |
-| `gcmsData2` | 1,764 | 518 | 43 | 36.17 | 1,004,356 | 0.99496 |
+| `gcmsData1` | 119 | 670 | 6 | 2.27 | 214,702 | 0.98982 |
+| `gcmsData2` | 1,764 | 518 | 43 | 31.39 | 1,004,356 | 0.99496 |
 
-Reading and binning the two files took 0.010 s and 0.180 s,
+Reading and binning the two files took 0.010 s and 0.170 s,
 respectively. The [full
 results](https://tomwenseleers.github.io/GCMSprime/gcms/example-results.csv)
 include these times and the estimated dispersion. Both fits used

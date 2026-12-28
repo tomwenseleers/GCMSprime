@@ -89,14 +89,21 @@ GCMS_batch_files <- function(directory,output_dir,sample_order=NULL,alkanes_file
 #' `coupling=list()` for [logconNMF::logconNMF()] controls, `sample_order=NULL`,
 #' `exposure=NULL`, `resume=FALSE`, `plots=FALSE`, `workers=NULL` and optional `cache`.
 #' `workers` controls concurrency for file imports, independent pooled PSF windows and sample-level fits.
-#' For a local rank search on count data use `batch=list(coupling=list(penalty_search=TRUE))`.
+#' Doublets and triplets include a local rank search unless you specify
+#' refinement settings. Set `batch=list(coupling=list(penalty_search=FALSE))`
+#' to omit it or `penalty_search=TRUE` to request it for other count starts.
 #' The search refits overlapping peaks on the original scans and ion channels.
 #' For a more extensive search, pass `refinement_sweeps=100L`,
 #' `penalty_search=TRUE` and `alternative_X=TRUE` in `batch$coupling`.
 #' The fit compares the resulting candidates on the original ion data at the original penalty.
 #' The joint count solver uses the total `ncores` budget after those stages.
-#' The joint fit uses disk-backed observations by default. Count-model updates
-#' read local scan intervals or ion blocks and write fitted means to scratch files.
+#' The count fit keeps observations on disk. With the default
+#' `options(logconNMF.storage="auto")`, it caches the background and fitted
+#' means in scratch files while the three full arrays fit within 60% of
+#' available memory. Otherwise it reconstructs the predictions in blocks.
+#' Inspect `fit$coupled$storage$mode` to see which route was used. A positive
+#' `logconNMF.memory_MiB` option lowers the planning budget. See
+#' [logconNMF::logconNMF()] for workspace and storage options.
 #' The general solver can optionally cache aggregates with `cache=TRUE`.
 #' `exposure` may be a positive
 #' scalar, a list with one scan-wise vector per acquisition-ordered sample, or
@@ -109,16 +116,21 @@ GCMS_batch_files <- function(directory,output_dir,sample_order=NULL,alkanes_file
 #'
 #' In the default pooled Poisson and quasi-Poisson workflow, GCMSprime
 #' estimates a common PSF and transfers it to each sample's scan times.
-#' With unit exposure, a common mass axis and a shared calibration,
-#' [logconNMF::logconNMF()] calls `autoSelect::gselect()` for each
-#' sample. This nonnegative regression selects peak positions jointly
-#' across the initial ion groups and retains the smooth background.
-#' If the fitted background underestimates the signal in quiet scans,
-#' the solver repeats selection with a background fitted to those scans.
+#' Pooled calibration uses ordered regressions for shifted PSFs.
+#' With a common mass axis, unit exposure and comparable scan grids,
+#' [logconNMF::logconNMF()] fits consecutive triplets in local windows.
+#' Two injections form one doublet. A compound can shift in time,
+#' change width or be absent in either injection. A doublet supplies both
+#' apex spectra and spectra estimated over entire peaks for grouping.
+#' A short final block in a larger batch borrows earlier injections for
+#' context. Each
+#' observation enters the joint likelihood once. For incompatible grids
+#' the conditional solver uses individual grouped PSF regressions. Use
+#' `batch=list(coupling=list(triplets=FALSE))` to request this route.
 #' Pass a saved [logconNMF::channelGroups()] map as `precluster` to reuse
 #' the same ion groups.
 #'
-#' The optional local rank search can redistribute a peak found in only
+#' The local rank search can redistribute a peak found in only
 #' one sample among recurring spectra at the same aligned retention time.
 #' It refits the overlapping profiles and keeps the change if the GIC
 #' on the original ions decreases. A compound can still occur in just
@@ -130,8 +142,9 @@ GCMS_batch_files <- function(directory,output_dir,sample_order=NULL,alkanes_file
 #' Compatible Poisson/quasipoisson initial fits also reuse these groups for
 #' restart proposal screening; completed candidates and controls are checked
 #' on every original channel before acceptance.
-#' Matching uses the shared aggregate space. Original-channel
-#' means and the likelihood are used for simultaneous updates. Shared spectra are
+#' In the joint count fit, the ion groups help locate peaks. The solver
+#' then groups candidate spectra on the original ions after retention-time
+#' alignment and refines the shared factors across the batch. Spectra are
 #' exported on the union of recorded mass ranges; unmeasured channels receive
 #' zero likelihood weight. Missing compounds retain `NA` areas. No gap filling
 #' is performed. `coupled=FALSE` keeps the independently fitted results.
@@ -139,16 +152,16 @@ GCMS_batch_files <- function(directory,output_dir,sample_order=NULL,alkanes_file
 #' The output directory contains per-sample MSP, Excel and fitted RDS files,
 #' an acquisition-ordered `samples.csv`, `areas.csv`, a consensus MSP library,
 #' and `experiment.xlsx` with samples, compounds, areas and packed spectra.
+#' For very wide or sparse tables, the workbook lists detected
+#' sample and compound pairs with their areas and splits sheets if necessary.
+#' `areas.csv` retains the complete rectangular table in every case.
 #' `batch=list(plots=TRUE)` also writes each sample's trace and heatmap PDFs.
 #' The returned object stores file paths, tables and common spectra. Automatic
 #' worker allocation for conditional PSF regressions accounts for memory.
 #' Set `batch=list(workers=4L)` to cap sample-level concurrency explicitly.
-#' Use `batch=list(workers=1L)` to process PSF starts one sample at a time.
-#' A nonempty `control$initial_solver` overrides the default solver. Use
-#' `control=list(initial_solver=list(solver="eigen"))` for the banded
-#' adaptive-ridge start. Its `max.memory` limits the Gram and factor
-#' workspace. `control$initial_fallback` controls the retry with conjugate
-#' gradients if this budget is exceeded.
+#' Use `batch=list(workers=1L)` to run one initialisation job at a time.
+#' Specifying `control$initial_solver` requests individual initialisation.
+#' See [logconNMF::splogconNMF()] for the available solvers.
 #' Keep the output directory with the saved object. Explicit `resume=TRUE`
 #' reuses independent fits only when the file metadata and fitting arguments
 #' match; simultaneous refinement is recomputed.
@@ -273,22 +286,26 @@ GCMSdeco_directory <- function(cdf_file,msp_file=NULL,family,lambda,nwindows,
     if (!is.null(starts))
       coupling$initial <- utils::modifyList(control[intersect(names(control), c("initial_solver","initial_fallback"))],
         if(is.null(coupling$initial)) list() else coupling$initial)
+    if (!is.null(starts))
+      coupling$after_store <- GCMS_release_imports(descriptors, coupling$after_store)
     coupled_time<-GCMS_time(common<-logconNMF::logconNMF(descriptors,family=family,lambda=lambda,alpha=alpha,
       path=tempfile("coupled_",tmpdir=output_dir),precluster=effective,
       method=batch$method,align=batch$align,ncores=ncores,control=coupling,verbose=verbose,
       objective.trace=objective.trace,truth.profiles=truth.profiles))[["elapsed"]]
-    for(s in seq_along(paths)) {
-      fit<-readRDS(paths[s]);fit$model<-logconNMF::sampleNMF(common,s);fit$mass<-axis
+  }
+  compounds<-integer(length(paths))
+  sample_gic<-numeric(length(paths))
+  for(s in seq_along(paths)) {
+    fit<-readRDS(paths[s])
+    if(coupled) {
+      fit$model<-logconNMF::sampleNMF(common,s);fit$mass<-axis
       if(!is.null(starts)) fit$seconds <- common$seconds
       fit$compounds<-GCMS_compounds(fit$model,fit$time,fit$sample_name)
       fit$compounds$coupled_compound<-fit$model$compound_id[fit$compounds$compound]
       fit$compounds$integrated_area<-fit$model$integrated_area[fit$compounds$compound]
       fit$compounds$apex_scan<-fit$scans[fit$compounds$apex_scan]
-      saveRDS(fit,paths[s])
     }
-  }
-  for(s in seq_along(paths)) {
-    fit<-readRDS(paths[s]);fit$ion_threshold<-ion_threshold
+    fit$ion_threshold<-ion_threshold
     d<-dirname(paths[s]);id<-manifest$sample_id[s]
     fit$msp_file<-file.path(d,paste0(id,".msp"));fit$xlsx_file<-file.path(d,paste0(id,".xlsx"))
     if(!is.null(library))fit<-do.call(identifyCompounds,c(list(x=fit,library=library),search))
@@ -304,14 +321,16 @@ GCMSdeco_directory <- function(cdf_file,msp_file=NULL,family,lambda,nwindows,
       plot(fit,type="heatmap",file=file.path(d,paste0(id,"_heatmaps.pdf")))
     }
     saveRDS(fit,paths[s])
+    compounds[s]<-fit$model$rank
+    sample_gic[s]<-GIC(fit)
     # Observations now live in the coupled store; plotting reloads the CDF.
     unlink(c(descriptors[[s]]$y,descriptors[[s]]$fit,descriptors[[s]]$design_file,
       if(is.character(descriptors[[s]]$weights))descriptors[[s]]$weights else NULL))
   }
   manifest$fit_file<-paths
   manifest$cache_hit<-cache_hit
-  manifest$compounds<-vapply(paths,function(p)readRDS(p)$model$rank,0L)
-  manifest$GIC<-vapply(paths,function(p)GIC(readRDS(p)),0)
+  manifest$compounds<-compounds
+  manifest$GIC<-sample_gic
   areas<-if(is.null(common))NULL else common$areas
   object<-structure(list(samples=manifest,paths=paths,coupled=common,areas=areas,ion_threshold=ion_threshold,
     standards=found$standards,pure_standards=found$pure_standards,
@@ -347,13 +366,45 @@ GCMS_batch_signature <- function(file,standard,args) {
     package=as.character(utils::packageVersion("GCMSprime")))
 }
 
+# Only files generated by GCMS_pooled_starts belong to this hook. The
+# imported CDFs and the solver's observation files stay in place.
+GCMS_release_imports <- function(descriptors, after = NULL) {
+  files <- unlist(lapply(descriptors, function(x) c(x$y, x$design_file)), use.names = FALSE)
+  stopifnot(all(basename(files) %in% c("observed.rds", "psf-design.rds")))
+  if (!is.null(after) && !is.function(after)) stop("after_store must be a function.")
+  function(manifest) {
+    obs <- file.path(manifest$directory, "observed.bin")
+    if (length(files) == 2L * nrow(manifest) &&
+        isTRUE(all(file.size(obs) == 8 * manifest$n * manifest$m)))
+      unlink(files, expand = FALSE)
+    if (!is.null(after)) after(manifest)
+    invisible(NULL)
+  }
+}
+
+# Keep the full rectangular CSV. A long worksheet contains each measured
+# area once and avoids both empty cells and Excel's column limit.
+GCMS_area_sheets <- function(areas, occurrences) {
+  if (ncol(areas) < 16384L &&
+      (length(areas) <= 1e6 || 3 * nrow(occurrences) >= length(areas)))
+    return(list(areas = cbind(sample_id = rownames(areas), as.data.frame(areas))))
+  x <- data.frame(sample_id = rownames(areas)[occurrences$sample],
+                  compound = occurrences$root, area = occurrences$area)
+  if (nrow(x) <= 1048575L) return(list(areas = x))
+  pieces <- split(x, (seq_len(nrow(x)) - 1L) %/% 1048575L)
+  names(pieces) <- paste0("areas_", seq_along(pieces))
+  pieces
+}
+
 GCMS_batch_consensus <- function(object,msp_file=NULL,xlsx_file=NULL) {
   common<-object$coupled;G<-nrow(common$P)
   spectra<-GCMS_report_spectra(coef(common),GCMS_ion_threshold(object));axis<-as.numeric(common$mass)
   if(is.null(msp_file))msp_file<-file.path(object$output_dir,"consensus.msp")
   if(is.null(xlsx_file))xlsx_file<-file.path(object$output_dir,"experiment.xlsx")
   occurrence<-common$compounds
-  rt<-vapply(seq_len(G),function(g)weighted.mean(occurrence$anchor[occurrence$root==g],occurrence$area[occurrence$root==g]),0)
+  by_compound <- split(seq_len(nrow(occurrence)), factor(occurrence$root, levels = seq_len(G)))
+  rt <- vapply(by_compound, function(i)
+    weighted.mean(occurrence$anchor[i], occurrence$area[i]), 0, USE.NAMES = FALSE)
   table<-data.frame(sample=rep("consensus",G),compound=seq_len(G),name=paste0("consensus_",seq_len(G)),
     retention_time=rt,area=rowSums(spectra),n_samples=colSums(!is.na(common$areas)),stringsAsFactors=FALSE)
   if(!is.null(object$retentionIndices)) {
@@ -364,8 +415,8 @@ GCMS_batch_consensus <- function(object,msp_file=NULL,xlsx_file=NULL) {
   if(!requireNamespace("openxlsx",quietly=TRUE))stop("Install openxlsx for batch Excel output.")
   table$Spectrum<-GCMS_spectrum_text(spectra,axis,GCMS_ion_threshold(object))
   wb<-openxlsx::createWorkbook()
-  sheets<-list(samples=object$samples,compounds=table,
-    areas=cbind(sample_id=rownames(common$areas),as.data.frame(common$areas)))
+  sheets <- c(list(samples = object$samples, compounds = table),
+              GCMS_area_sheets(common$areas, occurrence))
   if(inherits(object$ri_calibration,'RIcalibration'))sheets$alkane_calibration<-object$ri_calibration$anchors
   for(name in names(sheets)) {
     openxlsx::addWorksheet(wb,name);openxlsx::writeData(wb,name,sheets[[name]])

@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,15 +112,14 @@ With <a class="link-light" href="articles/quantification.html">external standard
 <p><em>Lines show the GCMSprime fit and circles the simulated values. Each colour represents one injection within a panel. Both compounds broaden as their concentration increases.</em></p>
 <p><strong>Peak area accuracy across eight programs</strong></p>
 <p><a href="reference/figures/simulated-16-area-predictions.png"><img src="reference/figures/simulated-16-area-predictions.png" alt="Estimated versus true peak areas in 16 simulated chromatograms. GCMSprime’s 8,000 points closely follow the diagonal."></a></p>
-<p><em>The dashed diagonal marks exact agreement. For GCMSprime, the adjusted R² on the log₁₀ scale was <strong>0.999989</strong> across all 8,000 peaks.</em> <a href="articles/benchmarks.html#quantification-and-spectral-recovery">Compare all eight programs</a></p>
-<p>On a 64 GB laptop, GCMSprime took <strong>26 seconds per sample</strong> for 16 chromatograms and <strong>68 seconds per sample</strong> for <a href="articles/benchmarks.html#scalability">100 chromatograms</a>. The larger fit used <strong>12.0 GiB</strong> of peak memory. Each of its <strong>5,000 factors</strong> matched one distinct compound in all ten injections where it occurred. Median absolute peak area error was <strong>0.062%</strong>.</p>
+<p><em>The dashed diagonal marks exact agreement. For GCMSprime, the adjusted R² on the log₁₀ scale was <strong>0.999985</strong> across all 8,000 peaks.</em> <a href="articles/benchmarks.html#quantification-and-spectral-recovery">Compare all eight programs</a></p>
+<p>On a 64 GB laptop, GCMSprime took <strong>11 seconds per sample</strong> for 16 chromatograms and <strong>25 seconds per sample</strong> for <a href="articles/benchmarks.html#scalability">100 chromatograms</a>. The larger fit peaked at <strong>7.6 GiB of private memory</strong> and a <strong>13.8 GiB working set</strong> including mapped pages. Each of its <strong>5,000 factors</strong> matched one distinct compound in all ten injections where it occurred. Median absolute peak area error was <strong>0.061%</strong>.</p>
 <p>Put the sample CDF files in <code>chromatograms/</code> and an alkane ladder in <code>chromatograms/standards/</code> for retention index (RI) calibration.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/GCMSprime/">GCMSprime</a></span><span class="op">)</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"chromatograms"</span>, output_dir <span class="op">=</span> <span class="st">"results"</span>,</span>
-<span>                batch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>coupling <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>penalty_search <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gcmsDeco.html">gcmsDeco</a></span><span class="op">(</span><span class="st">"chromatograms"</span>, output_dir <span class="op">=</span> <span class="st">"results"</span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/annotateRI.html">annotateRI</a></span><span class="op">(</span><span class="va">fit</span>, phase <span class="op">=</span> <span class="st">"DB5"</span><span class="op">)</span></span></code></pre></div>
-<p>Both simulations used the optional local rank search shown above. Open <code>results/experiment.xlsx</code> for peak areas and <code>results/consensus.msp</code> for the shared spectra. The <a href="articles/gcms-deconvolution.html">same function fits a single sample</a> when you supply a CDF file instead of a <a href="articles/multisample.html">batch directory</a>.</p>
+<p>On comparable scan grids, GCMSprime first fits triplets of samples or one doublet for a pair. It then aligns retention times, groups the spectra and refines the peaks and rank across the full batch. Open <code>results/experiment.xlsx</code> for peak areas and <code>results/consensus.msp</code> for the shared spectra. The <a href="articles/gcms-deconvolution.html">same function fits a single sample</a> when you supply a CDF file instead of a <a href="articles/multisample.html">batch directory</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="id_2-quantify-compounds-with-external-standards">2. Quantify compounds with external standards<a class="anchor" aria-label="anchor" href="#id_2-quantify-compounds-with-external-standards"></a>
@@ -158,8 +157,8 @@ With <a class="link-light" href="articles/quantification.html">external standard
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p><a href="articles/get-started.html">Install GCMSprime and run your first batch</a>. Windows binaries for R 4.5 and 4.6 install without Rtools. Update the packages together. GCMSprime requires logconNMF ≥ 0.2.2, which in turn requires autoSelect ≥ 0.1.2.</p>
-<p><strong>GCMSprime 0.2.2</strong> · <a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.2.zip">R 4.5 ZIP</a> · <a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.2.zip">R 4.6 ZIP</a> · <a href="https://tomwenseleers.github.io/GCMSprime/src/contrib/GCMSprime_0.2.2.tar.gz">Source</a></p>
+<p><a href="articles/get-started.html">Install GCMSprime and run your first batch</a>. Windows binaries for R 4.5 and 4.6 install without Rtools. Update the packages together. GCMSprime requires logconNMF ≥ 0.2.3, autoSelect ≥ 0.1.3 and autoCluster ≥ 0.1.1.</p>
+<p><strong>GCMSprime 0.2.3</strong> · <a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.3.zip">R 4.5 ZIP</a> · <a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.3.zip">R 4.6 ZIP</a> · <a href="https://tomwenseleers.github.io/GCMSprime/src/contrib/GCMSprime_0.2.3.tar.gz">Source</a></p>
 <details><summary>
 Windows installation commands
 </summary><p>In a fresh R session, paste this block into the console. R selects the matching Windows binaries and installs the dependencies from CRAN.</p>

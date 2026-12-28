@@ -1,7 +1,7 @@
 # Re-run the calibrated full benchmark with both objective traces.
 runFullBenchmarkGIC <- function(directory, output_dir, ncores = 16L) {
-  if (utils::packageVersion("logconNMF") < "0.2.2")
-    stop("Reproducing the pooled autoSelect fit requires logconNMF 0.2.2 or later.")
+  if (utils::packageVersion("logconNMF") < "0.2.3")
+    stop("Reproducing the triplet fit requires logconNMF 0.2.3 or later.")
   directory <- normalizePath(directory, winslash = "/")
   truth <- readRDS(file.path(directory, "truth.rds"))
   profiles <- lapply(truth, function(x) x[c("id", "time", "H")])
@@ -16,7 +16,7 @@ runFullBenchmarkGIC <- function(directory, output_dir, ncores = 16L) {
   rm(raw)
   fit <- GCMSprime::gcmsDeco(dirname(files[1L]), output_dir = file.path(output_dir, "analysis"),
     ncores = ncores, psf_control = list(standard = standard, workers = min(10L, ncores)),
-    batch = list(workers = min(8L, ncores), coupling = list(penalty_search = TRUE)),
+    batch = list(workers = min(8L, ncores)),
     truth.profiles = profiles, objective.trace = TRUE, verbose = TRUE)
   elapsed <- proc.time()[["elapsed"]] - started
   gap <- logconNMF::gicGap(fit)

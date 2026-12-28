@@ -117,18 +117,25 @@ paths in `batch=list(sample_order=...)`.
 controls, `sample_order=NULL`, `exposure=NULL`, `resume=FALSE`,
 `plots=FALSE`, `workers=NULL` and optional `cache`. `workers` controls
 concurrency for file imports, independent pooled PSF windows and
-sample-level fits. For a local rank search on count data use
-`batch=list(coupling=list(penalty_search=TRUE))`. The search refits
-overlapping peaks on the original scans and ion channels. For a more
-extensive search, pass `refinement_sweeps=100L`, `penalty_search=TRUE`
-and `alternative_X=TRUE` in `batch$coupling`. The fit compares the
-resulting candidates on the original ion data at the original penalty.
-The joint count solver uses the total `ncores` budget after those
-stages. The joint fit uses disk-backed observations by default.
-Count-model updates read local scan intervals or ion blocks and write
-fitted means to scratch files. The general solver can optionally cache
-aggregates with `cache=TRUE`. `exposure` may be a positive scalar, a
-list with one scan-wise vector per acquisition-ordered sample, or a
+sample-level fits. Doublets and triplets include a local rank search
+unless you specify refinement settings. Set
+`batch=list(coupling=list(penalty_search=FALSE))` to omit it or
+`penalty_search=TRUE` to request it for other count starts. The search
+refits overlapping peaks on the original scans and ion channels. For a
+more extensive search, pass `refinement_sweeps=100L`,
+`penalty_search=TRUE` and `alternative_X=TRUE` in `batch$coupling`. The
+fit compares the resulting candidates on the original ion data at the
+original penalty. The joint count solver uses the total `ncores` budget
+after those stages. The count fit keeps observations on disk. With the
+default `options(logconNMF.storage="auto")`, it caches the background
+and fitted means in scratch files while the three full arrays fit within
+60% of available memory. Otherwise it reconstructs the predictions in
+blocks. Inspect `fit$coupled$storage$mode` to see which route was used.
+A positive `logconNMF.memory_MiB` option lowers the planning budget. See
+[`logconNMF::logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.html)
+for workspace and storage options. The general solver can optionally
+cache aggregates with `cache=TRUE`. `exposure` may be a positive scalar,
+a list with one scan-wise vector per acquisition-ordered sample, or a
 function of a sample's metadata and time vector. The default preserves
 vendor intensities. Known integration durations are appropriate when the
 data are integrated ion counts. Sequential full-scan mass spectrometers
@@ -138,32 +145,35 @@ the number of exported channels is applied.
 
 In the default pooled Poisson and quasi-Poisson workflow, GCMSprime
 estimates a common PSF and transfers it to each sample's scan times.
-With unit exposure, a common mass axis and a shared calibration,
+Pooled calibration uses ordered regressions for shifted PSFs. With a
+common mass axis, unit exposure and comparable scan grids,
 [`logconNMF::logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.html)
-calls
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
-for each sample. This nonnegative regression selects peak positions
-jointly across the initial ion groups and retains the smooth background.
-If the fitted background underestimates the signal in quiet scans, the
-solver repeats selection with a background fitted to those scans. Pass a
-saved
+fits consecutive triplets in local windows. Two injections form one
+doublet. A compound can shift in time, change width or be absent in
+either injection. A doublet supplies both apex spectra and spectra
+estimated over entire peaks for grouping. A short final block in a
+larger batch borrows earlier injections for context. Each observation
+enters the joint likelihood once. For incompatible grids the conditional
+solver uses individual grouped PSF regressions. Use
+`batch=list(coupling=list(triplets=FALSE))` to request this route. Pass
+a saved
 [`logconNMF::channelGroups()`](https://tomwenseleers.github.io/logconNMF/reference/channelGroups.html)
 map as `precluster` to reuse the same ion groups.
 
-The optional local rank search can redistribute a peak found in only one
-sample among recurring spectra at the same aligned retention time. It
-refits the overlapping profiles and keeps the change if the GIC on the
-original ions decreases. A compound can still occur in just one sample.
-Neither the number of compounds nor their identities need to be
-supplied.
+The local rank search can redistribute a peak found in only one sample
+among recurring spectra at the same aligned retention time. It refits
+the overlapping profiles and keeps the change if the GIC on the original
+ions decreases. A compound can still occur in just one sample. Neither
+the number of compounds nor their identities need to be supplied.
 
 For separate starting fits, `control=list(initial_relaxed=TRUE)`
 requests the relaxed grouped-support start used for a single CDF.
 Compatible Poisson/quasipoisson initial fits also reuse these groups for
 restart proposal screening; completed candidates and controls are
-checked on every original channel before acceptance. Matching uses the
-shared aggregate space. Original-channel means and the likelihood are
-used for simultaneous updates. Shared spectra are exported on the union
+checked on every original channel before acceptance. In the joint count
+fit, the ion groups help locate peaks. The solver then groups candidate
+spectra on the original ions after retention-time alignment and refines
+the shared factors across the batch. Spectra are exported on the union
 of recorded mass ranges; unmeasured channels receive zero likelihood
 weight. Missing compounds retain `NA` areas. No gap filling is
 performed. `coupled=FALSE` keeps the independently fitted results.
@@ -171,20 +181,21 @@ performed. `coupled=FALSE` keeps the independently fitted results.
 The output directory contains per-sample MSP, Excel and fitted RDS
 files, an acquisition-ordered `samples.csv`, `areas.csv`, a consensus
 MSP library, and `experiment.xlsx` with samples, compounds, areas and
-packed spectra. `batch=list(plots=TRUE)` also writes each sample's trace
-and heatmap PDFs. The returned object stores file paths, tables and
-common spectra. Automatic worker allocation for conditional PSF
-regressions accounts for memory. Set `batch=list(workers=4L)` to cap
-sample-level concurrency explicitly. Use `batch=list(workers=1L)` to
-process PSF starts one sample at a time. A nonempty
-`control$initial_solver` overrides the default solver. Use
-`control=list(initial_solver=list(solver="eigen"))` for the banded
-adaptive-ridge start. Its `max.memory` limits the Gram and factor
-workspace. `control$initial_fallback` controls the retry with conjugate
-gradients if this budget is exceeded. Keep the output directory with the
-saved object. Explicit `resume=TRUE` reuses independent fits only when
-the file metadata and fitting arguments match; simultaneous refinement
-is recomputed.
+packed spectra. For very wide or sparse tables, the workbook lists
+detected sample and compound pairs with their areas and splits sheets if
+necessary. `areas.csv` retains the complete rectangular table in every
+case. `batch=list(plots=TRUE)` also writes each sample's trace and
+heatmap PDFs. The returned object stores file paths, tables and common
+spectra. Automatic worker allocation for conditional PSF regressions
+accounts for memory. Set `batch=list(workers=4L)` to cap sample-level
+concurrency explicitly. Use `batch=list(workers=1L)` to run one
+initialisation job at a time. Specifying `control$initial_solver`
+requests individual initialisation. See
+[`logconNMF::splogconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/splogconNMF.html)
+for the available solvers. Keep the output directory with the saved
+object. Explicit `resume=TRUE` reuses independent fits only when the
+file metadata and fitting arguments match; simultaneous refinement is
+recomputed.
 
 ## See also
 

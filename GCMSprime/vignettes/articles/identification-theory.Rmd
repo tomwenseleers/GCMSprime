@@ -274,8 +274,8 @@ identify the source snapshot and retain the replicate timings.
 ### Effect of the retention-index window
 
 In a separate speed test on 500 queries against 20,017 spectra, Stein–Scott
-scoring took **0.810 s** without an RI filter and **0.280 s** with a ±30 RI window
-(2.9× faster). The five best matches for every query agreed with an explicit
+scoring took **0.670 s** without an RI filter and **0.250 s** with a ±30 RI window
+(2.7× faster). The five best matches for every query agreed with an explicit
 search of its eligible references. The
 [script](https://github.com/tomwenseleers/GCMSprime/blob/master/benchmarks/benchmark_native.R)
 perturbs copies of the 541 bundled spectra and takes its queries from this

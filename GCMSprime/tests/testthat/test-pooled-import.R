@@ -53,7 +53,7 @@ test_that("streamed Poisson Ward groups equal grouping the full stacked summarie
   }
 })
 
-test_that("a pooled count fit selects sample dictionaries with autoSelect", {
+test_that("a pooled count fit can request individual dictionaries from autoSelect", {
   skip_if_not_installed("ncdf4")
   skip_if_not_installed("openxlsx")
   set.seed(731)
@@ -76,9 +76,11 @@ test_that("a pooled count fit selects sample dictionaries with autoSelect", {
   fit <- gcmsDeco(inputs, output_dir = file.path(root, "out"),
                   family = quasipoisson("identity"), dispersion = 1, ncores = 1L,
                   precluster = 4L, nwindows = 1L, baseline_df = 4L, correlation = "none",
-                  batch = list(workers = 1L, coupling = list(penalty_search = TRUE)))
+                  batch = list(workers = 1L, coupling = list(triplets = FALSE, penalty_search = TRUE)))
   selected <- fit$coupled$initial_selection
   expect_identical(fit$coupled$control$initial$initial_solver$solver, "autoSelect")
+  expect_identical(selected$method, rep("PSF", 2L))
+  expect_true(all(is.na(selected$triplet_start)))
   expect_identical(selected$sample, fit$samples$sample_id)
   expect_true(all(selected$candidates > 0L))
   expect_type(selected$staged_background, "logical")

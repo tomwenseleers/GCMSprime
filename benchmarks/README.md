@@ -11,7 +11,7 @@
 - [The full-chromatogram comparison](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html) uses 16 shared inputs, 10,000 scans, 550 channels and 1,000 true compounds. [Simulation, software settings and figures](../GCMSbenchmark/README.md).
 
 - For the 150-scan window, `runGCMSprimeWindow()` in [NMFbenchmarks](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks)
-  uses an independent PSF standard. We ran GCMSprime 0.2.2 with four
+  uses an independent PSF standard. We ran GCMSprime 0.2.3 with four
   threads on [sample 002](results/window-single-gcmsprime.csv) and
   [all 16 injections](results/window-joint-gcmsprime.csv).
   [Paired peak areas](results/window-gcmsprime-occurrences.csv).
@@ -45,14 +45,9 @@
   library are not distributed.
 
 [Batch summaries](results/batch-summary.csv) and [accepted local search moves](results/batch-search.csv)
-cover the two simulations. The full runs used GCMSprime 0.2.1 with logconNMF 0.2.2,
-autoSelect 0.1.2 and autoCluster 0.1.0. GCMSprime 0.2.2 requires the updated
-fitting packages. The analysis code is unchanged. We used R 4.5.0 for the
-16- and 100-sample benchmarks and repeated the 16-sample fit under R 4.6.2.
+cover the two simulations. The full runs used GCMSprime 0.2.3, logconNMF 0.2.3, autoSelect 0.1.3 and autoCluster 0.1.1.
+We used R 4.5.0 for the 16- and 100-sample benchmarks and repeated
+the 16-sample fit under R 4.6.2. The [candidate table](results/batch-initial-selection.csv)
+records the starting method and the first injection in each triplet.
 We retained the measured results for the other programs and the independent
 library-search and retention-index benchmarks.
-
-We also verified the release with GCMSprime 0.2.2 and GCMSbenchmark 0.1.14.
-Running the 16-sample recipe from the Windows R 4.5 binary reproduced
-all 8,000 assignments and peak areas. Re-scoring the saved 100-sample fit
-reproduced all 50,000 matches. These checks are outside the timings.

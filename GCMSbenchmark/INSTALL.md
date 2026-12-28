@@ -29,9 +29,10 @@ format conversion used for several external engines.
 [Bioconductor installation](https://bioconductor.org/install/) ·
 [eRah manual](https://cran.r-project.org/web/packages/erah/vignettes/erah-manual.html)
 
-For the full-chromatogram runs, install GCMSprime ≥ 0.2.2, logconNMF ≥ 0.2.2
-and autoSelect ≥ 0.1.2. The grouped PSF regressions use autoSelect through
-logconNMF. Install ragg to use the same plotting device as the website.
+The full-chromatogram runs use GCMSprime 0.2.3, logconNMF 0.2.3,
+autoSelect 0.1.3 and autoCluster 0.1.1. Triplet initialisation and the
+local rank search run by default for both batches.
+Install ragg to use the same plotting device as the website.
 Without it, the plotting scripts use the standard R PNG device.
 Run `logconNMF::conditionalSolverAvailable()` in R to check the installation.
 

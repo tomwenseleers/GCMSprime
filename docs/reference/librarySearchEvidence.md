@@ -83,13 +83,13 @@ librarySearchEvidence(x, readMSP(f), ri = 1001, method = "cosine")$spectral$matc
 #>   reference_total reference_count library_mass_coverage query_RI delta_RI rank
 #> 1             175           query                     1     1001       NA    1
 #> 2             175           query                     1     1001       -1    2
-#>   name  cas inchikey inchikey14              source         source_file
-#> 1    B <NA>     <NA>       <NA> fileb64c4b682ae.msp fileb64c4b682ae.msp
-#> 2    A <NA>     <NA>       <NA> fileb64c4b682ae.msp fileb64c4b682ae.msp
+#>   name  cas inchikey inchikey14               source          source_file
+#> 1    B <NA>     <NA>       <NA> fileab8c4a7b3644.msp fileab8c4a7b3644.msp
+#> 2    A <NA>     <NA>       <NA> fileab8c4a7b3644.msp fileab8c4a7b3644.msp
 #>   source_id source_record format  origin license ri_phase ri_assumed ri_origin
 #> 1      <NA>             2    msp unknown    <NA>     <NA>      FALSE      <NA>
 #> 2      <NA>             1    msp unknown    <NA>      DB5      FALSE   unknown
-#>             ri_source query_total compound score            ri_status
-#> 1                <NA>         175        1  1000 missing_reference_ri
-#> 2 fileb64c4b682ae.msp         175        1   968           compatible
+#>              ri_source query_total compound score            ri_status
+#> 1                 <NA>         175        1  1000 missing_reference_ri
+#> 2 fileab8c4a7b3644.msp         175        1   968           compatible
 ```

@@ -18,20 +18,11 @@ Official ACS `achemso` LaTeX source, reproducible figure and Table-of-Contents (
 ## Reproducing the results
 
 Use the complete repository and run the commands below from `GCMSprime-paper/`.
-The full 16- and 100-sample fits used GCMSprime 0.2.1 with logconNMF 0.2.2,
-autoSelect 0.1.2 and autoCluster 0.1.0 on Windows x64 with R 4.5.0.
-GCMSprime 0.2.2 uses the same fitting code and requires the updated dependencies.
-The two experimental windows were refitted with GCMSprime 0.2.2.
-[Batch results](../benchmarks/results/batch-summary.csv) and [accepted local search moves](../benchmarks/results/batch-search.csv)
-report both simulations and the additional 16-sample run on R 4.6.2. [Benchmark inputs and scripts](../benchmarks/README.md)
-document the fits. The figure script uses saved cohort results and reruns
-the small examples. It does not time the cohorts again.
-
-We also verified the release with GCMSprime 0.2.2 and GCMSbenchmark 0.1.14.
-Running the 16-sample recipe from the Windows R 4.5 binary reproduced
-all 8,000 assignments and peak areas. Re-scoring the saved 100-sample fit
-reproduced all 50,000 matches. These checks are outside the timings.
-
+We fitted both simulations with GCMSprime 0.2.3, logconNMF 0.2.3, autoSelect
+0.1.3 and autoCluster 0.1.1 on Windows x64 under R 4.5.0. We also ran
+the 16-sample example under R 4.6.2. See the [benchmark protocol](../benchmarks/README.md)
+and [results](../benchmarks/results/batch-summary.csv). The figure script reads
+the saved full-batch results and reruns the small examples.
 ## Building from source
 
 ```sh

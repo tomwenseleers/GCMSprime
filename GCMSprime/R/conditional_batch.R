@@ -20,9 +20,16 @@ GCMS_read_pooled_sample <- function(job) {
   raw <- GCMS_read_cdf(job$file, job$time_range)
   noise <- estimateSignalNoise(raw$Y, job$family, job$dispersion, job$theta,
     correlation=job$correlation, ncores=job$threads)
+  # Keep the R family independent of the import job and raw matrix.
+  if (identical(noise$spec$family$link,"identity") && is.null(noise$spec$family$scalar)) {
+    if (identical(noise$spec$family$family,"quasipoisson"))
+      noise$spec$family <- evalq(stats::quasipoisson("identity"),baseenv())
+    if (identical(noise$spec$family$family,"poisson"))
+      noise$spec$family <- evalq(stats::poisson("identity"),baseenv())
+  }
   observed <- file.path(d, "observed.rds")
   saveRDS(raw$Y, observed, compress=FALSE)
-  list(y=observed, time=raw$time, scans=raw$scans, mass=raw$mass, total=rowSums(raw$Y),
+  list(y=observed, time=raw$time, scans=raw$scans, mass=raw$mass, total=rowSums(raw$Y), size=colSums(raw$Y),
     spec=noise$spec, working_weight=noise$working_weight, d=d)
 }
 
@@ -47,7 +54,7 @@ GCMS_pooled_starts <- function(manifest, args, output, precluster, ncores, worke
   }, numeric(n))
   weight <- colSums(totals)
   phi <- vapply(slices,function(x) x$spec$dispersion,0)
-  ctrl <- utils::modifyList(list(workers=workers,fit=list(IC=if(is.character(args$lambda)) args$lambda else "gic")),
+  ctrl <- utils::modifyList(list(workers=workers,fit=list(IC=if(is.character(args$lambda)) args$lambda else "gic", ordered=TRUE)),
     args$psf_control[setdiff(names(args$psf_control),"standard")])
   standard <- args$psf_control$standard
   standard_file <- manifest$alkanes_file[1L]
@@ -78,7 +85,7 @@ GCMS_pooled_starts <- function(manifest, args, output, precluster, ncores, worke
       cdf_file=manifest$cdf_file[i],sample_name=id,ion_threshold=args$ion_threshold,
       seconds=c(total=0)),class="GCMSdeco")
     path <- file.path(z$d,"fit.rds")
-    saveRDS(template,path)
+    saveRDS(template,path,compress=FALSE)
     design_file <- file.path(z$d,"psf-design.rds")
     saveRDS(list(X=psf$X,background=B), design_file, compress=FALSE)
     desc <- list(y=z$y, time=z$time, design_file=design_file, dispersion=z$spec$dispersion,
@@ -95,7 +102,8 @@ GCMS_pooled_starts <- function(manifest, args, output, precluster, ncores, worke
 # triangle in memory, irrespective of the number of chromatograms.
 GCMS_stream_groups <- function(slices,width,k,mass,threads){
   sizes<-numeric(length(mass))
-  for(x in slices)sizes<-sizes+colSums(readRDS(x$y))
+  for(x in slices)
+    sizes<-sizes + if(is.null(x$size)) colSums(readRDS(x$y)) else x$size
   live<-which(sizes>0)
   cluster<-rep.int(as.integer(k),length(mass))
   count<-min(k,length(live))
@@ -103,7 +111,8 @@ GCMS_stream_groups <- function(slices,width,k,mass,threads){
     dist<-NULL
     for(x in slices){
       y<-readRDS(x$y)
-      a<-rowsum(y[,live,drop=FALSE],(seq_len(nrow(y))-1L)%/%width)
+      if(length(live)<length(mass)) y<-y[,live,drop=FALSE]
+      a<-rowsum(y,(seq_len(nrow(y))-1L)%/%width)
       d<-autoCluster::cluster_dist(a,weights=1,family=poisson("identity"),method="poissondist",
                          size_fac=sizes[live],nthreads=threads)
       dist<-if(is.null(dist))d else dist+d
