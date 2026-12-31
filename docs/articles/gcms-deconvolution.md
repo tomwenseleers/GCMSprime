@@ -17,7 +17,7 @@ tutorials](https://tomwenseleers.github.io/logconNMF/articles/estimate-psf.html)
 introduce selection with a fixed or estimated peak shape (via
 [`logconNMF::sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.html)
 and
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)).
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html)).
 Here the peak shapes are refined as part of the factorization, which is
 particularly useful for overloaded or shark-fin-shaped peaks.
 

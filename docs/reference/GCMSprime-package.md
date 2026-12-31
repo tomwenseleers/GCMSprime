@@ -16,7 +16,7 @@ of related samples. It returns fitted peak profiles, full spectra and
 integrated areas, with MSP and optional Excel output. Directory fits
 align samples and report a common compound list. For pooled count data,
 `logconNMF` calls
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html)
 to select peak positions across ion groups. The simultaneous fit then
 estimates shared spectra and sample-specific profiles on the original
 ions.

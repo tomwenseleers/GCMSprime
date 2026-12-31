@@ -5,7 +5,7 @@
 #' CDF file or a directory of related samples. It returns fitted peak profiles,
 #' full spectra and integrated areas, with MSP and optional Excel output.
 #' Directory fits align samples and report a common compound list.
-#' For pooled count data, \code{logconNMF} calls \code{autoGLM::gselect()}
+#' For pooled count data, \code{logconNMF} calls \code{autoGLM::autoglm()}
 #' to select peak positions across ion groups. The simultaneous fit then
 #' estimates shared spectra and sample-specific profiles on the original ions.
 #'

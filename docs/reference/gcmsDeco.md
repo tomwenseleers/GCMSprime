@@ -239,7 +239,7 @@ print(x, ...)
   requests Eigen conjugate gradients with diagonal preconditioning,
   while `list(initial_solver=list(solver="autoSelect"))` delegates
   initialization to
-  [`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html).
+  [`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html).
   The default is native banded Eigen Cholesky. If that fit exceeds the
   Gram/factor workspace budget, `initial_fallback=TRUE` retries with
   diagonally preconditioned CG and reports the switch. The retry retains

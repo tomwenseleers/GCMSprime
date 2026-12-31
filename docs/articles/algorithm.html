@@ -297,7 +297,7 @@ columns are compulsory and unpenalised. This is a best subset of groups
 selection problem.</p>
 <p>For incompatible scan grids or with
 <code>batch = list(coupling = list(triplets = FALSE))</code>, <a href="https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#individual-grouped-psf-starts" class="external-link">logconNMF</a>
-uses <a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link"><code>autoSelect::gselect()</code></a>
+uses <a href="https://tomwenseleers.github.io/autoSelect/reference/autoglm.html" class="external-link"><code>autoSelect::autoglm()</code></a>
 for individual grouped count regressions. If the regression uses <span class="math inline">r&gt;1</span> ion groups and the sample’s base
 penalty is <span class="math inline">\lambda_s</span>, the row charge is
 <span class="math inline">\lambda_g=(\sqrt{r/2}+\sqrt{\lambda_s})^2</span>.

@@ -284,7 +284,7 @@ matrix-free diagonally preconditioned conjugate gradients), <code>precond</code>
 <code>list(initial_solver=list(solver="eigen", method=3L, precond=1L))</code>
 requests Eigen conjugate gradients with diagonal preconditioning, while
 <code>list(initial_solver=list(solver="autoSelect"))</code> delegates initialization
-to <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>.
+to <code><a href="https://tomwenseleers.github.io/autoSelect/reference/autoglm.html" class="external-link">autoSelect::autoglm()</a></code>.
 The default is native banded Eigen Cholesky. If that fit exceeds the
 Gram/factor workspace budget, <code>initial_fallback=TRUE</code> retries with diagonally
 preconditioned CG and reports the switch. The retry retains the memory

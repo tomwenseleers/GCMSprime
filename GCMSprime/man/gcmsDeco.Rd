@@ -190,7 +190,7 @@ matrix-free diagonally preconditioned conjugate gradients), \code{precond},
 \code{list(initial_solver=list(solver="eigen", method=3L, precond=1L))}
 requests Eigen conjugate gradients with diagonal preconditioning, while
 \code{list(initial_solver=list(solver="autoGLM"))} delegates initialization
-to \code{\link[autoGLM:gselect]{autoGLM::gselect()}}.
+to \code{\link[autoGLM:autoglm]{autoGLM::autoglm()}}.
 The default is native banded Eigen Cholesky. If that fit exceeds the
 Gram/factor workspace budget, \code{initial_fallback=TRUE} retries with diagonally
 preconditioned CG and reports the switch. The retry retains the memory

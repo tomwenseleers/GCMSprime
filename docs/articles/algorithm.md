@@ -202,7 +202,7 @@ For incompatible scan grids or with
 `batch = list(coupling = list(triplets = FALSE))`,
 [logconNMF](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#individual-grouped-psf-starts)
 uses
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html)
 for individual grouped count regressions. If the regression uses r\>1
 ion groups and the sample’s base penalty is \lambda_s, the row charge is
 \lambda_g=(\sqrt{r/2}+\sqrt{\lambda_s})^2. For a single channel,

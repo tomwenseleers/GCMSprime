@@ -17,7 +17,7 @@ broad. Final spectra retain every original mass channel.
 
 The [fixed-PSF and blind deconvolution tutorials](https://tomwenseleers.github.io/logconNMF/articles/estimate-psf.html)
 introduce selection with a fixed or estimated peak shape (via `logconNMF::sparseDeco()`
-and `autoGLM::gselect()`). Here the peak shapes are refined
+and `autoGLM::autoglm()`). Here the peak shapes are refined
 as part of the factorization, which is particularly useful for overloaded
 or shark-fin-shaped peaks.
 
