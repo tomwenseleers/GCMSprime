@@ -134,7 +134,7 @@ molecular connectivity ranked first for **65%** of queries and in the top five f
 [Install GCMSprime and run your first batch](articles/get-started.html).
 Windows binaries for R 4.5 and 4.6 install without Rtools.
 Update the packages together. GCMSprime requires logconNMF ≥ 0.2.3,
-autoSelect ≥ 0.1.3 and autoCluster ≥ 0.1.1.
+autoGLM ≥ 0.1.3 and autoCluster ≥ 0.1.1.
 
 **GCMSprime 0.2.3** · [R 4.5 ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.3.zip) · [R 4.6 ZIP](https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.3.zip) · [Source](https://tomwenseleers.github.io/GCMSprime/src/contrib/GCMSprime_0.2.3.tar.gz)
 
@@ -145,9 +145,9 @@ In a fresh R session, paste this block into the console. R selects the matching 
 
 ```r
 install.packages(
-  c("autoSelect", "autoCluster", "logconNMF", "GCMSprime", "ncdf4", "openxlsx",
+  c("autoGLM", "autoCluster", "logconNMF", "GCMSprime", "ncdf4", "openxlsx",
     "DBI", "RSQLite", "jsonlite"),
-  repos = c("https://tomwenseleers.github.io/autoSelect",
+  repos = c("https://tomwenseleers.github.io/autoGLM",
             "https://tomwenseleers.github.io/autoCluster",
             "https://tomwenseleers.github.io/logconNMF",
             "https://tomwenseleers.github.io/GCMSprime",
@@ -171,7 +171,7 @@ library(GCMSprime)
 - Frommlet F & Nuel G (2016). [An adaptive ridge procedure for L₀ regularization](https://doi.org/10.1371/journal.pone.0148620). *PLOS ONE* **11**, e0148620.
 - Ipsen A (2015). [Derivation from first principles of the statistical distribution of the mass peak intensities of MS data](https://doi.org/10.1021/ac503554u). *Analytical Chemistry* **87**, 1726–1734.
 - Saumard A & Wellner JA (2014). [Log-concavity and strong log-concavity: a review](https://doi.org/10.1214/14-SS107). *Statistics Surveys* **8**, 45–114.
-- Wenseleers T (2026). [autoSelect](https://tomwenseleers.github.io/autoSelect/). R package for best subset and best subset of groups selection in generalized linear models.
+- Wenseleers T (2026). [autoGLM](https://tomwenseleers.github.io/autoGLM/). R package for best subset and best subset of groups selection in generalized linear models.
 - Wenseleers T (2026). [autoCluster](https://tomwenseleers.github.io/autoCluster/). R package for unified exponential-family Bregman clustering and channel aggregation.
 
 ### Multivariate curve resolution, simultaneous NMF and rank selection

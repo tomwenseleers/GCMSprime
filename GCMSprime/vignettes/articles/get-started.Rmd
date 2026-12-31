@@ -14,13 +14,13 @@ output: rmarkdown::html_document
 2. Install [RStudio Desktop](https://docs.posit.co/ide/user/download.html) if you would like to use it.
 3. Start a fresh R session and paste the block below into the **Console**. **No Rtools required.**
 
-R selects the matching Windows binaries for `autoSelect`, `autoCluster`, `logconNMF` and `GCMSprime`. The command also installs the packages used below to read CDF files, export spreadsheets and search spectral libraries.
+R selects the matching Windows binaries for `autoGLM`, `autoCluster`, `logconNMF` and `GCMSprime`. The command also installs the packages used below to read CDF files, export spreadsheets and search spectral libraries.
 
 ```r
 install.packages(
-  c("autoSelect", "autoCluster", "logconNMF", "GCMSprime", "ncdf4", "openxlsx",
+  c("autoGLM", "autoCluster", "logconNMF", "GCMSprime", "ncdf4", "openxlsx",
     "DBI", "RSQLite", "jsonlite"),
-  repos = c("https://tomwenseleers.github.io/autoSelect",
+  repos = c("https://tomwenseleers.github.io/autoGLM",
             "https://tomwenseleers.github.io/autoCluster",
             "https://tomwenseleers.github.io/logconNMF",
             "https://tomwenseleers.github.io/GCMSprime",
@@ -32,7 +32,7 @@ library(GCMSprime)
 
 If you have an earlier installation, run the same installation command in
 a fresh R session to update all four packages together. GCMSprime 0.2.3
-requires logconNMF ≥ 0.2.3, autoSelect ≥ 0.1.3 and autoCluster ≥ 0.1.1.
+requires logconNMF ≥ 0.2.3, autoGLM ≥ 0.1.3 and autoCluster ≥ 0.1.1.
 
 In later sessions, just run `library(GCMSprime)`.
 
@@ -56,7 +56,7 @@ Use this option on macOS or Linux with the R build tools installed, or to compil
 ```r
 install.packages(c("remotes", "ncdf4", "openxlsx", "DBI", "RSQLite", "jsonlite"))
 remotes::install_github(c(
-  "tomwenseleers/autoSelect/autoSelect",
+  "tomwenseleers/autoGLM/autoGLM",
   "tomwenseleers/autoCluster/autoCluster",
   "tomwenseleers/logconNMF/logconNMF",
   "tomwenseleers/GCMSprime/GCMSprime"

@@ -184,13 +184,13 @@ fit, with the remaining components and background held in an offset.
 fusion and residual-discovery pass. Set it to \code{FALSE} to skip that pass.
 \code{initial_solver} supplies named linear-solver arguments for
 the initial component-selection fit, including \code{solver} (\code{"eigen"} or
-\code{"autoSelect"}), \code{method} (\code{1L} for banded sparse Cholesky, \code{3L} for
+\code{"autoGLM"}), \code{method} (\code{1L} for banded sparse Cholesky, \code{3L} for
 matrix-free diagonally preconditioned conjugate gradients), \code{precond},
 \code{tol}, \code{maxit} and \code{max.memory} (GiB). For example,
 \code{list(initial_solver=list(solver="eigen", method=3L, precond=1L))}
 requests Eigen conjugate gradients with diagonal preconditioning, while
-\code{list(initial_solver=list(solver="autoSelect"))} delegates initialization
-to \code{\link[autoSelect:gselect]{autoSelect::gselect()}}.
+\code{list(initial_solver=list(solver="autoGLM"))} delegates initialization
+to \code{\link[autoGLM:gselect]{autoGLM::gselect()}}.
 The default is native banded Eigen Cholesky. If that fit exceeds the
 Gram/factor workspace budget, \code{initial_fallback=TRUE} retries with diagonally
 preconditioned CG and reports the switch. The retry retains the memory

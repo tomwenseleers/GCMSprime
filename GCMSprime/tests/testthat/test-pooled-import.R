@@ -53,7 +53,7 @@ test_that("streamed Poisson Ward groups equal grouping the full stacked summarie
   }
 })
 
-test_that("a pooled count fit can request individual dictionaries from autoSelect", {
+test_that("a pooled count fit can request individual dictionaries from autoGLM", {
   skip_if_not_installed("ncdf4")
   skip_if_not_installed("openxlsx")
   set.seed(731)
@@ -78,7 +78,7 @@ test_that("a pooled count fit can request individual dictionaries from autoSelec
                   precluster = 4L, nwindows = 1L, baseline_df = 4L, correlation = "none",
                   batch = list(workers = 1L, coupling = list(triplets = FALSE, penalty_search = TRUE)))
   selected <- fit$coupled$initial_selection
-  expect_identical(fit$coupled$control$initial$initial_solver$solver, "autoSelect")
+  expect_identical(fit$coupled$control$initial$initial_solver$solver, "autoGLM")
   expect_identical(selected$method, rep("PSF", 2L))
   expect_true(all(is.na(selected$triplet_start)))
   expect_identical(selected$sample, fit$samples$sample_id)

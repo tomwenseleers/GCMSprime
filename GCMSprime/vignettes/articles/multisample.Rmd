@@ -100,7 +100,7 @@ grouping you use, the final fit uses all the original ions.
 
 Incompatible grids use individual grouped PSF regressions.
 To request this explicitly, set `batch = list(coupling = list(triplets = FALSE))`.
-For these starts `staged_background` records whether autoSelect repeated
+For these starts `staged_background` records whether autoGLM repeated
 selection after fitting a provisional background to quiet scans.
 
 ### Scan spacing and exposure

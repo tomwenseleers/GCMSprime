@@ -7,7 +7,7 @@ application.
 
 ## R packages
 
-Use a current R version. Compiling autoSelect, autoCluster, logconNMF and GCMSprime from source on Windows
+Use a current R version. Compiling autoGLM, autoCluster, logconNMF and GCMSprime from source on Windows
 requires the [Rtools version matching R](https://cran.r-project.org/bin/windows/Rtools/).
 For Windows x64 with R 4.5 or 4.6, the [precompiled packages](https://tomwenseleers.github.io/GCMSprime/articles/get-started.html) also work without Rtools. macOS requires the command-line developer tools and
 a compatible Fortran compiler. Linux requires a C++17 toolchain and the
@@ -16,7 +16,7 @@ development libraries requested by the R package installers.
 ```r
 install.packages(c("remotes", "BiocManager", "clue", "processx", "ggplot2",
                    "erah", "future", "ncdf4", "ragg"))
-remotes::install_github("tomwenseleers/autoSelect", subdir = "autoSelect")
+remotes::install_github("tomwenseleers/autoGLM", subdir = "autoGLM")
 remotes::install_github("tomwenseleers/autoCluster", subdir = "autoCluster")
 remotes::install_github("tomwenseleers/logconNMF", subdir = "logconNMF")
 remotes::install_github("tomwenseleers/GCMSprime", subdir = "GCMSprime")
@@ -30,7 +30,7 @@ format conversion used for several external engines.
 [eRah manual](https://cran.r-project.org/web/packages/erah/vignettes/erah-manual.html)
 
 The full-chromatogram runs use GCMSprime 0.2.3, logconNMF 0.2.3,
-autoSelect 0.1.3 and autoCluster 0.1.1. Triplet initialisation and the
+autoGLM 0.1.3 and autoCluster 0.1.1. Triplet initialisation and the
 local rank search run by default for both batches.
 Install ragg to use the same plotting device as the website.
 Without it, the plotting scripts use the standard R PNG device.
@@ -137,7 +137,7 @@ h5py 3.15.1, scikit-learn 1.7.2 and netCDF4 1.7.4.
 ## Check the selected setup
 
 ```r
-packages <- c("autoSelect", "autoCluster", "logconNMF", "GCMSprime", "GCMSbenchmark", "erah",
+packages <- c("autoGLM", "autoCluster", "logconNMF", "GCMSprime", "GCMSbenchmark", "erah",
               "xcms", "CAMERA", "mzR", "ncdf4", "ggplot2")
 setNames(vapply(packages, requireNamespace, logical(1), quietly = TRUE), packages)
 file.exists(control[["MS-DIAL"]]$exe)

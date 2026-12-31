@@ -45,7 +45,7 @@
   library are not distributed.
 
 [Batch summaries](results/batch-summary.csv) and [accepted local search moves](results/batch-search.csv)
-cover the two simulations. The full runs used GCMSprime 0.2.3, logconNMF 0.2.3, autoSelect 0.1.3 and autoCluster 0.1.1.
+cover the two simulations. The full runs used GCMSprime 0.2.3, logconNMF 0.2.3, autoGLM 0.1.3 and autoCluster 0.1.1.
 We used R 4.5.0 for the 16- and 100-sample benchmarks and repeated
 the 16-sample fit under R 4.6.2. The [candidate table](results/batch-initial-selection.csv)
 records the starting method and the first injection in each triplet.

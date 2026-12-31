@@ -39,7 +39,7 @@ peak, spectrum and total-ion profile records.
 
 ## Benchmark on 16 full chromatograms
 
-The full runs used GCMSprime 0.2.3, logconNMF 0.2.3, autoSelect 0.1.3
+The full runs used GCMSprime 0.2.3, logconNMF 0.2.3, autoGLM 0.1.3
 and autoCluster 0.1.1 with GCMSbenchmark 0.1.15.
 The same input files and scoring rules apply to every workflow.
 [Software versions](inst/benchmarks/results/versions.csv) · [Run order](inst/benchmarks/results/run-order.csv)

@@ -11,12 +11,12 @@
   sparse area workbooks list sample, compound and area for each
   detection. `areas.csv` retains the complete sample-by-compound table.
 * Require logconNMF 0.2.3 and autoCluster 0.1.1. The updated logconNMF
-  requires autoSelect 0.1.3.
+  requires autoGLM 0.1.3.
 
 # GCMSprime 0.2.2
 
 - Pooled count fits now require logconNMF 0.2.2 or later, which uses
-  autoSelect 0.1.2 or later to select peaks jointly across ion groups.
+  autoGLM 0.1.2 or later to select peaks jointly across ion groups.
   `fit$coupled$initial_selection` shows how many candidates each sample
   contributed and whether the background needed a second fit.
 - With `batch = list(coupling = list(penalty_search = TRUE))`, the local
@@ -49,7 +49,7 @@
 - Decoupled completely from the unpublished `L0glm` package: channel
   dissimilarities now use `autoCluster::cluster_dist()`, thread control uses
   `logconNMF::logconThreads()`, and deconvolution builds directly on
-  `logconNMF (>= 0.2.0)` (with `autoSelect` and `autoCluster`).
+  `logconNMF (>= 0.2.0)` (with `autoGLM` and `autoCluster`).
 - Added harmonised penalized-deviance selection arguments `ic` (`"prediction"`
   for minimax predictive risk, `"support"` for FWER-calibrated support recovery
   at level `alpha`, alongside `"gic"`, `"bic"`, `"ebic"`, `"mbic"`, and `"aic"`)

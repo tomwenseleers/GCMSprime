@@ -18,7 +18,7 @@ URL: https://tomwenseleers.github.io/GCMSprime/, https://github.com/tomwenseleer
 BugReports: https://github.com/tomwenseleers/GCMSprime/issues
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2
-Remotes: tomwenseleers/autoSelect/autoSelect, tomwenseleers/autoCluster/autoCluster, tomwenseleers/logconNMF/logconNMF
+Remotes: tomwenseleers/autoGLM/autoGLM, tomwenseleers/autoCluster/autoCluster, tomwenseleers/logconNMF/logconNMF
 LinkingTo: Rcpp
 SystemRequirements: C++17, SQLite3, OpenMP (optional), Python 3.10-3.12 with NumPy
     and RDKit (optional, for structure-based RI prediction only)
