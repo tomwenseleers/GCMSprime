@@ -539,20 +539,24 @@ GCMS_initial_sample <- function(task) {
 GCMS_batch_apply <- function(tasks,workers,threads,fun=GCMS_initial_sample) {
   previous_threads<-logconNMF::logconThreads(blas=1L)
   on.exit(do.call(logconNMF::logconThreads,previous_threads),add=TRUE)
+  .prev_hpc<-.hpc_with_threads(blas=1L,openmp=threads)
+  on.exit(.hpc_restore_threads(.prev_hpc),add=TRUE)
   if(workers==1L)return(lapply(tasks,fun))
-  keys<-c("OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","OMP_NUM_THREADS","OMP_WAIT_POLICY","R_LIBS")
+  keys<-c("FLEXIBLAS_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","BLIS_NUM_THREADS","OMP_NUM_THREADS","OMP_WAIT_POLICY","R_LIBS")
   old<-Sys.getenv(keys,unset=NA_character_)
   on.exit({
     if(any(is.na(old)))Sys.unsetenv(keys[is.na(old)])
     if(any(!is.na(old)))do.call(Sys.setenv,as.list(old[!is.na(old)]))
   },add=TRUE)
-  Sys.setenv(OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1,OMP_NUM_THREADS=threads,OMP_WAIT_POLICY="PASSIVE",
+  Sys.setenv(FLEXIBLAS_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1,BLIS_NUM_THREADS=1,
+    OMP_NUM_THREADS=threads,OMP_WAIT_POLICY="PASSIVE",
     R_LIBS=paste(.libPaths(),collapse=.Platform$path.sep))
   cl<-parallel::makePSOCKcluster(workers,rscript_args="--vanilla",useXDR=FALSE)
   on.exit(parallel::stopCluster(cl),add=TRUE)
   initialize<-function(paths){
     .libPaths(paths);loadNamespace("GCMSprime")
-    logconNMF::logconThreads(blas=1L);NULL
+    logconNMF::logconThreads(blas=1L)
+    GCMSprime:::.hpc_with_threads(blas=1L);NULL
   }
   environment(initialize)<-baseenv()
   parallel::clusterCall(cl,initialize,.libPaths())
