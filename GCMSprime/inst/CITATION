@@ -1,8 +1,19 @@
+citHeader("To cite GCMSprime in publications, please cite the R package and/or the accompanying preliminary manuscript draft:")
+
 bibentry(
   bibtype = "Manual",
-  title = paste(meta$Package, meta$Title, sep = ": "),
-  author = c(person("Tom", "Wenseleers"), person("Christophe", "Vanderaa")),
-  year = format(as.Date(meta$Date), "%Y"),
-  note = paste("R package version", meta$Version),
-  url = "https://tomwenseleers.github.io/GCMSprime/"
+  title   = paste(meta$Package, meta$Title, sep = ": "),
+  author  = c(person("Tom", "Wenseleers"), person("Christophe", "Vanderaa")),
+  year    = "2026",
+  note    = paste("R package version", meta$Version),
+  url     = "https://tomwenseleers.github.io/GCMSprime/"
+)
+
+bibentry(
+  bibtype      = "Misc",
+  title        = "GCMSprime: High-Throughput Simultaneous Deconvolution, Automated Rank Recovery, and Retention-Index-Constrained Library Identification for Untargeted GC-MS",
+  author       = c(person("Tom", "Wenseleers"), person("Christophe", "Vanderaa")),
+  year         = "2026",
+  howpublished = "Preliminary manuscript draft, KU Leuven",
+  url          = "https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime-paper/GCMSprime.pdf"
 )

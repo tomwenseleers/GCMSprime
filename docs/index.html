@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R</title>
+<title>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R • GCMSprime</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -78,7 +78,10 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-
+<div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="gcmsprime">GCMSprime<a class="anchor" aria-label="anchor" href="#gcmsprime"></a>
+</h1>
+</div>
 <div class="l0-hero">
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">
@@ -157,16 +160,16 @@ With <a class="link-light" href="articles/quantification.html">external standard
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p><a href="articles/get-started.html">Install GCMSprime and run your first batch</a>. Windows binaries for R 4.5 and 4.6 install without Rtools. Update the packages together. GCMSprime requires logconNMF ≥ 0.2.3, autoSelect ≥ 0.1.3 and autoCluster ≥ 0.1.1.</p>
+<p><a href="articles/get-started.html">Install GCMSprime and run your first batch</a>. Windows binaries for R 4.5 and 4.6 install without Rtools. Update the packages together. GCMSprime requires logconNMF ≥ 0.2.3, autoGLM ≥ 0.1.3 and autoCluster ≥ 0.1.1.</p>
 <p><strong>GCMSprime 0.2.3</strong> · <a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.5/GCMSprime_0.2.3.zip">R 4.5 ZIP</a> · <a href="https://tomwenseleers.github.io/GCMSprime/bin/windows/contrib/4.6/GCMSprime_0.2.3.zip">R 4.6 ZIP</a> · <a href="https://tomwenseleers.github.io/GCMSprime/src/contrib/GCMSprime_0.2.3.tar.gz">Source</a></p>
 <details><summary>
 Windows installation commands
 </summary><p>In a fresh R session, paste this block into the console. R selects the matching Windows binaries and installs the dependencies from CRAN.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"autoSelect"</span>, <span class="st">"autoCluster"</span>, <span class="st">"logconNMF"</span>, <span class="st">"GCMSprime"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"autoGLM"</span>, <span class="st">"autoCluster"</span>, <span class="st">"logconNMF"</span>, <span class="st">"GCMSprime"</span>, <span class="st">"ncdf4"</span>, <span class="st">"openxlsx"</span>,</span>
 <span>    <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>, <span class="st">"jsonlite"</span><span class="op">)</span>,</span>
-<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://tomwenseleers.github.io/autoSelect"</span>,</span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://tomwenseleers.github.io/autoGLM"</span>,</span>
 <span>            <span class="st">"https://tomwenseleers.github.io/autoCluster"</span>,</span>
 <span>            <span class="st">"https://tomwenseleers.github.io/logconNMF"</span>,</span>
 <span>            <span class="st">"https://tomwenseleers.github.io/GCMSprime"</span>,</span>
@@ -190,7 +193,7 @@ Show 41 references by topic
 <li>Frommlet F &amp; Nuel G (2016). <a href="https://doi.org/10.1371/journal.pone.0148620" class="external-link">An adaptive ridge procedure for L₀ regularization</a>. <em>PLOS ONE</em> <strong>11</strong>, e0148620.</li>
 <li>Ipsen A (2015). <a href="https://doi.org/10.1021/ac503554u" class="external-link">Derivation from first principles of the statistical distribution of the mass peak intensities of MS data</a>. <em>Analytical Chemistry</em> <strong>87</strong>, 1726–1734.</li>
 <li>Saumard A &amp; Wellner JA (2014). <a href="https://doi.org/10.1214/14-SS107" class="external-link">Log-concavity and strong log-concavity: a review</a>. <em>Statistics Surveys</em> <strong>8</strong>, 45–114.</li>
-<li>Wenseleers T (2026). <a href="https://tomwenseleers.github.io/autoSelect/" class="external-link">autoSelect</a>. R package for best subset and best subset of groups selection in generalized linear models.</li>
+<li>Wenseleers T (2026). <a href="https://tomwenseleers.github.io/autoGLM/" class="external-link">autoGLM</a>. R package for best subset and best subset of groups selection in generalized linear models.</li>
 <li>Wenseleers T (2026). <a href="https://tomwenseleers.github.io/autoCluster/" class="external-link">autoCluster</a>. R package for unified exponential-family Bregman clustering and channel aggregation.</li>
 </ul>
 </div>
@@ -264,7 +267,30 @@ Show 41 references by topic
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>Use <code>citation("GCMSprime")</code> in R or <a href="authors.html#citation">download the BibTeX citation</a>.</p>
+<p>To cite <strong>GCMSprime</strong> in publications, please use the software citation and/or the accompanying preliminary manuscript draft (also available via <code>citation("GCMSprime")</code> in R and on the <a href="https://tomwenseleers.github.io/GCMSprime/authors.html#citation">Authors and Citation</a> page):</p>
+<p><strong>Author(s):</strong> Tom Wenseleers, Christophe Vanderaa (KU Leuven)</p>
+<p><strong>R package:</strong></p>
+<blockquote>
+<p>Wenseleers T, Vanderaa C (2026). <em>GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R</em>. R package version 0.2.3, <a href="https://tomwenseleers.github.io/GCMSprime/" class="uri">https://tomwenseleers.github.io/GCMSprime/</a>.</p>
+</blockquote>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="va">@Manual</span>{<span class="ot">gcmsprime_pkg</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="dt">title</span>  = {GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R},</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="dt">author</span> = {Tom Wenseleers and Christophe Vanderaa},</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="dt">year</span>   = {2026},</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="dt">note</span>   = {R package version 0.2.3},</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="dt">url</span>    = {https://tomwenseleers.github.io/GCMSprime/}</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>}</span></code></pre></div>
+<p><strong>Preliminary manuscript draft (tentative title):</strong></p>
+<blockquote>
+<p>Wenseleers T, Vanderaa C (2026). <em>GCMSprime: High-Throughput Simultaneous Deconvolution, Automated Rank Recovery, and Retention-Index-Constrained Library Identification for Untargeted GC-MS</em>. Preliminary manuscript draft, KU Leuven. Available at <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime-paper/GCMSprime.pdf" class="external-link uri">https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime-paper/GCMSprime.pdf</a>.</p>
+</blockquote>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="va">@Misc</span>{<span class="ot">gcmsprime_paper</span>,</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="dt">title</span>        = {GCMSprime: High-Throughput Simultaneous Deconvolution, Automated Rank Recovery, and Retention-Index-Constrained Library Identification for Untargeted GC-MS},</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="dt">author</span>       = {Tom Wenseleers and Christophe Vanderaa},</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="dt">year</span>         = {2026},</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="dt">howpublished</span> = {Preliminary manuscript draft, KU Leuven},</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="dt">url</span>          = {https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime-paper/GCMSprime.pdf}</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="acknowledgements">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements"></a>

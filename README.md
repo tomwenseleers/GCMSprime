@@ -247,7 +247,37 @@ Wenseleers at [tom.wenseleers@kuleuven.be](mailto:tom.wenseleers@kuleuven.be).
 
 ## Citation
 
-Use `citation("GCMSprime")` in R or [download the BibTeX citation](https://tomwenseleers.github.io/GCMSprime/authors.html#citation).
+To cite **GCMSprime** in publications, please use the software citation and/or the accompanying preliminary manuscript draft (also available via `citation("GCMSprime")` in R and on the [Authors and Citation](https://tomwenseleers.github.io/GCMSprime/authors.html#citation) page):
+
+**Author(s):** Tom Wenseleers, Christophe Vanderaa (KU Leuven)
+
+**R package:**
+
+> Wenseleers T, Vanderaa C (2026). *GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R*. R package version 0.2.3, <https://tomwenseleers.github.io/GCMSprime/>.
+
+```bibtex
+@Manual{gcmsprime_pkg,
+  title  = {GCMSprime: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R},
+  author = {Tom Wenseleers and Christophe Vanderaa},
+  year   = {2026},
+  note   = {R package version 0.2.3},
+  url    = {https://tomwenseleers.github.io/GCMSprime/}
+}
+```
+
+**Preliminary manuscript draft (tentative title):**
+
+> Wenseleers T, Vanderaa C (2026). *GCMSprime: High-Throughput Simultaneous Deconvolution, Automated Rank Recovery, and Retention-Index-Constrained Library Identification for Untargeted GC-MS*. Preliminary manuscript draft, KU Leuven. Available at <https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime-paper/GCMSprime.pdf>.
+
+```bibtex
+@Misc{gcmsprime_paper,
+  title        = {GCMSprime: High-Throughput Simultaneous Deconvolution, Automated Rank Recovery, and Retention-Index-Constrained Library Identification for Untargeted GC-MS},
+  author       = {Tom Wenseleers and Christophe Vanderaa},
+  year         = {2026},
+  howpublished = {Preliminary manuscript draft, KU Leuven},
+  url          = {https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSprime-paper/GCMSprime.pdf}
+}
+```
 
 ## Acknowledgements
 
